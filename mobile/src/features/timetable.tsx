@@ -154,8 +154,8 @@ export function WeekStrip({ weekStart, selected, onSelect, events }: { weekStart
         const isToday = k === todayKey;
         const dots = (byDay.get(k) ?? []).slice(0, 3);
         return (
-          <Tappable key={k} accessibilityLabel={fmt({ weekday: "long", day: "numeric", month: "long" }, d)} onPress={() => onSelect(d)} scaleTo={0.92} style={{ flex: 1, alignItems: "center", paddingVertical: 10, gap: 6, borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: isSel ? "rgba(227,194,125,0.5)" : "transparent" }}>
-            {isSel ? <LinearGradient colors={["rgba(227,194,125,0.28)", "rgba(227,194,125,0.08)"]} style={StyleSheet.absoluteFill} /> : null}
+          <Tappable key={k} accessibilityLabel={fmt({ weekday: "long", day: "numeric", month: "long" }, d)} onPress={() => onSelect(d)} scaleTo={0.92} style={{ flex: 1, alignItems: "center", paddingVertical: 10, gap: 6, borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: isSel ? "rgba(173,191,202,0.5)" : "transparent" }}>
+            {isSel ? <LinearGradient colors={["rgba(173,191,202,0.28)", "rgba(173,191,202,0.08)"]} style={StyleSheet.absoluteFill} /> : null}
             <Txt variant="caption" color={isSel ? c.accent : c.faint} style={{ fontSize: 11, letterSpacing: 0.4 }}>{fmt({ weekday: "narrow" }, d)}</Txt>
             <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", borderWidth: isToday && !isSel ? 1 : 0, borderColor: c.accent }}>
               <Txt variant="bodyStrong" color={isSel ? c.text : isToday ? c.accent : c.muted} style={{ fontSize: 16 }}>{d.getDate()}</Txt>

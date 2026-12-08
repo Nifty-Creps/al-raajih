@@ -190,12 +190,12 @@ function TuhfatulPage() {
 function AnnouncementPage({ id }: { id: CourseId }) {
   const course = publicCourses.find((item) => item.id === id)!;
   const accent = courseAccents[id];
-  const c = tones.night;
+  const c = useColors();
   const insets = useSafeAreaInsets();
   const message = `Assalamu alaikum, I would like to enquire about the ${course.title} course with Al-Raajih Institute. Please share details when available.`;
   return (
     <ToneProvider tone="night">
-      <StatusBar style="light" />
+      <StatusBar style={c.statusBar} />
       <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Ambient />
       <ScrollView style={{ flex: 1, backgroundColor: "transparent" }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>

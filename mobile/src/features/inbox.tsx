@@ -215,7 +215,7 @@ function ParticipantRows({ participants, onPick, busy }: { participants: ClassMe
   return (
     <ListGroup style={{ opacity: busy ? 0.6 : 1 }}>
       {participants.map((p, i) => (
-        <ListRow key={p.id} first={i === 0} leading={<Avatar name={p.fullName} size={40} />} title={p.fullName} subtitle={roleLabel(p.role)} trailing={<Feather name="send" size={16} color="#E3C27D" />} chevron={false} onPress={() => !busy && onPick(p)} />
+        <ListRow key={p.id} first={i === 0} leading={<Avatar name={p.fullName} size={40} />} title={p.fullName} subtitle={roleLabel(p.role)} trailing={<Feather name="send" size={16} color="#ADBFCA" />} chevron={false} onPress={() => !busy && onPick(p)} />
       ))}
     </ListGroup>
   );

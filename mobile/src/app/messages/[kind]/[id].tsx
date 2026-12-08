@@ -17,15 +17,15 @@ import {
   useSendPrivateLessonMessage,
   type ClassMessage,
 } from "@workspace/api-client-react";
-import { ToneProvider } from "@/components/theme";
+import { ToneProvider, useColors } from "@/components/theme";
 import { Ambient, Avatar, ErrorState, GlassBar, Glow, IconButton, Loading, Txt, tap } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
-import { fonts, goldGradient, radius, space, tones } from "@/theme";
+import { fonts, radius, space } from "@/theme";
 
 export default function ChatScreen() {
   const { kind, id, name, role, course, courseId } = useLocalSearchParams<{ kind: "class" | "private"; id: string; name?: string; role?: string; course?: string; courseId?: string }>();
-  const c = tones.night;
+  const c = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -96,7 +96,7 @@ export default function ChatScreen() {
 
   return (
     <ToneProvider tone="night">
-      <StatusBar style="light" />
+      <StatusBar style={c.statusBar} />
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <Ambient />
         <GlassBar style={{ paddingTop: insets.top }}>
@@ -169,10 +169,10 @@ export default function ChatScreen() {
                         borderColor: c.line,
                       }}
                     >
-                      {mine ? <LinearGradient colors={goldGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+                      {mine ? <LinearGradient colors={c.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
                       <View style={{ paddingHorizontal: space.lg, paddingTop: 10, paddingBottom: 8 }}>
                         <Txt color={mine ? c.onAccent : c.text} selectable>{item.body}</Txt>
-                        <Txt variant="caption" color={mine ? "rgba(28,20,6,0.55)" : c.faint} style={{ alignSelf: "flex-end", marginTop: 2, fontSize: 10.5 }}>{time}</Txt>
+                        <Txt variant="caption" color={mine ? (c.scheme === "light" ? "rgba(243,245,246,0.6)" : "rgba(27,34,38,0.55)") : c.faint} style={{ alignSelf: "flex-end", marginTop: 2, fontSize: 10.5 }}>{time}</Txt>
                       </View>
                     </View>
                   </View>
@@ -203,7 +203,7 @@ export default function ChatScreen() {
             }}
             style={({ pressed }) => [{ width: 46, height: 46, borderRadius: 23, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: body.trim() ? "transparent" : c.raised, transform: [{ scale: pressed ? 0.92 : 1 }] }]}
           >
-            {body.trim() ? <LinearGradient colors={goldGradient} style={StyleSheet.absoluteFill} /> : null}
+            {body.trim() ? <LinearGradient colors={c.gradient} style={StyleSheet.absoluteFill} /> : null}
             <Feather name="arrow-up" size={21} color={body.trim() ? c.onAccent : c.faint} />
           </Pressable>
         </View>

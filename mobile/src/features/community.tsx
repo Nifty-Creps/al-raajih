@@ -58,7 +58,7 @@ function PostCard({ post, onChanged }: { post: CommunityPost; onChanged: () => v
   const [open, setOpen] = useState(false);
   const announcement = post.kind === "announcement";
   return (
-    <View style={{ borderRadius: radius.lg, backgroundColor: announcement ? "rgba(227,194,125,0.06)" : c.surface, borderWidth: 1, borderColor: announcement ? "rgba(227,194,125,0.35)" : c.line, padding: space.lg, gap: space.md }}>
+    <View style={{ borderRadius: radius.lg, backgroundColor: announcement ? "rgba(173,191,202,0.06)" : c.surface, borderWidth: 1, borderColor: announcement ? "rgba(173,191,202,0.35)" : c.line, padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
         <Avatar name={post.author.fullName} size={36} />
         <View style={{ flex: 1 }}>

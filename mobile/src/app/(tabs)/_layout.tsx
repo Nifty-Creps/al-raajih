@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   item: { alignItems: "center", justifyContent: "center" },
   iconWrap: { height: 44, minWidth: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, borderRadius: 22 },
   iconWrapActive: { alignSelf: "stretch", marginHorizontal: 2, paddingHorizontal: 14 },
-  pill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, backgroundColor: "rgba(227,194,125,0.15)", borderWidth: 1, borderColor: "rgba(227,194,125,0.28)" },
+  pill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, backgroundColor: "rgba(173,191,202,0.15)", borderWidth: 1, borderColor: "rgba(173,191,202,0.28)" },
   label: { fontSize: 13, letterSpacing: 0.1 },
   badge: { position: "absolute", top: -7, right: -10, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: palette.gold, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: "#10131B" },
   badgeText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: palette.goldInk },

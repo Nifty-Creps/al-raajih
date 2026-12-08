@@ -24,7 +24,7 @@ export function verseOfTheDay(date = new Date()) {
 export function VerseCard({ compact }: { compact?: boolean }) {
   const v = verseOfTheDay();
   return (
-    <Glass rim="rgba(227,194,125,0.32)" fill="rgba(227,194,125,0.06)" style={{ borderRadius: radius.xl, paddingVertical: compact ? space.lg : space.xl, paddingHorizontal: space.xl, gap: space.md }}>
+    <Glass rim="rgba(173,191,202,0.32)" fill="rgba(173,191,202,0.06)" style={{ borderRadius: radius.xl, paddingVertical: compact ? space.lg : space.xl, paddingHorizontal: space.xl, gap: space.md }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Khatam size={13} />

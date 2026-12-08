@@ -23,7 +23,7 @@ function Stat({ icon, color, value, label, onPress, active }: GlanceStat) {
 }
 
 function Divider() {
-  return <View style={{ width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 12, backgroundColor: "rgba(227,194,125,0.28)" }} />;
+  return <View style={{ width: StyleSheet.hairlineWidth, alignSelf: "stretch", marginVertical: 12, backgroundColor: "rgba(173,191,202,0.28)" }} />;
 }
 
 /**

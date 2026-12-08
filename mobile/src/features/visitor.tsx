@@ -82,7 +82,7 @@ function Orb({ color, size, x, y, dx, dy, duration, opacity }: { color: string; 
 /** Soft, slowly drifting light behind the glass. */
 export function SiteBackdrop() {
   const p = useSite();
-  const W = screenWidth;
+  const W = Math.min(screenWidth, 820);
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: p.bg, overflow: "hidden" }]}>
       {p.light ? (

@@ -59,7 +59,7 @@ export default function InboxScreen() {
         {options.map((o) => {
           const on = filter === o.value;
           return (
-            <Pressable key={o.value} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); setFilter(o.value); }} style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: on ? c.accentSoft : c.surface, borderWidth: 1, borderColor: on ? "rgba(227,194,125,0.45)" : c.line }}>
+            <Pressable key={o.value} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tap(); setFilter(o.value); }} style={{ flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: on ? c.accentSoft : c.surface, borderWidth: 1, borderColor: on ? "rgba(173,191,202,0.45)" : c.line }}>
               <Txt variant="caption" color={on ? c.accent : c.muted} style={{ fontSize: 13, fontFamily: on ? fonts.bodyBold : fonts.bodyMedium }}>{o.label}</Txt>
               {o.badge ? <View style={{ minWidth: 18, height: 18, borderRadius: 9, backgroundColor: c.accent, alignItems: "center", justifyContent: "center", paddingHorizontal: 5 }}><Txt variant="caption" color={c.onAccent} style={{ fontSize: 10.5, fontFamily: fonts.bodyBold }}>{o.badge}</Txt></View> : null}
             </Pressable>

@@ -89,7 +89,7 @@ export function PortionReader({ surah, from, to }: { surah: number; from: number
         const active = playing === v.verse_number;
         return (
           <Pressable key={v.verse_key} accessibilityRole="button" accessibilityLabel={`Play āyah ${v.verse_number}`} onPress={() => { tap(); if (active && status.playing) { player.pause(); setPlaying(null); } else playVerse(v); }}>
-            <Glass rim={active ? "rgba(227,194,125,0.6)" : undefined} fill={active ? "rgba(227,194,125,0.10)" : undefined} style={{ borderRadius: radius.lg, padding: space.lg, gap: space.sm }}>
+            <Glass rim={active ? "rgba(173,191,202,0.6)" : undefined} fill={active ? "rgba(173,191,202,0.10)" : undefined} style={{ borderRadius: radius.lg, padding: space.lg, gap: space.sm }}>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Feather name={active && status.playing ? "volume-2" : "play"} size={13} color={active ? c.accent : c.faint} />
