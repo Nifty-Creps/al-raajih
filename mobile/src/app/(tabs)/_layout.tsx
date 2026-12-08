@@ -1,48 +1,138 @@
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { Tabs } from "expo-router";
-import { Platform, StyleSheet, View, type ColorValue } from "react-native";
+import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
+import { tap } from "@/components/ui";
+import { useInboxSummary } from "@/features/inbox";
 import { useAuth } from "@/providers/auth";
 import { fonts, palette } from "@/theme";
 
-type TabIcon = React.ComponentProps<typeof Feather>["name"];
+type IconName = React.ComponentProps<typeof Feather>["name"];
 
-function icon(name: TabIcon) {
-  return ({ color, focused }: { color: ColorValue; focused: boolean }) => (
-    <View style={{ alignItems: "center", gap: 4 }}>
-      <Feather name={name} size={21} color={color as string} />
-      <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: focused ? palette.slate : "transparent" }} />
+const icons: Record<string, IconName> = {
+  index: "home",
+  courses: "book-open",
+  inbox: "message-circle",
+  roadmap: "map",
+  contact: "phone",
+  portal: "user",
+};
+
+function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label: string; icon: IconName; focused: boolean; badge?: number; onPress: () => void; onLongPress: () => void }) {
+  const pill = useAnimatedStyle(() => ({
+    opacity: withSpring(focused ? 1 : 0, { damping: 20, stiffness: 260 }),
+    transform: [{ scale: withSpring(focused ? 1 : 0.7, { damping: 16, stiffness: 260 }) }],
+  }));
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={badge ? `${label}, ${badge} unread` : label}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={styles.item}
+    >
+      <View style={styles.iconWrap}>
+        <Animated.View style={[styles.pill, pill]} />
+        <Feather name={icon} size={20} color={focused ? palette.gold : palette.fog} />
+        {badge ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text numberOfLines={1} style={[styles.label, { color: focused ? palette.ivory : palette.smoke, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Floating glass tab bar. Only shows the tabs that make sense for the signed-in role. */
+function FloatingTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+  const routes = state.routes.filter((route) => !(descriptors[route.key].options as { hidden?: boolean }).hidden);
+  return (
+    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <View style={styles.bar}>
+        {Platform.OS === "ios" ? (
+          <BlurView tint="systemChromeMaterialDark" intensity={80} style={StyleSheet.absoluteFill} />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(16,19,27,0.97)" }]} />
+        )}
+        {routes.map((route) => {
+          const focused = state.routes[state.index]?.key === route.key;
+          const { options } = descriptors[route.key];
+          const label = typeof options.title === "string" ? options.title : route.name;
+          const badge = typeof options.tabBarBadge === "number" ? options.tabBarBadge : undefined;
+          return (
+            <TabItem
+              key={route.key}
+              label={label}
+              icon={icons[route.name] ?? "circle"}
+              focused={focused}
+              badge={badge}
+              onPress={() => {
+                tap();
+                const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+                if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+              }}
+              onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
+            />
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 export default function TabsLayout() {
   const { user } = useAuth();
+  const role = user?.role;
+  const signedIn = !!user;
+  const { unread } = useInboxSummary();
+  const hasInbox = role === "student" || role === "teacher";
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: palette.ivory,
-        tabBarInactiveTintColor: palette.smoke,
-        tabBarLabelStyle: { fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1, textTransform: "uppercase", marginTop: 2 },
-        tabBarStyle: {
-          position: Platform.OS === "ios" ? "absolute" : "relative",
-          backgroundColor: Platform.OS === "ios" ? "transparent" : palette.ink,
-          borderTopColor: "rgba(255,255,255,0.08)",
-          borderTopWidth: StyleSheet.hairlineWidth,
-          elevation: 0,
-          height: Platform.OS === "web" ? 66 : undefined,
-        },
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? <BlurView tint="systemChromeMaterialDark" intensity={90} style={StyleSheet.absoluteFill} /> : null,
         sceneStyle: { backgroundColor: palette.ink },
+        animation: "shift",
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: icon("home") }} />
-      <Tabs.Screen name="courses" options={{ title: "Courses", tabBarIcon: icon("book-open") }} />
-      <Tabs.Screen name="roadmap" options={{ title: "Roadmap", tabBarIcon: icon("map") }} />
-      <Tabs.Screen name="contact" options={{ title: "Contact", tabBarIcon: icon("message-circle") }} />
-      <Tabs.Screen name="portal" options={{ title: user ? "My space" : "Portal", tabBarIcon: icon(user ? "user" : "log-in") }} />
+      <Tabs.Screen name="index" options={{ title: signedIn ? "Today" : "Home" }} />
+      <Tabs.Screen name="courses" options={{ title: role === "teacher" ? "Teach" : signedIn && role !== "admin" ? "Learn" : "Courses" }} />
+      <Tabs.Screen name="inbox" options={{ title: "Inbox", href: hasInbox ? undefined : null, tabBarBadge: unread || undefined }} />
+      <Tabs.Screen name="roadmap" options={{ title: "Roadmap", href: signedIn ? null : undefined }} />
+      <Tabs.Screen name="contact" options={{ title: "Contact", href: signedIn ? null : undefined }} />
+      <Tabs.Screen name="portal" options={{ title: signedIn ? "Profile" : "Sign in" }} />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: 16 },
+  bar: {
+    flexDirection: "row",
+    width: "100%",
+    maxWidth: 520,
+    height: 68,
+    borderRadius: 34,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.09)",
+    paddingHorizontal: 6,
+    ...Platform.select({
+      ios: { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 24, shadowOffset: { width: 0, height: 10 } },
+      android: { elevation: 12 },
+      default: { boxShadow: "0 12px 32px rgba(0,0,0,0.5)" } as object,
+    }),
+  },
+  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3 },
+  iconWrap: { width: 52, height: 32, alignItems: "center", justifyContent: "center" },
+  pill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: "rgba(227,194,125,0.14)" },
+  label: { fontSize: 10.5, letterSpacing: 0.2 },
+  badge: { position: "absolute", top: 0, right: 8, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: palette.gold, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: "#10131B" },
+  badgeText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: palette.goldInk },
+});

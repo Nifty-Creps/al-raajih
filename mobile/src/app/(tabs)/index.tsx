@@ -10,15 +10,19 @@ import { YouTube } from "@/components/youtube";
 import { images, INSTITUTE, publicCourses } from "@/lib/content";
 import { palette, space } from "@/theme";
 import { ScrollView } from "react-native";
+import { RoleHome } from "@/features/role-home";
+import { useAuth } from "@/providers/auth";
 
 export default function HomeScreen() {
+  const { user } = useAuth();
+  if (user) return <RoleHome />;
+  return <PublicHome />;
+}
+
+function PublicHome() {
   return (
-    <Screen tone="night" header={<BrandBar />} contentStyle={{ paddingBottom: 140 }}>
+    <Screen tabs glow header={<BrandBar />}>
       <View>
-        <LinearGradient
-          colors={["rgba(169,187,208,0.16)", "rgba(169,187,208,0)"]}
-          style={{ position: "absolute", top: -40, left: -space.xl, right: -space.xl, height: 380 }}
-        />
         <Image source={images.emblem} style={{ position: "absolute", right: -30, top: 10, width: 200, height: 225, opacity: 0.08 }} contentFit="contain" />
         <Animated.View entering={FadeInDown.duration(600)} style={{ paddingTop: space.xxl, gap: space.lg }}>
           <Kicker index="✦">Explore the study roadmap</Kicker>
@@ -35,7 +39,7 @@ export default function HomeScreen() {
 
       <Animated.View entering={FadeInDown.duration(600).delay(150)} style={{ marginTop: space.xxl, gap: space.md }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: palette.slate }} />
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: palette.gold }} />
           <Txt variant="kicker" muted>A note from the institute</Txt>
         </View>
         <YouTube id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
@@ -76,8 +80,8 @@ export default function HomeScreen() {
       </ScrollView>
       <Button label="View all courses" kind="ghost" iconRight="arrow-right" onPress={() => router.navigate("/courses")} style={{ marginTop: space.md }} />
 
-      <View style={{ marginTop: space.xxl, padding: space.xl, borderRadius: 28, backgroundColor: palette.ink2, gap: space.lg, overflow: "hidden" }}>
-        <LinearGradient colors={["rgba(169,187,208,0.14)", "transparent"]} style={{ position: "absolute", inset: 0 }} />
+      <View style={{ marginTop: space.xxl, padding: space.xl, borderRadius: 28, backgroundColor: palette.ink2, borderWidth: 1, borderColor: "rgba(255,255,255,0.07)", gap: space.lg, overflow: "hidden" }}>
+        <LinearGradient colors={["rgba(227,194,125,0.16)", "transparent"]} style={{ position: "absolute", inset: 0 }} />
         <Kicker index="04">Begin where you are</Kicker>
         <Headline lead={"The next step\nstarts"} em="here." variant="display" />
         <Button label="Begin your journey" iconRight="arrow-up-right" onPress={() => router.navigate("/contact")} />

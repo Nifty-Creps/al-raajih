@@ -19,7 +19,8 @@ import { useColors } from "@/components/theme";
 import { Avatar, Button, CheckRow, Chip, EmptyState, ErrorState, Field, Gap, Loading, Notice, Screen, Segmented, Sheet, Txt, tap } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { radius, space } from "@/theme";
-import { SignOutFooter, SpaceHeader } from "./space-header";
+import { HomeGreeting } from "./space-header";
+import { Headline } from "@/components/ui";
 
 type Filter = "all" | "student" | "teacher" | "admin" | "inactive";
 
@@ -141,8 +142,11 @@ export function AdminHome() {
   });
 
   return (
-    <Screen tone="night" contentStyle={{ paddingBottom: 140 }} refreshing={users.isRefetching} onRefresh={() => void users.refetch()}>
-      <SpaceHeader area="Administration" lead="Institute" em="accounts." copy="Manage learners, teachers, course access and private-lesson assignments." />
+    <Screen tabs glow refreshing={users.isRefetching} onRefresh={() => void users.refetch()}>
+      <HomeGreeting subtitle="Administration" inbox={false} />
+      <Gap size={space.xl} />
+      <Headline lead="Institute" em="accounts." variant="display" />
+      <Txt muted>Manage learners, teachers, course access and private-lesson assignments.</Txt>
       <Gap size={space.xl} />
       <View style={{ flexDirection: "row", gap: space.md }}>
         {[
@@ -178,7 +182,6 @@ export function AdminHome() {
         </View>
       )}
       <Txt variant="small" faint style={{ marginTop: space.md }}>{list.length} of {all.length} accounts</Txt>
-      <SignOutFooter />
       {creating ? <CreateSheet onClose={() => setCreating(false)} /> : null}
     </Screen>
   );

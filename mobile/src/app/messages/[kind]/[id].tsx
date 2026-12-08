@@ -1,8 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocalSearchParams } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -17,14 +18,14 @@ import {
   type ClassMessage,
 } from "@workspace/api-client-react";
 import { ToneProvider } from "@/components/theme";
-import { Avatar, ErrorState, Loading, TopBar, Txt, tap } from "@/components/ui";
+import { Avatar, ErrorState, Glow, IconButton, Loading, Txt, tap } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
-import { fonts, radius, space, tones } from "@/theme";
+import { fonts, goldGradient, radius, space, tones } from "@/theme";
 
 export default function ChatScreen() {
-  const { kind, id, name } = useLocalSearchParams<{ kind: "class" | "private"; id: string; name?: string }>();
-  const c = tones.paper;
+  const { kind, id, name, role, course } = useLocalSearchParams<{ kind: "class" | "private"; id: string; name?: string; role?: string; course?: string }>();
+  const c = tones.night;
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -76,14 +77,32 @@ export default function ChatScreen() {
 
   const sending = sendClass.isPending || sendPrivate.isPending;
 
+  const ordered = [...messages].reverse();
+  const roleLabel = role === "teacher" ? "Teacher" : role === "student" ? "Learner" : role ? "Institute" : "";
+  const subtitle = [roleLabel, isPrivate ? "Private lessons" : course].filter(Boolean).join(" · ");
+  const dayOf = (iso: string) => new Date(iso).toDateString();
+  const dayLabel = (iso: string) => {
+    const d = new Date(iso);
+    const today = new Date();
+    const yesterday = new Date(Date.now() - 86400000);
+    if (d.toDateString() === today.toDateString()) return "Today";
+    if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+    return new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "short" }).format(d);
+  };
+
   return (
-    <ToneProvider tone="paper">
-      <StatusBar style="dark" />
+    <ToneProvider tone="night">
+      <StatusBar style="light" />
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={{ paddingTop: insets.top }}>
-          <TopBar title={isPrivate ? "Private lessons" : "Class messages"} right={<Avatar name={name ?? "?"} size={34} />} />
-          <View style={{ alignItems: "center", paddingVertical: space.sm }}>
-            <Txt variant="heading">{name ?? "Conversation"}</Txt>
+        <Glow height={200} />
+        <View style={{ paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm }}>
+            <IconButton name="chevron-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/inbox"))} />
+            <Avatar name={name ?? "?"} size={42} />
+            <View style={{ flex: 1 }}>
+              <Txt variant="heading" numberOfLines={1}>{name ?? "Conversation"}</Txt>
+              {subtitle ? <Txt variant="caption" muted numberOfLines={1}>{subtitle}</Txt> : null}
+            </View>
           </View>
         </View>
         {query.isLoading ? (
@@ -95,53 +114,71 @@ export default function ChatScreen() {
         ) : (
           <FlatList
             ref={listRef}
-            data={[...messages].reverse()}
+            data={ordered}
             inverted
             keyExtractor={(m) => String(m.id)}
-            contentContainerStyle={{ padding: space.lg, gap: space.sm }}
+            contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: space.lg, flexGrow: 1 }}
+            keyboardDismissMode="interactive"
             ListEmptyComponent={
-              <View style={{ transform: [{ scaleY: -1 }], alignItems: "center", padding: space.xl, gap: space.sm }}>
-                <Txt variant="arabic" muted>السلام عليكم</Txt>
-                <Txt variant="small" faint center>Start the conversation. Messages are private between you and {name ?? "them"}.</Txt>
+              <View style={{ transform: [{ scaleY: -1 }], alignItems: "center", justifyContent: "center", flex: 1, padding: space.xl, gap: space.md }}>
+                <Avatar name={name ?? "?"} size={72} ring />
+                <Txt variant="title" center>{name ?? "New conversation"}</Txt>
+                <Txt variant="arabic" accent center>السلام عليكم</Txt>
+                <Txt variant="small" faint center>Messages here are private between you and {name ?? "them"}.</Txt>
               </View>
             }
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
               const mine = item.sender.id === user?.id;
+              const older = ordered[index + 1];
+              const newer = ordered[index - 1];
+              const newDay = !older || dayOf(older.createdAt) !== dayOf(item.createdAt);
+              const groupedWithNewer = newer && newer.sender.id === item.sender.id && dayOf(newer.createdAt) === dayOf(item.createdAt) && Date.parse(newer.createdAt) - Date.parse(item.createdAt) < 5 * 60_000;
+              const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(item.createdAt));
               return (
-                <View style={{ alignItems: mine ? "flex-end" : "flex-start" }}>
-                  <View
-                    style={{
-                      maxWidth: "82%",
-                      paddingHorizontal: space.lg,
-                      paddingVertical: space.md,
-                      borderRadius: radius.lg,
-                      borderBottomRightRadius: mine ? 6 : radius.lg,
-                      borderBottomLeftRadius: mine ? radius.lg : 6,
-                      backgroundColor: mine ? c.text : c.raised,
-                      borderWidth: mine ? 0 : 1,
-                      borderColor: c.line,
-                    }}
-                  >
-                    <Txt color={mine ? c.bg : c.text}>{item.body}</Txt>
+                <View>
+                  {newDay ? (
+                    <View style={{ alignItems: "center", marginVertical: space.md }}>
+                      <View style={{ paddingHorizontal: 12, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
+                        <Txt variant="caption" muted>{dayLabel(item.createdAt)}</Txt>
+                      </View>
+                    </View>
+                  ) : null}
+                  <View style={{ alignItems: mine ? "flex-end" : "flex-start", marginBottom: groupedWithNewer ? 3 : space.md }}>
+                    <View
+                      style={{
+                        maxWidth: "82%",
+                        borderRadius: 20,
+                        borderBottomRightRadius: mine && !groupedWithNewer ? 6 : 20,
+                        borderBottomLeftRadius: !mine && !groupedWithNewer ? 6 : 20,
+                        overflow: "hidden",
+                        backgroundColor: mine ? "transparent" : c.raised,
+                        borderWidth: mine ? 0 : 1,
+                        borderColor: c.line,
+                      }}
+                    >
+                      {mine ? <LinearGradient colors={goldGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+                      <View style={{ paddingHorizontal: space.lg, paddingTop: 10, paddingBottom: 8 }}>
+                        <Txt color={mine ? c.onAccent : c.text} selectable>{item.body}</Txt>
+                        <Txt variant="caption" color={mine ? "rgba(28,20,6,0.55)" : c.faint} style={{ alignSelf: "flex-end", marginTop: 2, fontSize: 10.5 }}>{time}</Txt>
+                      </View>
+                    </View>
                   </View>
-                  <Txt variant="kicker" faint style={{ marginTop: 4, marginHorizontal: 6 }}>
-                    {new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", day: "numeric", month: "short" }).format(new Date(item.createdAt))}
-                  </Txt>
                 </View>
               );
             }}
           />
         )}
-        {error ? <Txt variant="small" color={c.danger} style={{ paddingHorizontal: space.xl }}>{error}</Txt> : null}
-        <View style={{ flexDirection: "row", gap: space.sm, alignItems: "flex-end", paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: insets.bottom + space.sm, borderTopWidth: 1, borderTopColor: c.line, backgroundColor: c.bg }}>
+        {error ? <Txt variant="small" color={c.danger} style={{ paddingHorizontal: space.xl, paddingBottom: space.sm }}>{error}</Txt> : null}
+        <View style={{ flexDirection: "row", gap: space.sm, alignItems: "flex-end", paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: insets.bottom + space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line, backgroundColor: c.surface }}>
           <TextInput
             value={body}
             onChangeText={setBody}
-            placeholder="Write a message…"
+            placeholder={`Message ${name?.split(/\s+/)[0] ?? ""}…`}
             placeholderTextColor={c.faint}
+            selectionColor={c.accent}
             multiline
             maxLength={4000}
-            style={{ flex: 1, minHeight: 44, maxHeight: 140, borderRadius: 22, borderWidth: 1, borderColor: c.line, backgroundColor: c.raised, paddingHorizontal: space.lg, paddingTop: 12, paddingBottom: 12, fontFamily: fonts.body, fontSize: 16, color: c.text }}
+            style={[{ flex: 1, minHeight: 46, maxHeight: 140, borderRadius: 23, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg, paddingHorizontal: space.lg, paddingTop: 13, paddingBottom: 12, fontFamily: fonts.body, fontSize: 16, color: c.text }, Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null]}
           />
           <Pressable
             accessibilityRole="button"
@@ -151,9 +188,10 @@ export default function ChatScreen() {
               tap();
               void send();
             }}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: body.trim() ? c.accent : c.line, alignItems: "center", justifyContent: "center" }}
+            style={({ pressed }) => [{ width: 46, height: 46, borderRadius: 23, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: body.trim() ? "transparent" : c.raised, transform: [{ scale: pressed ? 0.92 : 1 }] }]}
           >
-            <Feather name="arrow-up" size={20} color={c.onAccent} />
+            {body.trim() ? <LinearGradient colors={goldGradient} style={StyleSheet.absoluteFill} /> : null}
+            <Feather name="arrow-up" size={21} color={body.trim() ? c.onAccent : c.faint} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

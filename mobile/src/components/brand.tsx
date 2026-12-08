@@ -37,7 +37,7 @@ export function BrandBar() {
         })}
       >
         {user ? <Avatar name={user.fullName} size={30} /> : <Icon name="log-in" size={15} />}
-        <Txt variant="kicker">{user ? "My space" : "Portal"}</Txt>
+        <Txt variant="caption" style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{user ? "Profile" : "Sign in"}</Txt>
       </Pressable>
     </View>
   );

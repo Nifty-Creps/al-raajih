@@ -80,7 +80,7 @@ export default function RoadmapScreen() {
   }, [params.path]);
   const pathway = pathways[pathKey];
   return (
-    <Screen tone="night" header={<BrandBar />} contentStyle={{ paddingBottom: 140 }}>
+    <Screen tabs glow header={<BrandBar />}>
       <Animated.View entering={FadeInDown.duration(500)} style={{ paddingTop: space.xl, gap: space.md }}>
         <Kicker>Study roadmap</Kicker>
         <Headline lead={"Your path to\n"} em="excellence." variant="hero" />

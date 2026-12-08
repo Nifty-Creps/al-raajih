@@ -1,8 +1,12 @@
 import { Feather } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar } from "expo-status-bar";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
-import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   getListTeacherCoursesQueryKey,
   getListTeacherLessonsQueryKey,
@@ -19,15 +23,15 @@ import {
   type TeacherLesson,
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
-import { Button, Chip, EmptyState, ErrorState, Field, Gap, Loading, Notice, Screen, Segmented, Sheet, TopBar, Txt, tap } from "@/components/ui";
+import { Button, Chip, EmptyState, ErrorState, Field, Gap, IconButton, Loading, Notice, Screen, Segmented, Sheet, StatTile, TopBar, Txt, tap } from "@/components/ui";
+import { images } from "@/lib/content";
 import { CommunityFeed } from "@/features/community";
 import { SessionCard } from "@/features/live";
 import { emptySessionDraft, SessionForm, validateSession, type SessionDraft } from "@/features/live-editor";
 import { ClassMessages } from "@/features/messages";
 import { ResourceLibrary } from "@/features/resources";
 import { errorMessage } from "@/lib/api";
-import { pad2 } from "@/lib/format";
-import { courseAccents, palette, radius, space } from "@/theme";
+import { accentFor, palette, radius, space } from "@/theme";
 
 type Tab = "lessons" | "live" | "resources" | "community" | "messages";
 
@@ -61,20 +65,13 @@ function LessonsPanel({ courseId }: { courseId: CourseId }) {
 
   return (
     <View style={{ gap: space.lg }}>
-      <View style={{ flexDirection: "row", gap: space.md }}>
-        {[
-          ["Lessons", lessons.length],
-          ["Live", published],
-          ["Drafts", lessons.length - published],
-        ].map(([label, value]) => (
-          <View key={label} style={{ flex: 1, padding: space.lg, borderRadius: radius.lg, backgroundColor: c.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line }}>
-            <Txt variant="title">{value}</Txt>
-            <Txt variant="kicker" faint>{label}</Txt>
-          </View>
-        ))}
+      <View style={{ flexDirection: "row", gap: space.sm }}>
+        <StatTile icon="layers" value={lessons.length} label="Lessons" />
+        <StatTile icon="eye" value={published} label="Published" color={c.success} />
+        <StatTile icon="edit-3" value={lessons.length - published} label="Drafts" color={c.info} />
       </View>
       <Button label="Add a lesson" icon="plus" onPress={() => edit()} />
-      {lessons.length > 4 ? <Field label="Search" value={search} onChangeText={setSearch} placeholder="Search lessons and units" /> : null}
+      {lessons.length > 4 ? <Field label="" icon="search" value={search} onChangeText={setSearch} placeholder="Search lessons and units" /> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {query.isLoading ? (
         <Loading label="Loading your lesson library…" />
@@ -85,13 +82,16 @@ function LessonsPanel({ courseId }: { courseId: CourseId }) {
       ) : (
         units.map((unit, unitIndex) => (
           <View key={unit} style={{ gap: space.sm }}>
-            <Txt variant="kicker" accent>{pad2(unitIndex + 1)} / {unit}</Txt>
-            <View style={{ borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, overflow: "hidden" }}>
+            <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
+              <Txt variant="kicker" accent>Unit {unitIndex + 1}</Txt>
+              <Txt variant="heading">{unit}</Txt>
+            </View>
+            <View style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, overflow: "hidden", backgroundColor: c.surface }}>
               {filtered.filter((l) => l.unit === unit).map((lesson, index) => (
                 <Pressable
                   key={lesson.id}
                   onPress={() => { tap(); edit(lesson); }}
-                  style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, backgroundColor: pressed ? c.sunken : c.raised, borderTopWidth: index ? StyleSheet.hairlineWidth : 0, borderTopColor: c.line }]}
+                  style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, backgroundColor: pressed ? c.raised : c.surface, borderTopWidth: index ? StyleSheet.hairlineWidth : 0, borderTopColor: c.line }]}
                 >
                   <View style={{ flex: 1, gap: 4 }}>
                     <Txt variant="bodyStrong" numberOfLines={2}>{lesson.title}</Txt>
@@ -126,7 +126,7 @@ function toDraft(session: LiveSession): SessionDraft {
   };
 }
 
-function LivePanel({ courseId }: { courseId: CourseId }) {
+function LivePanel({ courseId, autoNew }: { courseId: CourseId; autoNew?: boolean }) {
   const queryClient = useQueryClient();
   const params = { courseId };
   const key = getListTeacherLiveSessionsQueryKey(params);
@@ -134,7 +134,7 @@ function LivePanel({ courseId }: { courseId: CourseId }) {
   const create = useCreateLiveSession();
   const update = useUpdateLiveSession();
   const remove = useDeleteLiveSession();
-  const [editing, setEditing] = useState<LiveSession | "new" | null>(null);
+  const [editing, setEditing] = useState<LiveSession | "new" | null>(autoNew ? "new" : null);
   const [draft, setDraft] = useState<SessionDraft>(emptySessionDraft());
   const [error, setError] = useState("");
 
@@ -215,47 +215,76 @@ function LivePanel({ courseId }: { courseId: CourseId }) {
 }
 
 export default function TeacherCourseScreen() {
-  const { courseId } = useLocalSearchParams<{ courseId: CourseId }>();
+  const { courseId, tab: initialTab, action } = useLocalSearchParams<{ courseId: CourseId; tab?: Tab; action?: "new" }>();
+  const c = useColors();
+  const insets = useSafeAreaInsets();
   const courses = useListTeacherCourses({ query: { queryKey: getListTeacherCoursesQueryKey() } });
   const course = courses.data?.find((item) => item.id === courseId);
-  const [tab, setTab] = useState<Tab>("lessons");
-  const accent = courseAccents[courseId];
+  const [tab, setTab] = useState<Tab>(initialTab ?? "lessons");
+  const accent = accentFor(courseId);
+  const autoNew = action === "new";
+
+  useEffect(() => {
+    if (autoNew && (initialTab ?? "lessons") === "lessons") router.push({ pathname: "/teacher/[courseId]/lesson", params: { courseId } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (courses.isLoading) return <Screen header={<TopBar title="Teacher studio" />}><Loading /></Screen>;
+  if (!course) {
+    return (
+      <Screen header={<TopBar title="Teacher studio" />}>
+        <Gap size={space.xl} />
+        <EmptyState icon="lock" title="Teaching access is unavailable" copy="This course has not been assigned to your teaching account. Contact an institute administrator." />
+      </Screen>
+    );
+  }
 
   return (
-    <Screen tone="paper" header={<TopBar title="Teacher workspace" />}>
-      {courses.isLoading ? (
-        <Loading />
-      ) : !course ? (
-        <>
-          <Gap size={space.xl} />
-          <EmptyState icon="lock" title="Teaching access is unavailable" copy="This course has not been assigned to your teaching account. Contact an institute administrator." />
-        </>
-      ) : (
-        <>
-          <View style={{ paddingTop: space.xl, gap: space.sm }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: accent?.accent ?? palette.olive }} />
-              <Txt variant="kicker" faint>Teacher workspace</Txt>
-            </View>
-            <Txt variant="display">{course.title}</Txt>
-            <Txt muted variant="small">{course.description}</Txt>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style="light" />
+      <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
+        <View style={{ height: 230 + insets.top }}>
+          <Image source={images.covers[courseId]} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+          <LinearGradient colors={["rgba(7,9,13,0.5)", "rgba(7,9,13,0.35)", c.bg]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+          <View style={{ position: "absolute", top: insets.top + space.sm, left: space.lg }}>
+            <IconButton name="chevron-left" label="Back" solid onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
           </View>
-          <Gap size={space.xl} />
+          <View style={{ position: "absolute", left: space.xl, right: space.xl, bottom: space.lg, gap: 4 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: accent.accent }} />
+              <Txt variant="kicker" color={accent.accent}>Teacher studio</Txt>
+            </View>
+            <Txt variant="display" color={palette.ivory}>{course.title}</Txt>
+            <Txt variant="small" color={palette.mist} numberOfLines={1}>{course.description}</Txt>
+          </View>
+        </View>
+        <View style={{ backgroundColor: c.bg, paddingVertical: space.md, paddingHorizontal: space.xl, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }}>
           <Segmented
             value={tab}
             onChange={setTab}
             options={[
-              { value: "lessons", label: "Lessons" },
-              { value: "live", label: "Live classes" },
-              { value: "resources", label: "Resources" },
-              { value: "community", label: "Discussions" },
-              { value: "messages", label: "Messages" },
+              { value: "lessons", label: "Lessons", icon: "layers" },
+              { value: "live", label: "Live", icon: "radio" },
+              { value: "resources", label: "Files", icon: "folder" },
+              { value: "community", label: "Discussions", icon: "users" },
+              { value: "messages", label: "Messages", icon: "message-circle" },
             ]}
           />
-          <Gap size={space.xl} />
-          {tab === "lessons" ? <LessonsPanel courseId={courseId} /> : tab === "live" ? <LivePanel courseId={courseId} /> : tab === "resources" ? <ResourceLibrary courseId={courseId} mode="teacher" /> : tab === "community" ? <CommunityFeed courseId={courseId} canPost /> : <ClassMessages courseId={courseId} />}
-        </>
-      )}
-    </Screen>
+        </View>
+        <View style={{ paddingHorizontal: space.xl, paddingTop: space.xl }}>
+          {tab === "lessons" ? (
+            <LessonsPanel courseId={courseId} />
+          ) : tab === "live" ? (
+            <LivePanel courseId={courseId} autoNew={autoNew && initialTab === "live"} />
+          ) : tab === "resources" ? (
+            <ResourceLibrary courseId={courseId} mode="teacher" />
+          ) : tab === "community" ? (
+            <CommunityFeed courseId={courseId} canPost autoCompose={autoNew && initialTab === "community"} />
+          ) : (
+            <ClassMessages courseId={courseId} course={course} />
+          )}
+        </View>
+      </ScrollView>
+    </View>
   );
 }

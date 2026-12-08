@@ -76,7 +76,7 @@ export default function ContactScreen() {
   });
 
   return (
-    <Screen tone="night" header={<BrandBar />} contentStyle={{ paddingBottom: 140 }}>
+    <Screen tabs glow header={<BrandBar />}>
       <Animated.View entering={FadeInDown.duration(500)} style={{ paddingTop: space.xl, gap: space.md }}>
         <Kicker>Al-Raajih Institute / Contact</Kicker>
         <Headline lead={"Let’s begin\n"} em="with a question." variant="hero" />

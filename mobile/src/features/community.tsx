@@ -44,8 +44,8 @@ function ReplyBox({ post, onSent }: { post: CommunityPost; onSent: () => void })
           maxLength={3000}
           style={{ flex: 1, minHeight: 42, maxHeight: 120, borderRadius: 21, borderWidth: 1, borderColor: c.line, paddingHorizontal: space.lg, paddingTop: 11, paddingBottom: 11, color: c.text, fontFamily: fonts.body, fontSize: 15, backgroundColor: c.bg }}
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Send reply" disabled={!body.trim() || reply.isPending} onPress={() => { tap(); void send(); }} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: body.trim() ? c.text : c.line, alignItems: "center", justifyContent: "center" }}>
-          <Feather name="arrow-up" size={18} color={c.bg} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Send reply" disabled={!body.trim() || reply.isPending} onPress={() => { tap(); void send(); }} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: body.trim() ? c.accent : c.raised, alignItems: "center", justifyContent: "center" }}>
+          <Feather name="arrow-up" size={18} color={body.trim() ? c.onAccent : c.faint} />
         </Pressable>
       </View>
       {error ? <Txt variant="small" color={c.danger}>{error}</Txt> : null}
@@ -58,17 +58,17 @@ function PostCard({ post, onChanged }: { post: CommunityPost; onChanged: () => v
   const [open, setOpen] = useState(false);
   const announcement = post.kind === "announcement";
   return (
-    <View style={{ borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: announcement ? c.accent : c.line, padding: space.lg, gap: space.md }}>
+    <View style={{ borderRadius: radius.lg, backgroundColor: announcement ? "rgba(227,194,125,0.06)" : c.surface, borderWidth: 1, borderColor: announcement ? "rgba(227,194,125,0.35)" : c.line, padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
         <Avatar name={post.author.fullName} size={36} />
         <View style={{ flex: 1 }}>
           <Txt variant="bodyStrong">{post.author.fullName}</Txt>
           <Txt variant="small" faint>{post.author.role === "student" ? "Learner" : post.author.role === "teacher" ? "Teacher" : "Institute"} · {relativeTime(post.createdAt)}</Txt>
         </View>
-        <Chip label={announcement ? "Announcement" : "Discussion"} tone={announcement ? "accent" : "neutral"} />
+        <Chip label={announcement ? "Announcement" : "Discussion"} tone={announcement ? "accent" : "info"} icon={announcement ? "volume-2" : "message-square"} />
       </View>
-      <Txt variant="heading">{post.title}</Txt>
-      <Txt muted>{post.body}</Txt>
+      <Txt variant="title" style={{ fontSize: 20, lineHeight: 25 }}>{post.title}</Txt>
+      <Txt color="#DDD8CD">{post.body}</Txt>
       <Pressable accessibilityRole="button" onPress={() => { tap(); setOpen((v) => !v); }} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <Feather name="message-square" size={14} color={c.accent} />
         <Txt variant="small" accent>{post.replies.length ? `${post.replies.length} ${post.replies.length === 1 ? "reply" : "replies"}` : "Reply"}</Txt>
@@ -119,16 +119,16 @@ function ComposeSheet({ courseId, onClose, onPosted }: { courseId: CourseId; onC
   );
 }
 
-export function CommunityFeed({ courseId, canPost }: { courseId: CourseId; canPost?: boolean }) {
+export function CommunityFeed({ courseId, canPost, autoCompose }: { courseId: CourseId; canPost?: boolean; autoCompose?: boolean }) {
   const queryClient = useQueryClient();
   const params = { courseId };
   const key = getListCommunityPostsQueryKey(params);
   const query = useListCommunityPosts(params, { query: { queryKey: key, refetchInterval: 30_000 } });
-  const [composing, setComposing] = useState(false);
+  const [composing, setComposing] = useState(!!autoCompose);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: key });
   return (
     <View style={{ gap: space.lg }}>
-      {canPost ? <Button label="New post" icon="edit-3" kind="secondary" onPress={() => setComposing(true)} /> : null}
+      {canPost ? <Button label="Post to the class" icon="edit-3" kind="soft" onPress={() => setComposing(true)} /> : null}
       {query.isLoading ? (
         <Loading label="Loading discussions…" />
       ) : query.error ? (

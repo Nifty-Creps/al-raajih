@@ -86,3 +86,22 @@ export function extractToken(input: string) {
   const match = trimmed.match(/[?&]token=([^&#\s]+)/);
   return match ? decodeURIComponent(match[1]) : trimmed;
 }
+
+/** "Starts in 3h", "Tomorrow, 7:00 PM", "Live now". */
+export function countdown(iso: string, durationMinutes = 60) {
+  const start = new Date(iso).getTime();
+  const now = Date.now();
+  if (now >= start - 10 * 60_000 && now <= start + durationMinutes * 60_000) return "Live now";
+  const minutes = Math.round((start - now) / 60_000);
+  if (minutes < 0) return "Ended";
+  if (minutes < 60) return `Starts in ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `Starts in ${hours}h`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "Tomorrow" : `In ${days} days`;
+}
+
+export function greeting(date = new Date()) {
+  const h = date.getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}

@@ -1,44 +1,94 @@
 import { Feather } from "@expo/vector-icons";
+import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import {
   getListTeacherCoursesQueryKey,
+  getListTeacherLessonsQueryOptions,
+  getListTeacherLiveSessionsQueryOptions,
   useCreateTeacherInvitation,
   useListTeacherCourses,
   type Course,
+  type LiveSession,
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
-import { Button, Card, EmptyState, ErrorState, Field, Gap, Kicker, Loading, Notice, Screen, Sheet, TopBar, Txt, tap } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Field, Gap, IconTile, ListGroup, ListRow, Notice, Screen, Section, Sheet, Skeleton, StatTile, Tappable, TopBar, Txt } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { images } from "@/lib/content";
-import { pad2 } from "@/lib/format";
+import { countdown, formatSessionTime } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
-import { radius, space } from "@/theme";
-import { SignOutFooter, SpaceHeader } from "./space-header";
+import { accentFor, palette, radius, space } from "@/theme";
+import { ConversationList, useInbox } from "./inbox";
+import { HomeGreeting } from "./space-header";
 
-function TeachingCourse({ course, index }: { course: Course; index: number }) {
+type StudioTab = "lessons" | "live" | "resources" | "community" | "messages";
+type Action = { tab: StudioTab; action?: "new" };
+
+export function openStudio(courseId: string, tab?: StudioTab, action?: "new") {
+  const params: Record<string, string> = { courseId };
+  if (tab) params.tab = tab;
+  if (action) params.action = action;
+  router.push({ pathname: "/teacher/[courseId]", params: params as { courseId: string } });
+}
+
+export function TeachingCourseCard({ course }: { course: Course }) {
   const c = useColors();
+  const accent = accentFor(course.id);
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => {
-        tap();
-        router.push({ pathname: "/teacher/[courseId]", params: { courseId: course.id } });
-      }}
-      style={({ pressed }) => [{ flexDirection: "row", borderRadius: radius.lg, backgroundColor: c.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, overflow: "hidden" }, pressed && { opacity: 0.88 }]}
-    >
-      <Image source={images.covers[course.id]} style={{ width: 96 }} contentFit="cover" />
-      <View style={{ flex: 1, padding: space.lg, gap: 4 }}>
-        <Txt variant="kicker" accent>{pad2(index + 1)} · Teaching course</Txt>
-        <Txt variant="title">{course.title}</Txt>
-        <Txt variant="small" muted numberOfLines={2}>{course.description}</Txt>
+    <Tappable accessibilityLabel={`Open ${course.title} studio`} onPress={() => openStudio(course.id)} scaleTo={0.985} style={{ borderRadius: radius.lg, overflow: "hidden", backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
+      <View style={{ height: 120 }}>
+        <Image source={images.covers[course.id]} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+        <LinearGradient colors={["rgba(14,17,23,0.1)", "rgba(14,17,23,0.96)"]} style={StyleSheet.absoluteFill} />
+        <View style={{ position: "absolute", left: space.lg, right: space.lg, bottom: space.md, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <View style={{ flex: 1 }}>
+            <Txt variant="kicker" color={accent.accent}>Teaching</Txt>
+            <Txt variant="title" color={palette.ivory} numberOfLines={1}>{course.title}</Txt>
+          </View>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(246,242,233,0.95)", alignItems: "center", justifyContent: "center" }}>
+            <Feather name="arrow-up-right" size={17} color={palette.ink} />
+          </View>
+        </View>
       </View>
-      <View style={{ justifyContent: "center", paddingRight: space.lg }}>
-        <Feather name="chevron-right" size={18} color={c.faint} />
+      <View style={{ flexDirection: "row", padding: space.md, gap: space.sm }}>
+        {([
+          ["layers", "Lessons", "lessons"],
+          ["radio", "Live", "live"],
+          ["folder", "Files", "resources"],
+          ["users", "Posts", "community"],
+        ] as const).map(([icon, label, tab]) => (
+          <Tappable key={tab} accessibilityLabel={`${course.title} ${label}`} onPress={() => openStudio(course.id, tab)} style={{ flex: 1, alignItems: "center", gap: 4, paddingVertical: space.sm, borderRadius: radius.md, backgroundColor: c.raised }}>
+            <Feather name={icon} size={16} color={accent.accent} />
+            <Txt variant="caption" muted>{label}</Txt>
+          </Tappable>
+        ))}
       </View>
-    </Pressable>
+    </Tappable>
+  );
+}
+
+function CoursePicker({ courses, action, onClose }: { courses: Course[]; action: Action; onClose: () => void }) {
+  return (
+    <Sheet visible onClose={onClose} kicker="Choose a class" title="Which course?">
+      <ListGroup>
+        {courses.map((course, i) => (
+          <ListRow
+            key={course.id}
+            first={i === 0}
+            leading={<View style={{ width: 10, height: 36, borderRadius: 5, backgroundColor: accentFor(course.id).accent }} />}
+            title={course.title}
+            subtitle={course.description}
+            onPress={() => {
+              onClose();
+              openStudio(course.id, action.tab, action.action);
+            }}
+          />
+        ))}
+      </ListGroup>
+    </Sheet>
   );
 }
 
@@ -72,54 +122,131 @@ function InviteSheet({ onClose }: { onClose: () => void }) {
       }
     >
       <Txt muted>They’ll receive an email to create a teacher account.</Txt>
-      <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+      <Field label="Email address" icon="mail" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {done ? <Notice tone="success">{done}</Notice> : null}
     </Sheet>
   );
 }
 
+function useTeacherOverview(courses: Course[]) {
+  const live = useQueries({ queries: courses.map((course) => ({ ...getListTeacherLiveSessionsQueryOptions({ courseId: course.id }), refetchInterval: 60_000 })) });
+  const lessons = useQueries({ queries: courses.map((course) => getListTeacherLessonsQueryOptions({ courseId: course.id })) });
+  const now = Date.now();
+  const upcoming: { session: LiveSession; course: Course }[] = [];
+  live.forEach((q, i) => {
+    for (const session of q.data ?? []) {
+      if (Date.parse(session.startsAt) + session.durationMinutes * 60_000 > now) upcoming.push({ session, course: courses[i] });
+    }
+  });
+  upcoming.sort((a, b) => Date.parse(a.session.startsAt) - Date.parse(b.session.startsAt));
+  const drafts = lessons.reduce((sum, q) => sum + (q.data ?? []).filter((l) => l.status !== "Published").length, 0);
+  const published = lessons.reduce((sum, q) => sum + (q.data ?? []).filter((l) => l.status === "Published").length, 0);
+  return { upcoming, drafts, published };
+}
+
 export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
+  const c = useColors();
   const { user } = useAuth();
   const courses = useListTeacherCourses({ query: { queryKey: getListTeacherCoursesQueryKey() } });
+  const list = courses.data ?? [];
+  const inbox = useInbox();
+  const overview = useTeacherOverview(list);
   const [inviting, setInviting] = useState(false);
+  const [picking, setPicking] = useState<Action | null>(null);
+  const next = overview.upcoming[0];
+
+  const act = (action: Action) => {
+    if (list.length === 1) openStudio(list[0].id, action.tab, action.action);
+    else if (list.length > 1) setPicking(action);
+  };
+
   return (
     <Screen
-      tone="paper"
-      header={standalone ? <TopBar title="Teacher studio" /> : undefined}
-      contentStyle={{ paddingBottom: 140 }}
+      tabs={!standalone}
+      glow
+      header={standalone ? <TopBar title="Teacher studio" transparent /> : undefined}
       refreshing={courses.isRefetching}
-      onRefresh={() => void courses.refetch()}
+      onRefresh={() => {
+        void courses.refetch();
+        inbox.refetch();
+      }}
     >
-      <SpaceHeader area="Teacher studio" lead="Teach with" em="clarity." copy="Manage lessons, live classes, resources and discussions for the courses assigned to you." />
+      {standalone ? null : <HomeGreeting subtitle="Teacher studio" />}
       <Gap size={space.xl} />
-      <Kicker index={pad2(courses.data?.length ?? 0)}>Teaching courses</Kicker>
-      <Gap size={space.md} />
-      {courses.isLoading ? (
-        <Loading label="Loading your courses…" />
-      ) : courses.error ? (
-        <ErrorState message={errorMessage(courses.error)} onRetry={() => void courses.refetch()} />
-      ) : courses.data?.length ? (
-        <View style={{ gap: space.md }}>{courses.data.map((course, i) => <TeachingCourse key={course.id} course={course} index={i} />)}</View>
-      ) : (
-        <EmptyState icon="book" title="No teaching courses assigned" copy="Please contact an institute administrator to have teaching access assigned to your account." />
-      )}
+
+      <Animated.View entering={FadeInDown.duration(400)} style={{ flexDirection: "row", gap: space.sm }}>
+        <StatTile icon="message-circle" value={inbox.unread} label="Unread" color={c.accent} />
+        <StatTile icon="radio" value={overview.upcoming.length} label="Upcoming live" color="#F28B7D" />
+        <StatTile icon="edit-3" value={overview.drafts} label="Drafts" color={c.info} />
+      </Animated.View>
+
+      {next ? (
+        <Animated.View entering={FadeInDown.duration(400).delay(60)} style={{ marginTop: space.xl }}>
+          <Section title="Next class">
+            <Tappable accessibilityLabel={`Next class: ${next.session.title}`} onPress={() => openStudio(next.course.id, "live")} scaleTo={0.985} style={{ borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: c.line }}>
+              <LinearGradient colors={[accentFor(next.course.id).glow, "rgba(14,17,23,0.2)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <View style={{ padding: space.lg, gap: space.sm, backgroundColor: "rgba(14,17,23,0.55)" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.success }} />
+                  <Txt variant="caption" color={c.success} style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{countdown(next.session.startsAt, next.session.durationMinutes)}</Txt>
+                </View>
+                <Txt variant="title">{next.session.title}</Txt>
+                <Txt variant="small" muted>{formatSessionTime(next.session.startsAt, next.session.timeZone).full} · {next.course.title}</Txt>
+              </View>
+            </Tappable>
+          </Section>
+        </Animated.View>
+      ) : null}
+
+      <Animated.View entering={FadeInDown.duration(400).delay(120)} style={{ marginTop: space.xl }}>
+        <Section title="Quick actions">
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+            {([
+              ["plus", "Add a lesson", { tab: "lessons", action: "new" }, c.accent],
+              ["calendar", "Schedule a class", { tab: "live", action: "new" }, "#F28B7D"],
+              ["volume-2", "Post an update", { tab: "community", action: "new" }, c.success],
+              ["upload", "Share a file", { tab: "resources" }, c.info],
+            ] as const).map(([icon, label, action, color]) => (
+              <Tappable key={label} accessibilityLabel={label} onPress={() => act(action as Action)} style={{ width: "48.7%", flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
+                <IconTile name={icon} color={color} size={38} />
+                <Txt variant="bodyStrong" style={{ flex: 1, fontSize: 14.5 }}>{label}</Txt>
+              </Tappable>
+            ))}
+          </View>
+        </Section>
+      </Animated.View>
+
+      {inbox.items.length ? (
+        <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ marginTop: space.xl }}>
+          <Section title="Recent messages" action="Inbox" onAction={() => router.navigate("/inbox")}>
+            <ConversationList items={inbox.items.slice(0, 3)} />
+          </Section>
+        </Animated.View>
+      ) : null}
+
+      <Animated.View entering={FadeInDown.duration(400).delay(200)} style={{ marginTop: space.xl }}>
+        <Section title="Your classes" action={list.length > 2 ? "All" : undefined} onAction={() => router.navigate("/courses")}>
+          {courses.isLoading ? (
+            <Skeleton height={180} />
+          ) : courses.error ? (
+            <ErrorState message={errorMessage(courses.error)} onRetry={() => void courses.refetch()} />
+          ) : list.length ? (
+            <View style={{ gap: space.md }}>{list.map((course) => <TeachingCourseCard key={course.id} course={course} />)}</View>
+          ) : (
+            <EmptyState icon="book" title="No teaching courses assigned" copy="Please contact an institute administrator to have teaching access assigned to your account." />
+          )}
+        </Section>
+      </Animated.View>
+
       <Gap size={space.xl} />
-      <Card onPress={() => router.push("/teacher/private")} raised>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(95,110,52,0.4)" }}>
-            <Feather name="user-check" size={18} color="#5F6E34" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Txt variant="heading">Private lessons</Txt>
-            <Txt variant="small" muted>Schedule one-to-one sessions and message private learners.</Txt>
-          </View>
-          <Feather name="chevron-right" size={18} />
-        </View>
-      </Card>
-      {user?.role !== "student" ? <Button label="Invite a teacher" icon="user-plus" kind="ghost" onPress={() => setInviting(true)} style={{ marginTop: space.lg }} /> : null}
-      {standalone ? null : <SignOutFooter />}
+      <ListGroup>
+        <ListRow first icon="user-check" iconColor={c.info} title="Private lessons" subtitle="One-to-one sessions and private learners" onPress={() => router.push("/teacher/private")} />
+        {user?.role !== "student" ? <ListRow icon="user-plus" iconColor={c.success} title="Invite a teacher" subtitle="Add a colleague to the teaching team" onPress={() => setInviting(true)} /> : null}
+      </ListGroup>
+
       {inviting ? <InviteSheet onClose={() => setInviting(false)} /> : null}
+      {picking ? <CoursePicker courses={list} action={picking} onClose={() => setPicking(null)} /> : null}
     </Screen>
   );
 }

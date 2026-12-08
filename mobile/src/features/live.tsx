@@ -25,16 +25,16 @@ export function SessionCard({ session, actions, perspective = "student" }: { ses
   const live = isLiveNow(session as Session);
   const s = session as Session;
   return (
-    <View style={{ flexDirection: "row", borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: live ? c.accent : c.line, overflow: "hidden" }}>
-      <View style={{ width: 76, alignItems: "center", justifyContent: "center", paddingVertical: space.lg, backgroundColor: c.sunken, gap: 2 }}>
-        <Txt variant="kicker" faint>{time.weekday}</Txt>
-        <Txt variant="title" style={{ lineHeight: 30 }}>{time.day}</Txt>
-        <Txt variant="kicker" accent>{time.month}</Txt>
+    <View style={{ flexDirection: "row", borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: live ? c.danger : c.line, overflow: "hidden" }}>
+      <View style={{ width: 78, alignItems: "center", justifyContent: "center", paddingVertical: space.lg, backgroundColor: live ? `${c.danger}1A` : c.accentSoft, gap: 2, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.line }}>
+        <Txt variant="kicker" color={live ? c.danger : c.accent}>{time.weekday}</Txt>
+        <Txt variant="title" style={{ fontSize: 30, lineHeight: 34 }}>{time.day}</Txt>
+        <Txt variant="caption" muted>{time.month}</Txt>
       </View>
       <View style={{ flex: 1, padding: space.lg, gap: 6 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           {live ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.danger }} /> : <Feather name="radio" size={12} color={c.accent} />}
-          <Txt variant="kicker" color={live ? c.danger : c.accent}>{live ? "Live now" : `${time.time} · ${session.durationMinutes} min`}</Txt>
+          <Txt variant="caption" color={live ? c.danger : c.accent} style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{live ? "Live now" : `${time.time} · ${session.durationMinutes} min`}</Txt>
         </View>
         <Txt variant="heading">{session.title}</Txt>
         {s.details ? <Txt variant="small" muted numberOfLines={3}>{s.details}</Txt> : null}
