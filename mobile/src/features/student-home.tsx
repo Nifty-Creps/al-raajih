@@ -184,17 +184,7 @@ function StudentGlance({ primary, courseCount, nextLive }: { primary: Course; co
         { icon: "message-circle", color: c.info, value: unread, label: "Unread", hint: unread ? "From your teachers" : "All caught up", onPress: () => router.navigate("/inbox") },
         { icon: "radio", color: "#F28B7D", value: nextLive ? time(nextLive.session) : "–", label: "Next live", hint: nextLive ? when : "None scheduled", onPress: nextLive ? () => openCourse(nextLive.course.id, "live") : undefined },
       ]}
-      focus={
-        soon && nextLive
-          ? { text: `${nextLive.session.title} · ${when.toLowerCase()}`, icon: "video", onPress: () => openCourse(nextLive.course.id, "live") }
-          : unread
-            ? { text: `${unread} new ${unread === 1 ? "message" : "messages"} waiting in your inbox`, icon: "corner-down-right", onPress: () => router.navigate("/inbox") }
-            : next && !progress.finished
-              ? { text: `Up next: ${next.title}`, icon: "play", onPress: () => openCourse(primary.id) }
-              : courseCount > 1
-                ? { text: `${courseCount} courses in your study plan`, icon: "layers", onPress: () => router.navigate("/courses") }
-                : null
-      }
+      focus={soon && nextLive ? { text: `${nextLive.session.title} · ${when.toLowerCase()}`, icon: "video", onPress: () => openCourse(nextLive.course.id, "live") } : unread ? { text: `${unread} new ${unread === 1 ? "message" : "messages"} from your teachers`, icon: "corner-down-right", onPress: () => router.navigate("/inbox") } : null}
     />
   );
 }

@@ -3,7 +3,7 @@ import { Alert, Platform, Pressable, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Avatar, Button, Headline, IconButton, Txt, tap } from "@/components/ui";
 import { useColors } from "@/components/theme";
-import { greeting } from "@/lib/format";
+import { greeting, hijriToday } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
 import { space } from "@/theme";
 import { useInboxSummary } from "./inbox";
@@ -28,7 +28,7 @@ export function HomeGreeting({ subtitle, inbox = true }: { subtitle?: string; in
         <Avatar name={user?.fullName ?? ""} size={48} ring />
       </Pressable>
       <View style={{ flex: 1 }}>
-        <Txt variant="caption" muted>{greeting()} · السلام عليكم</Txt>
+        <Txt variant="caption" muted>{hijriToday() || greeting()} · السلام عليكم</Txt>
         <Txt variant="title" numberOfLines={1}>{firstName ? `${firstName}` : "Welcome"}</Txt>
         {subtitle ? <Txt variant="small" faint numberOfLines={1}>{subtitle}</Txt> : null}
       </View>
