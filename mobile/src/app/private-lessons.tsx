@@ -14,7 +14,6 @@ const INCLUDED = [
   { icon: "user", text: "One-to-one with an institute teacher" },
   { icon: "book-open", text: "Qur’an reading, tajwid, hifz or Arabic" },
   { icon: "clock", text: "Times arranged around you" },
-  { icon: "credit-card", text: "Pay per session" },
 ] as const;
 
 const STEPS = [
