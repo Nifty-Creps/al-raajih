@@ -117,30 +117,29 @@ export function Hero() {
   return (
     <View style={{ height, borderRadius: 32, overflow: "hidden", backgroundColor: "#15110B" }}>
       <Animated.View style={[StyleSheet.absoluteFill, kenBurns]}>
-        <Image source={images.manuscript} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "38%", top: "50%" }} transition={400} />
+        <Image source={images.covers["shatibiyya-durrah"]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "74%", top: "50%" }} transition={400} />
       </Animated.View>
       <LinearGradient colors={["rgba(10,8,5,0.35)", "rgba(10,8,5,0)", "rgba(10,8,5,0.25)", "rgba(10,8,5,0.88)"]} locations={[0, 0.25, 0.55, 1]} style={StyleSheet.absoluteFill} />
 
       <Animated.View entering={FadeIn.duration(900).delay(200)} style={{ position: "absolute", top: space.xl, left: space.xl, right: space.xl, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <Label light>London · Online</Label>
-        <Text style={{ fontFamily: fonts.arabic, fontSize: 20, color: "rgba(246,242,233,0.85)" }}>معهد الراجح</Text>
+        <Label light>Explore the study roadmap</Label>
       </Animated.View>
 
       <View style={{ position: "absolute", left: space.xl, right: space.xl, bottom: space.xl, gap: space.lg }}>
         <View>
           <Animated.Text entering={FadeInDown.duration(800).delay(250)} style={styles.heroLine}>
-            The Qur’an
+            Nurturing
           </Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(800).delay(330)} style={styles.heroLine}>
-            & Arabic,
+          <Animated.Text entering={FadeInDown.duration(800).delay(380)} style={[styles.heroLine, { fontFamily: fonts.displayItalic, color: "#F0D497" }]}>
+            Quranic Heritage
           </Animated.Text>
-          <Animated.Text entering={FadeInDown.duration(800).delay(420)} style={[styles.heroLine, { fontFamily: fonts.displayItalic, color: "#F0D497" }]}>
-            taught with care.
+          <Animated.Text entering={FadeInDown.duration(800).delay(500)} style={styles.heroCopy}>
+            Authentic Quranic education, where traditional systems meet modern learning methods.
           </Animated.Text>
         </View>
         <Animated.View entering={FadeInDown.duration(800).delay(600)} style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }}>
-          <Pill label="Begin" icon="arrow-up-right" filled onPress={() => router.navigate("/contact")} />
-          <Pill label="Explore courses" onPress={() => router.navigate("/courses")} />
+          <Pill label="Begin your journey" icon="arrow-up-right" filled onPress={() => router.navigate("/contact")} />
+          <Pill label="Roadmap" onPress={() => router.navigate("/roadmap")} />
         </Animated.View>
       </View>
     </View>
@@ -310,18 +309,18 @@ export function Closing() {
       </Animated.View>
       <Label light>Begin where you are</Label>
       <Text style={styles.closing}>
-        One teacher.{"\n"}One text.{"\n"}
-        <Text style={{ fontFamily: fonts.displayItalic, color: "#F0D497" }}>One step at a time.</Text>
+        The next step{"\n"}starts <Text style={{ fontFamily: fonts.displayItalic, color: "#F0D497" }}>here.</Text>
       </Text>
       <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }}>
-        <Pill label="Begin" icon="arrow-up-right" filled onPress={() => router.navigate("/contact")} />
-        <Pill label="Sign in" onPress={() => router.navigate("/portal")} />
+        <Pill label="Begin your journey" icon="arrow-up-right" filled onPress={() => router.navigate("/contact")} />
+        <Pill label="Learner portal" onPress={() => router.navigate("/portal")} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heroLine: { fontFamily: fonts.display, fontSize: 40, lineHeight: 45, letterSpacing: -0.8, color: ivory },
+  heroLine: { fontFamily: fonts.display, fontSize: 42, lineHeight: 47, letterSpacing: -0.8, color: ivory },
+  heroCopy: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 23, color: "rgba(246,242,233,0.82)", marginTop: space.md, maxWidth: 320 },
   closing: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -0.5, color: ivory },
 });

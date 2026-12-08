@@ -44,16 +44,16 @@ function PublicHome() {
           </Reveal>
 
           <Reveal style={{ gap: space.lg, paddingHorizontal: space.xs }}>
-            <Label>Two paths</Label>
-            <Headline lead="Choose your" em="route." variant="display" />
+            <Label>Study roadmaps</Label>
+            <Headline lead={"Choose a\n"} em="study route." variant="display" />
             <Paths />
           </Reveal>
 
           <Reveal style={{ gap: space.lg, paddingHorizontal: space.xs }}>
             <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
               <View style={{ gap: space.md }}>
-                <Label>Courses</Label>
-                <Headline lead="Study that" em="stays." variant="display" />
+                <Label>The course library</Label>
+                <Headline lead={"Study that\n"} em="stays with you." variant="display" />
               </View>
               <Button label="All" kind="ghost" iconRight="arrow-right" compact onPress={() => router.navigate("/courses")} />
             </View>
@@ -65,7 +65,8 @@ function PublicHome() {
           </Reveal>
 
           <Reveal style={{ gap: space.lg, paddingHorizontal: space.xs }}>
-            <Label>Endorsed by</Label>
+            <Label>Knowledge & transmission</Label>
+            <Headline lead="Endorsed by leading" em="scholars." variant="display" />
             <ScholarRow />
           </Reveal>
 
