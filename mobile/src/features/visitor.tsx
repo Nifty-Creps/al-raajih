@@ -22,7 +22,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
-import { Khatam, Txt, tap } from "@/components/ui";
+import { Txt, tap } from "@/components/ui";
 import { images, publicCourses, scholars } from "@/lib/content";
 import { courseAccents, fonts, goldGradient, radius, space } from "@/theme";
 
@@ -166,7 +166,7 @@ export function Marquee() {
       {WORDS.map((word) => (
         <View key={word} style={{ flexDirection: "row", alignItems: "center", gap: 22, paddingRight: 22 }}>
           <Text style={{ fontFamily: fonts.arabic, fontSize: 30, lineHeight: 52, color: c.text, opacity: 0.85 }}>{word}</Text>
-          <Khatam size={10} color={c.accent} />
+          <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: c.accent }} />
         </View>
       ))}
     </View>
@@ -296,16 +296,16 @@ export function ScholarRow() {
 /* ------------------------------------------------------------- Closing */
 
 export function Closing() {
-  const spin = useSharedValue(0);
+  const breathe = useSharedValue(0);
   useEffect(() => {
-    spin.value = withRepeat(withTiming(360, { duration: 60000, easing: Easing.linear }), -1, false);
-  }, [spin]);
-  const rotating = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
+    breathe.value = withRepeat(withTiming(1, { duration: 6000, easing: Easing.inOut(Easing.sin) }), -1, true);
+  }, [breathe]);
+  const breathing = useAnimatedStyle(() => ({ opacity: interpolate(breathe.value, [0, 1], [0.1, 0.2]), transform: [{ scale: interpolate(breathe.value, [0, 1], [1, 1.05]) }] }));
   return (
     <View style={{ borderRadius: 32, overflow: "hidden", padding: space.xl, paddingVertical: space.xxl, backgroundColor: "#13241C", gap: space.lg }}>
       <LinearGradient colors={["rgba(227,194,125,0.18)", "rgba(227,194,125,0)"]} start={{ x: 1, y: 0 }} end={{ x: 0.2, y: 0.9 }} style={StyleSheet.absoluteFill} />
-      <Animated.View pointerEvents="none" style={[{ position: "absolute", right: -60, top: -60, opacity: 0.22 }, rotating]}>
-        <Khatam size={220} color="#E3C27D" />
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", right: -30, top: -10 }, breathing]}>
+        <Image source={images.emblem} style={{ width: 190, height: 214 }} contentFit="contain" />
       </Animated.View>
       <Label light>Begin where you are</Label>
       <Text style={styles.closing}>
