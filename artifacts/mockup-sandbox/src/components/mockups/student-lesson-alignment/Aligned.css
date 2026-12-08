@@ -1,0 +1,398 @@
+.aligned-lesson {
+  --paper: #f2efe7;
+  --paper-light: #fcfaf4;
+  --paper-mid: #f7f5ed;
+  --ink: #26382d;
+  --olive: #596f4e;
+  --olive-dark: #42543b;
+  --brass: #a4895d;
+  --muted: #798174;
+  --line: #e2dfd5;
+  background:
+    radial-gradient(ellipse at 72% 0%, rgba(224, 226, 210, .44), transparent 42%),
+    var(--paper);
+  color: var(--ink);
+  font: 13px/1.5 "Plus Jakarta Sans", sans-serif;
+}
+.aligned-lesson .ls-header {
+  height: 68px;
+  padding: 0 clamp(22px, 3.2vw, 48px);
+  border-color: rgba(219, 216, 203, .72);
+  background: rgba(250, 248, 241, .92);
+}
+.aligned-lesson .ls-brand { width: 204px; }
+.aligned-lesson .ls-brand img { max-height: 35px; }
+.aligned-lesson .ls-context { color: #959486; font-size: 9px; }
+.aligned-lesson .ls-back {
+  min-height: 36px;
+  padding: 0 11px;
+  border-color: var(--line);
+  border-radius: 11px;
+  background: rgba(252, 250, 244, .66);
+  font-size: 9px;
+  font-weight: 600;
+  transition: background .18s, border-color .18s;
+}
+.aligned-lesson .ls-back:hover { border-color: #c8cbbd; background: var(--paper-light); }
+.aligned-lesson .ls-icon { border-radius: 12px; }
+.aligned-lesson .ls-icon:hover { border-color: var(--line); border-radius: 12px; background: var(--paper-light); }
+.aligned-lesson .ls-settings {
+  width: min(280px, calc(100vw - 28px));
+  padding: 17px;
+  border-color: var(--line);
+  border-radius: 16px;
+  background: var(--paper-light);
+  box-shadow: 0 16px 36px rgba(38, 50, 39, .14);
+}
+.aligned-lesson .ls-settings>small { font-weight: 800; }
+.aligned-lesson .ls-settings p { font-size: 10px; }
+.aligned-lesson .ls-settings button {
+  width: 100%;
+  justify-content: flex-start;
+  border-top: 1px solid #ece9df;
+  font-size: 10px;
+}
+.aligned-lesson .ls-workspace { min-height: calc(100dvh - 68px); }
+.aligned-lesson .ls-rail {
+  width: 244px;
+  flex-basis: 244px;
+  padding: 16px 12px 14px;
+  border-right: 1px solid rgba(211, 209, 195, .76);
+  border-radius: 0 23px 23px 0;
+  background: rgba(250, 248, 241, .94);
+}
+.aligned-lesson .ls-rail-top {
+  height: 42px;
+  padding: 0 5px 10px;
+  border-bottom: 0;
+}
+.aligned-lesson .ls-rail-top>button:first-child {
+  gap: 6px;
+  color: #677363;
+  font-size: 9px;
+  font-weight: 600;
+}
+.aligned-lesson .ls-rail-progress {
+  margin: 4px 0 9px;
+  padding: 15px 13px 12px;
+  border: 1px solid rgba(223, 220, 208, .95);
+  border-radius: 17px;
+  background: var(--paper-light);
+  box-shadow: 0 8px 20px rgba(50, 60, 45, .035);
+}
+.aligned-lesson .ls-rail-progress>div { margin-bottom: 9px; }
+.aligned-lesson .ls-rail-progress small { font-size: 7px; font-weight: 800; letter-spacing: .85px; }
+.aligned-lesson .ls-rail-progress b { font: 600 23px "Lora", serif; }
+.aligned-lesson .ls-rail-progress>span { height: 5px; overflow: hidden; border-radius: 999px; background: #e9e8df; }
+.aligned-lesson .ls-rail-progress>span i { border-radius: inherit; background: linear-gradient(90deg, #596f4e, #869477); transition: width .25s; }
+.aligned-lesson .ls-rail-progress>small { margin-top: 8px; font-size: 8px; }
+.aligned-lesson .ls-rail-label {
+  padding: 12px 4px 9px;
+  color: #969587;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.aligned-lesson .ls-rail-label label {
+  min-height: 34px;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fbfaf5;
+}
+.aligned-lesson .ls-rail-label input { font-size: 9px; }
+.aligned-lesson .ls-rail nav section { padding: 8px 0 10px; }
+.aligned-lesson .ls-rail nav section>div {
+  gap: 7px;
+  padding: 8px 7px;
+  border-top: 1px solid #e8e5dc;
+}
+.aligned-lesson .ls-rail nav section>div small { font: 10px "IBM Plex Mono", monospace; }
+.aligned-lesson .ls-rail nav section>div strong { font-size: 8px; font-weight: 700; }
+.aligned-lesson .ls-rail nav button {
+  min-height: 47px;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: #747b70;
+  transition: background .16s, border-color .16s, transform .16s;
+}
+.aligned-lesson .ls-rail nav button:hover { transform: translateX(2px); background: #f0efe7; }
+.aligned-lesson .ls-rail nav button.current {
+  border-color: #dbe1d3;
+  background: #edf0e8;
+  color: var(--olive-dark);
+}
+.aligned-lesson .ls-rail nav button.current:before { display: none; }
+.aligned-lesson .ls-rail nav button>span:first-child {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid #d9d9cb;
+  border-radius: 10px;
+  background: #fdfcf8;
+  color: #74806d;
+}
+.aligned-lesson .ls-rail nav button.current>span:first-child {
+  border-color: #d2dccb;
+  background: #e5ece0;
+  color: var(--olive);
+}
+.aligned-lesson .ls-rail nav button>span:last-child { gap: 2px; }
+.aligned-lesson .ls-rail nav button strong { font: 500 11px "Lora", serif; }
+.aligned-lesson .ls-rail nav button small { font-size: 8px; }
+.aligned-lesson .ls-rail-teacher {
+  min-height: 56px;
+  gap: 9px;
+  padding: 11px 5px 0;
+  border-top: 1px solid var(--line);
+}
+.aligned-lesson .ls-rail-teacher>span {
+  width: 35px;
+  height: 35px;
+  border-color: #d8cfb2;
+  background: #f4f0e4;
+  font: italic 19px "Lora", serif;
+}
+.aligned-lesson .ls-rail-teacher small { font-size: 7px; font-weight: 800; letter-spacing: .75px; }
+.aligned-lesson .ls-rail-teacher strong { font: 600 13px "Lora", serif; }
+.aligned-lesson .ls-main {
+  background: transparent;
+}
+.aligned-lesson .ls-lesson-content {
+  width: min(100% - 76px, 1060px);
+  padding: 25px 0 27px;
+}
+.aligned-lesson .ls-breadcrumb { gap: 8px; margin-bottom: 14px; font-size: 9px; }
+.aligned-lesson .ls-breadcrumb button { font-size: 9px; font-weight: 700; }
+.aligned-lesson .ls-heading { align-items: center; padding: 8px 0 17px; }
+.aligned-lesson .ls-heading>div>small {
+  gap: 7px;
+  color: #85897c;
+  font: 700 7px "IBM Plex Mono", monospace;
+  letter-spacing: .45px;
+}
+.aligned-lesson .ls-heading h1 {
+  margin: 8px 0 3px;
+  font: 500 clamp(29px, 3vw, 36px)/1.18 "Lora", serif;
+  letter-spacing: -.7px;
+}
+.aligned-lesson .ls-heading p { font: 500 14px "Lora", serif; }
+.aligned-lesson .ls-heading p span { font: 9px "Plus Jakarta Sans", sans-serif; }
+.aligned-lesson .ls-complete {
+  min-height: 38px;
+  padding: 0 12px;
+  border-color: #d9ddd1;
+  border-radius: 12px;
+  background: rgba(252, 250, 244, .7);
+  color: var(--olive-dark);
+  font-size: 9px;
+  font-weight: 700;
+  transition: background .16s, border-color .16s, transform .16s;
+}
+.aligned-lesson .ls-complete:hover { transform: translateY(-1px); border-color: #c8d1c0; background: #f5f6ef; }
+.aligned-lesson .ls-complete.complete { border-color: #d2dccb; border-radius: 12px; background: #e5ece0; }
+.aligned-lesson .ls-material-stage {
+  min-height: 0;
+  aspect-ratio: 16 / 8.15;
+  border: 1px solid rgba(223, 220, 208, .96);
+  border-radius: 22px 22px 0 0;
+  background: #354438;
+  box-shadow: 0 12px 34px rgba(42, 53, 42, .075);
+}
+.aligned-lesson .ls-video-placeholder img { filter: brightness(.58) saturate(.66); }
+.aligned-lesson .ls-video-placeholder:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, rgba(22, 33, 25, .28), transparent 38%, rgba(22, 32, 25, .76));
+  pointer-events: none;
+}
+.aligned-lesson .ls-video-placeholder>span {
+  top: 16px;
+  left: 17px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid #f5f1e650;
+  border-radius: 999px;
+  background: #28372fb0;
+  font: 800 7px "Plus Jakarta Sans", sans-serif;
+  letter-spacing: .8px;
+  backdrop-filter: blur(8px);
+}
+.aligned-lesson .ls-video-placeholder>span:before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d5c18a;
+  content: "";
+}
+.aligned-lesson .ls-video-placeholder>strong {
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 500 clamp(20px, 2.2vw, 26px) "Lora", serif;
+  text-shadow: 0 2px 14px rgba(18, 28, 20, .32);
+}
+.aligned-lesson .ls-player-caption {
+  height: 37px;
+  padding: 0 14px;
+  border: 1px solid rgba(223, 220, 208, .96);
+  border-top: 0;
+  border-radius: 0 0 15px 15px;
+  background: rgba(252, 250, 244, .76);
+  font: 700 7px "IBM Plex Mono", monospace;
+  letter-spacing: .5px;
+}
+.aligned-lesson .ls-tabs {
+  gap: 24px;
+  margin-top: 21px;
+  border-bottom-color: #e4e2d9;
+}
+.aligned-lesson .ls-tabs button {
+  min-height: 42px;
+  gap: 7px;
+  color: #85897c;
+  font-size: 9px;
+  font-weight: 600;
+}
+.aligned-lesson .ls-tabs button[aria-selected=true] { color: var(--olive-dark); }
+.aligned-lesson .ls-tabs button[aria-selected=true]:after {
+  height: 2px;
+  border-radius: 99px 99px 0 0;
+  background: var(--olive);
+}
+.aligned-lesson .ls-panel {
+  min-height: 132px;
+  padding: 17px 17px 16px;
+  border: 1px solid rgba(223, 220, 208, .95);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: rgba(252, 250, 244, .72);
+  color: #737c70;
+}
+.aligned-lesson .ls-panel>small { color: #8c8d7f; font-size: 8px; font-weight: 800; }
+.aligned-lesson .ls-panel>small button {
+  padding: 6px 9px;
+  border: 1px solid #dadccf;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 9px;
+  font-weight: 700;
+}
+.aligned-lesson .ls-panel>small button:hover { background: #e8ece2; }
+.aligned-lesson .ls-panel>p { margin: 10px 0; font-size: 10px; line-height: 1.75; }
+.aligned-lesson .ls-panel blockquote {
+  margin: 12px 0 0;
+  padding: 10px 13px;
+  border-left: 2px solid var(--brass);
+  border-radius: 0 10px 10px 0;
+  background: #f1f0e8;
+  font: italic 14px "Lora", serif;
+}
+.aligned-lesson .ls-panel textarea {
+  border-color: var(--line);
+  border-radius: 11px;
+  background: #fbfaf5;
+  font: 10px/1.65 "Plus Jakarta Sans", sans-serif;
+}
+.aligned-lesson .ls-private { color: #929385; font-size: 8px; }
+.aligned-lesson .ls-pagination {
+  min-height: 67px;
+  margin-top: 13px;
+  padding: 9px 5px;
+  border-color: #e2dfd5;
+  color: #7d8678;
+  font: 500 13px "Lora", serif;
+}
+.aligned-lesson .ls-pagination>button {
+  gap: 9px;
+  color: #53634f;
+  font: 500 13px "Lora", serif;
+  transition: color .15s, transform .15s;
+}
+.aligned-lesson .ls-pagination>button:hover { transform: translateY(-1px); color: #344a36; }
+.aligned-lesson .ls-pagination small { font: 800 7px "Plus Jakarta Sans", sans-serif; letter-spacing: .8px; }
+.aligned-lesson .ls-pagination>i { background: #e2dfd5; }
+.aligned-lesson .ls-footer {
+  margin-top: 20px;
+  color: #aaa695;
+  font: 7px "IBM Plex Mono", monospace;
+  letter-spacing: .7px;
+}
+.aligned-lesson button:focus-visible,
+.aligned-lesson input:focus-visible,
+.aligned-lesson textarea:focus-visible {
+  outline: 3px solid #84947a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .aligned-lesson .ls-rail { width: 218px; flex-basis: 218px; }
+  .aligned-lesson .ls-lesson-content { width: calc(100% - 42px); }
+}
+@media (max-width: 650px) {
+  .aligned-lesson .ls-header { height: 58px; padding: 0 15px; }
+  .aligned-lesson .ls-brand { width: 170px; }
+  .aligned-lesson .ls-brand img { max-height: 32px; }
+  .aligned-lesson .ls-back { min-height: 32px; padding: 0 8px; }
+  .aligned-lesson .ls-workspace { min-height: calc(100dvh - 58px); }
+  .aligned-lesson .ls-rail {
+    inset: 58px auto 0 0;
+    width: min(310px, 88vw);
+    padding: 16px 12px 14px;
+    border-radius: 0 20px 20px 0;
+    box-shadow: 12px 0 36px rgba(24, 32, 25, .12);
+  }
+  .aligned-lesson .ls-scrim { inset: 58px 0 0; background: rgba(24, 32, 25, .42); }
+  .aligned-lesson .ls-mobile-bar {
+    min-height: 48px;
+    padding: 0 10px;
+    border-bottom-color: rgba(219, 216, 203, .72);
+    background: rgba(250, 248, 241, .88);
+    font-size: 10px;
+  }
+  .aligned-lesson .ls-mobile-bar .ls-icon { width: 34px; height: 34px; }
+  .aligned-lesson .ls-lesson-content { width: calc(100% - 28px); padding: 13px 0 24px; }
+  .aligned-lesson .ls-breadcrumb { margin-bottom: 10px; }
+  .aligned-lesson .ls-heading { align-items: flex-start; gap: 8px; padding: 6px 0 14px; }
+  .aligned-lesson .ls-heading>div { min-width: 0; }
+  .aligned-lesson .ls-heading h1 { font-size: 28px; }
+  .aligned-lesson .ls-heading p { font-size: 12px; }
+  .aligned-lesson .ls-heading p span { display: none; }
+  .aligned-lesson .ls-heading>div>small { flex-wrap: wrap; font-size: 6.5px; }
+  .aligned-lesson .ls-complete { min-height: 35px; gap: 5px; padding: 0 8px; font-size: 8px; white-space: nowrap; }
+  .aligned-lesson .ls-material-stage { min-height: 245px; aspect-ratio: auto; border-radius: 17px 17px 0 0; }
+  .aligned-lesson .ls-player-caption { height: 34px; padding: 0 9px; font-size: 6px; }
+  .aligned-lesson .ls-tabs { gap: 19px; margin-top: 16px; }
+  .aligned-lesson .ls-tabs button { min-height: 40px; gap: 5px; font-size: 8px; }
+  .aligned-lesson .ls-panel { min-height: 124px; padding: 14px 12px; }
+  .aligned-lesson .ls-panel>p { font-size: 9px; }
+  .aligned-lesson .ls-pagination { min-height: 59px; gap: 7px; margin-top: 10px; padding: 7px 0; }
+  .aligned-lesson .ls-pagination>button { gap: 4px; font-size: 11px; }
+  .aligned-lesson .ls-pagination small { font-size: 6px; }
+  .aligned-lesson .ls-pagination>span { font-size: 10px; }
+  .aligned-lesson .ls-footer { flex-wrap: wrap; font-size: 6px; }
+}
+@media (max-width: 380px) {
+  .aligned-lesson .ls-header-actions { gap: 1px; }
+  .aligned-lesson .ls-brand { width: 143px; }
+  .aligned-lesson .ls-back { font-size: 8px; }
+  .aligned-lesson .ls-complete span { max-width: 66px; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aligned-lesson *, .aligned-lesson *::before, .aligned-lesson *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}

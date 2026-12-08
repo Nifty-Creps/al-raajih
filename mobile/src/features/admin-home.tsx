@@ -1,0 +1,185 @@
+import { Feather } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
+import { useQueryClient } from "@tanstack/react-query";
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import {
+  getListAdminUsersQueryKey,
+  getListCoursesQueryKey,
+  useCreateAccountInvitation,
+  useCreateAdminStudent,
+  useCreateAdminTeacher,
+  useListAdminUsers,
+  useListCourses,
+  type AdminUser,
+  type CourseId,
+} from "@workspace/api-client-react";
+import { useColors } from "@/components/theme";
+import { Avatar, Button, CheckRow, Chip, EmptyState, ErrorState, Field, Gap, Loading, Notice, Screen, Segmented, Sheet, Txt, tap } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
+import { radius, space } from "@/theme";
+import { SignOutFooter, SpaceHeader } from "./space-header";
+
+type Filter = "all" | "student" | "teacher" | "admin" | "inactive";
+
+function UserRow({ user, first }: { user: AdminUser; first: boolean }) {
+  const c = useColors();
+  const inactive = !!user.deactivatedAt;
+  const courses = user.role === "teacher" ? user.teachingCourseIds : user.courseIds;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Manage ${user.fullName || user.email}`}
+      onPress={() => {
+        tap();
+        router.push({ pathname: "/admin/[id]", params: { id: user.id } });
+      }}
+      style={({ pressed }) => [{ flexDirection: "row", gap: space.md, alignItems: "center", padding: space.lg, backgroundColor: pressed ? c.raised : c.surface, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth, borderTopColor: c.line, opacity: inactive ? 0.55 : 1 }]}
+    >
+      <Avatar name={user.fullName || user.email} size={40} />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt variant="bodyStrong" numberOfLines={1}>{user.fullName || "Unnamed account"}</Txt>
+        <Txt variant="small" faint numberOfLines={1}>{user.email}</Txt>
+        <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
+          <Chip label={user.role} tone={user.role === "admin" ? "accent" : "neutral"} />
+          {inactive ? <Chip label="Inactive" tone="danger" /> : !user.emailVerifiedAt ? <Chip label="Unverified" /> : null}
+          {courses.length ? <Chip label={`${courses.length} course${courses.length === 1 ? "" : "s"}`} tone="success" /> : null}
+          {user.privateTeacher ? <Chip label="Private" icon="user-check" /> : null}
+        </View>
+      </View>
+      <Feather name="chevron-right" size={16} color={c.faint} />
+    </Pressable>
+  );
+}
+
+function CreateSheet({ onClose }: { onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const courses = useListCourses({ query: { queryKey: getListCoursesQueryKey() } });
+  const invite = useCreateAccountInvitation();
+  const createStudent = useCreateAdminStudent();
+  const createTeacher = useCreateAdminTeacher();
+  const [mode, setMode] = useState<"invite" | "student" | "teacher">("invite");
+  const [inviteRole, setInviteRole] = useState<"student" | "teacher">("student");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [courseIds, setCourseIds] = useState<CourseId[]>([]);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [shareable, setShareable] = useState("");
+  const busy = invite.isPending || createStudent.isPending || createTeacher.isPending;
+
+  const toggleCourse = (id: CourseId) => setCourseIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+
+  const submit = async () => {
+    setError("");
+    setSuccess("");
+    setShareable("");
+    if (!email.trim()) return setError("Enter an email address.");
+    try {
+      if (mode === "invite") {
+        const r = await invite.mutateAsync({ data: { email: email.trim(), role: inviteRole, courseIds } });
+        setSuccess(r.message);
+      } else {
+        if (!fullName.trim()) return setError("Enter the person’s full name.");
+        if (!password) return setError("Set a password for the account.");
+        const data = { email: email.trim(), fullName: fullName.trim(), password, courseIds };
+        if (mode === "student") await createStudent.mutateAsync({ data });
+        else await createTeacher.mutateAsync({ data });
+        setSuccess(`${mode === "student" ? "Student" : "Teacher"} account created for ${fullName.trim()}.`);
+        setShareable(`Al-Raajih Institute sign-in\nEmail: ${email.trim()}\nPassword: ${password}`);
+      }
+      await queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
+      setEmail("");
+      setFullName("");
+      setPassword("");
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
+  return (
+    <Sheet visible onClose={onClose} kicker="Accounts" title="Add people" footer={<Button label={mode === "invite" ? "Send invitation" : "Create account"} loading={busy} onPress={() => void submit()} />}>
+      <Segmented scroll={false} value={mode} onChange={(v) => { setMode(v); setError(""); setSuccess(""); setShareable(""); }} options={[{ value: "invite", label: "Invite" }, { value: "student", label: "Student" }, { value: "teacher", label: "Teacher" }]} />
+      <Txt variant="small" muted>
+        {mode === "invite" ? "Send an email invitation. They choose their own password." : `Create a ${mode} account directly with a password you share with them.`}
+      </Txt>
+      {mode === "invite" ? <Segmented scroll={false} value={inviteRole} onChange={setInviteRole} options={[{ value: "student", label: "As student" }, { value: "teacher", label: "As teacher" }]} /> : <Field label="Full name" value={fullName} onChangeText={setFullName} />}
+      <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+      {mode !== "invite" ? <Field label="Password" value={password} onChangeText={setPassword} secure autoComplete="off" /> : null}
+      <Txt variant="kicker" muted>{(mode === "invite" ? inviteRole : mode) === "teacher" ? "Teaching courses" : "Course access"}</Txt>
+      {(courses.data ?? []).map((course) => (
+        <CheckRow key={course.id} checked={courseIds.includes(course.id)} onToggle={() => toggleCourse(course.id)} label={course.title} description={course.instructorName} />
+      ))}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {success ? <Notice tone="success">{success}</Notice> : null}
+      {shareable ? <Button label="Copy sign-in details" icon="copy" kind="secondary" onPress={() => void Clipboard.setStringAsync(shareable)} /> : null}
+    </Sheet>
+  );
+}
+
+export function AdminHome() {
+  const c = useColors();
+  const users = useListAdminUsers({ query: { queryKey: getListAdminUsersQueryKey() } });
+  const [filter, setFilter] = useState<Filter>("all");
+  const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState(false);
+  const all = users.data ?? [];
+  const counts = useMemo(
+    () => ({
+      student: all.filter((u) => u.role === "student" && !u.deactivatedAt).length,
+      teacher: all.filter((u) => u.role === "teacher" && !u.deactivatedAt).length,
+      inactive: all.filter((u) => u.deactivatedAt).length,
+    }),
+    [all],
+  );
+  const list = all.filter((u) => {
+    if (filter === "inactive" ? !u.deactivatedAt : filter !== "all" && u.role !== filter) return false;
+    const q = search.trim().toLowerCase();
+    return !q || `${u.fullName} ${u.email}`.toLowerCase().includes(q);
+  });
+
+  return (
+    <Screen tone="night" contentStyle={{ paddingBottom: 140 }} refreshing={users.isRefetching} onRefresh={() => void users.refetch()}>
+      <SpaceHeader area="Administration" lead="Institute" em="accounts." copy="Manage learners, teachers, course access and private-lesson assignments." />
+      <Gap size={space.xl} />
+      <View style={{ flexDirection: "row", gap: space.md }}>
+        {[
+          ["Students", counts.student, "student"],
+          ["Teachers", counts.teacher, "teacher"],
+          ["Inactive", counts.inactive, "inactive"],
+        ].map(([label, value, key]) => (
+          <Pressable key={label as string} onPress={() => { tap(); setFilter(key as Filter); }} style={{ flex: 1, padding: space.lg, borderRadius: radius.lg, backgroundColor: filter === key ? c.raised : c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: filter === key ? c.accent : c.line }}>
+            <Txt variant="title">{value as number}</Txt>
+            <Txt variant="kicker" faint>{label as string}</Txt>
+          </Pressable>
+        ))}
+      </View>
+      <Gap size={space.lg} />
+      <View style={{ flexDirection: "row", gap: space.md }}>
+        <Button label="Add people" icon="user-plus" onPress={() => setCreating(true)} style={{ flex: 1 }} />
+        <Button label="Studio" icon="book-open" kind="secondary" onPress={() => router.push("/teacher")} />
+      </View>
+      <Gap size={space.xl} />
+      <Field label="Search" value={search} onChangeText={setSearch} placeholder="Name or email" autoCapitalize="none" />
+      <Gap size={space.md} />
+      <Segmented value={filter} onChange={setFilter} options={[{ value: "all", label: "Everyone" }, { value: "student", label: "Students" }, { value: "teacher", label: "Teachers" }, { value: "admin", label: "Admins" }, { value: "inactive", label: "Inactive" }]} />
+      <Gap size={space.lg} />
+      {users.isLoading ? (
+        <Loading label="Loading accounts…" />
+      ) : users.error ? (
+        <ErrorState message={errorMessage(users.error)} onRetry={() => void users.refetch()} />
+      ) : !list.length ? (
+        <EmptyState icon="users" title="No accounts match" copy="Try another filter or search." />
+      ) : (
+        <View style={{ borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, overflow: "hidden" }}>
+          {list.map((user, index) => <UserRow key={user.id} user={user} first={index === 0} />)}
+        </View>
+      )}
+      <Txt variant="small" faint style={{ marginTop: space.md }}>{list.length} of {all.length} accounts</Txt>
+      <SignOutFooter />
+      {creating ? <CreateSheet onClose={() => setCreating(false)} /> : null}
+    </Screen>
+  );
+}

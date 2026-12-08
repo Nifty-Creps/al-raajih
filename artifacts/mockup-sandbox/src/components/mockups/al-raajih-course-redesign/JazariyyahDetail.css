@@ -1,0 +1,549 @@
+.jaz-detail {
+  --jaz-paper: #f2f0e9;
+  --jaz-card: #f9f8f3;
+  --jaz-ink: #29323a;
+  --jaz-muted: #6c7478;
+  --jaz-line: rgba(48, 61, 72, 0.17);
+  --jaz-blue: #5d7182;
+  --jaz-blue-dark: #40586a;
+  --jaz-blue-pale: #e0e6e8;
+  min-height: calc(100dvh - 120px);
+  color: var(--jaz-ink);
+  font-family: "DM Sans", sans-serif;
+}
+
+.jaz-detail a:focus-visible {
+  outline: 2px solid var(--jaz-blue);
+  outline-offset: 4px;
+}
+
+.jaz-detail-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: clamp(34px, 5vw, 64px);
+  animation: jaz-rise 520ms both;
+}
+
+.jaz-back-link,
+.jaz-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--jaz-muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.jaz-back-link {
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.jaz-back-link:hover {
+  color: var(--jaz-blue-dark);
+  transform: translateX(-2px);
+}
+
+.jaz-breadcrumb {
+  gap: 9px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.jaz-breadcrumb span[aria-current="page"] {
+  color: var(--jaz-ink);
+}
+
+.jaz-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.72fr);
+  align-items: center;
+  gap: clamp(46px, 8vw, 112px);
+  min-height: 480px;
+  padding: clamp(24px, 3vw, 42px) clamp(8px, 2vw, 28px) clamp(56px, 7vw, 94px);
+}
+
+.jaz-hero::before {
+  position: absolute;
+  z-index: -1;
+  top: -25px;
+  right: -5vw;
+  bottom: 0;
+  width: 51%;
+  background: linear-gradient(145deg, rgba(218, 226, 229, 0.7), rgba(226, 230, 226, 0.18));
+  clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+  content: "";
+}
+
+.jaz-hero-copy {
+  max-width: 660px;
+  animation: jaz-rise 620ms 40ms both;
+}
+
+.jaz-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 24px;
+  color: var(--jaz-blue);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.jaz-eyebrow > span:first-child {
+  width: 28px;
+  height: 1px;
+  background: var(--jaz-blue);
+}
+
+.jaz-eyebrow-divider {
+  color: #a7adae;
+}
+
+.jaz-hero h1 {
+  margin: 0;
+  color: var(--jaz-ink);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(60px, 8vw, 104px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.jaz-lead {
+  margin: 25px 0 0;
+  color: #586168;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.jaz-lead strong {
+  color: var(--jaz-ink);
+  font-weight: 600;
+}
+
+.jaz-description {
+  max-width: 420px;
+  margin: 13px 0 26px;
+  color: var(--jaz-muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.jaz-primary-action {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 18px;
+  border: 1px solid var(--jaz-blue-dark);
+  background: var(--jaz-blue-dark);
+  color: #f7f7f2;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.jaz-primary-action:hover {
+  transform: translateY(-2px);
+  background: #334a5b;
+}
+
+.jaz-action-note {
+  margin: 11px 0 0;
+  color: #858b8c;
+  font-size: 10px;
+}
+
+.jaz-course-card {
+  position: relative;
+  width: 100%;
+  max-width: 375px;
+  justify-self: center;
+  padding: 25px 26px 20px;
+  border: 1px solid rgba(75, 95, 109, 0.24);
+  background: var(--jaz-card);
+  box-shadow: 0 23px 54px rgba(49, 60, 67, 0.1);
+  animation: jaz-rise 720ms 100ms both;
+}
+
+.jaz-course-card::before {
+  position: absolute;
+  top: -1px;
+  left: 26px;
+  width: 45px;
+  height: 2px;
+  background: var(--jaz-blue);
+  content: "";
+}
+
+.jaz-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--jaz-line);
+}
+
+.jaz-card-kicker,
+.jaz-card-label {
+  color: var(--jaz-muted);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.jaz-card-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(93, 113, 130, 0.48);
+  border-radius: 50%;
+  color: var(--jaz-blue-dark);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+}
+
+.jaz-card-emblem {
+  position: relative;
+  display: grid;
+  width: 104px;
+  height: 104px;
+  place-items: center;
+  margin: 25px auto 22px;
+  border-radius: 50%;
+  background: var(--jaz-blue-pale);
+  color: var(--jaz-blue-dark);
+}
+
+.jaz-emblem-ring {
+  position: absolute;
+  border: 1px solid rgba(76, 100, 117, 0.35);
+  border-radius: 50%;
+}
+
+.jaz-emblem-ring-outer {
+  inset: -9px;
+}
+
+.jaz-emblem-ring-inner {
+  inset: 8px;
+  border-color: rgba(76, 100, 117, 0.24);
+}
+
+.jaz-card-title-block {
+  text-align: center;
+}
+
+.jaz-card-title-block h2 {
+  margin: 6px 0 20px;
+  color: var(--jaz-ink);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 29px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.jaz-card-teacher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid var(--jaz-line);
+  border-bottom: 1px solid var(--jaz-line);
+}
+
+.jaz-teacher-icon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgba(93, 113, 130, 0.28);
+  border-radius: 50%;
+  color: var(--jaz-blue);
+}
+
+.jaz-card-teacher > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.jaz-card-teacher small {
+  color: var(--jaz-muted);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.jaz-card-teacher strong {
+  color: var(--jaz-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.jaz-card-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+  color: var(--jaz-blue-dark);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.jaz-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #8295a0;
+}
+
+.jaz-card-foot {
+  margin: 10px 0 0 15px;
+  color: #83898a;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.jaz-next-step {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 0.8fr;
+  align-items: start;
+  gap: 32px;
+  padding: 30px 8px 34px;
+  border-top: 1px solid var(--jaz-line);
+  animation: jaz-rise 680ms 160ms both;
+}
+
+.jaz-next-index {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 8px;
+  color: var(--jaz-blue);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.jaz-next-index span {
+  color: #9b9fa0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0;
+}
+
+.jaz-next-copy h2 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(27px, 3.2vw, 39px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+.jaz-next-copy h2 em {
+  color: var(--jaz-blue);
+  font-weight: 400;
+}
+
+.jaz-next-copy p {
+  max-width: 420px;
+  margin: 13px 0 0;
+  color: var(--jaz-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.jaz-next-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid rgba(64, 88, 106, 0.5);
+  color: var(--jaz-blue-dark);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.jaz-next-link:hover {
+  color: #293f4f;
+}
+
+.jaz-page-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 8px 0;
+  border-top: 1px solid rgba(48, 61, 72, 0.1);
+  color: #858b8c;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+@keyframes jaz-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .jaz-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.78fr);
+    gap: 36px;
+  }
+
+  .jaz-course-card {
+    padding-right: 21px;
+    padding-left: 21px;
+  }
+
+  .jaz-next-step {
+    grid-template-columns: 0.7fr 1.4fr 0.8fr;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .jaz-detail {
+    min-height: calc(100dvh - 132px);
+    padding: 22px 21px 30px;
+  }
+
+  .jaz-detail-topline {
+    margin-bottom: 33px;
+  }
+
+  .jaz-breadcrumb {
+    font-size: 9px;
+  }
+
+  .jaz-hero {
+    display: flex;
+    min-height: unset;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 38px;
+    padding: 12px 0 39px;
+  }
+
+  .jaz-hero::before {
+    top: 48%;
+    right: -21px;
+    bottom: 12px;
+    width: 70%;
+    opacity: 0.75;
+  }
+
+  .jaz-eyebrow {
+    margin-bottom: 18px;
+    font-size: 8px;
+    letter-spacing: 0.14em;
+  }
+
+  .jaz-hero h1 {
+    font-size: clamp(58px, 15vw, 77px);
+  }
+
+  .jaz-lead {
+    margin-top: 19px;
+    font-size: 14px;
+  }
+
+  .jaz-description {
+    margin-top: 9px;
+    margin-bottom: 20px;
+    font-size: 12px;
+  }
+
+  .jaz-primary-action {
+    width: 100%;
+    min-height: 49px;
+    justify-content: space-between;
+  }
+
+  .jaz-course-card {
+    max-width: 430px;
+    align-self: center;
+    padding: 21px 21px 18px;
+  }
+
+  .jaz-card-emblem {
+    width: 88px;
+    height: 88px;
+    margin: 20px auto;
+  }
+
+  .jaz-card-title-block h2 {
+    margin-bottom: 17px;
+    font-size: 27px;
+  }
+
+  .jaz-next-step {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 24px 1px 25px;
+  }
+
+  .jaz-next-index {
+    padding-top: 0;
+  }
+
+  .jaz-next-copy h2 {
+    font-size: 34px;
+  }
+
+  .jaz-next-link {
+    width: min(100%, 280px);
+    margin-top: 0;
+  }
+
+  .jaz-page-footer {
+    padding: 14px 1px 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .jaz-detail {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .jaz-eyebrow {
+    gap: 7px;
+    font-size: 7px;
+  }
+
+  .jaz-course-card {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jaz-detail *,
+  .jaz-detail *::before,
+  .jaz-detail *::after {
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

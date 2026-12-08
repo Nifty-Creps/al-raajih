@@ -1,0 +1,1 @@
+export const INSTITUTE_LOGO_URL = "/__mockup/images/al-raajih-logo.png";

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Al-Raajih · Tuhfatul Atfaal"
+description = "A course website for Al-Raajih Institute’s guided study of Tuhfatul Atfaal with Ustadh Ibrahim, with public £45 bank-transfer details and a WhatsApp payment-confirmation flow."
+version = "1.0.0"
+id = "artifacts/al-raajih-course"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25722
+
+[services.development]
+run = "pnpm --filter @workspace/al-raajih-course run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/al-raajih-course", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/al-raajih-course/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25722"
+BASE_PATH = "/"

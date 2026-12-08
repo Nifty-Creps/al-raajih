@@ -1,0 +1,324 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+.student-inspired-preview .admin-portal {
+  --app-font-sans: "Plus Jakarta Sans", sans-serif;
+  --app-font-serif: "Lora", Georgia, serif;
+  --app-font-mono: "IBM Plex Mono", monospace;
+  font: 13px/1.5 var(--app-font-sans);
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse at 72% 0%, rgba(224, 226, 210, .52), transparent 42%), #f2efe7;
+}
+.student-inspired-preview .admin-portal .admin-topbar {
+  height: 68px;
+  padding-inline: clamp(18px, 3.2vw, 48px);
+  background: rgba(252, 250, 244, .94);
+}
+.student-inspired-preview .admin-brand-mark { width: 39px; height: 39px; border-radius: 14px; }
+.student-inspired-preview .admin-brand strong,
+.student-inspired-preview .admin-rail-note p,
+.student-inspired-preview .admin-heading-row h1,
+.student-inspired-preview .admin-date-stamp strong,
+.student-inspired-preview .overview-item strong,
+.student-inspired-preview .panel-heading h2,
+.student-inspired-preview .invite-panel h2,
+.student-inspired-preview .studio-card h3,
+.student-inspired-preview .admin-state-panel h3,
+.student-inspired-preview .admin-confirm-dialog h2,
+.student-inspired-preview .admin-avatar,
+.student-inspired-preview .admin-footer span:nth-child(2) { font-family: var(--app-font-serif); }
+.student-inspired-preview .admin-brand small { letter-spacing: 1.35px; }
+.student-inspired-preview .admin-topbar-right { gap: clamp(12px, 2vw, 28px); }
+.student-inspired-preview .admin-signout { border-radius: 11px; font-family: var(--app-font-sans); }
+.student-inspired-preview .admin-layout { min-height: calc(100dvh - 68px); grid-template-columns: 244px minmax(0, 1fr); }
+.student-inspired-preview .admin-rail {
+  position: sticky; top: 0; align-self: start; height: calc(100dvh - 68px);
+  padding: 25px 15px 18px; border-right-color: rgba(211, 209, 195, .76);
+  border-radius: 0 28px 28px 0; background: rgba(250, 248, 241, .94);
+}
+.student-inspired-preview .admin-rail-caption { letter-spacing: 1.1px; }
+.student-inspired-preview .admin-rail-item { min-height: 43px; border-radius: 13px; font-size: 11px; }
+.student-inspired-preview .admin-rail-note { margin-top: 48px; }
+.student-inspired-preview .admin-main { padding-top: 30px; }
+.student-inspired-preview .admin-heading-row { margin-bottom: 23px; }
+.student-inspired-preview .admin-heading-row h1 { font-size: clamp(30px, 3vw, 40px); line-height: 1.15; letter-spacing: -.85px; }
+.student-inspired-preview .admin-eyebrow,
+.student-inspired-preview .panel-kicker { font-size: 8px; letter-spacing: 1.05px; }
+.student-inspired-preview .admin-intro { font-size: 11px; }
+.student-inspired-preview .admin-overview {
+  min-height: 101px; margin-bottom: 20px; border-radius: 18px;
+  box-shadow: 0 9px 28px rgba(42, 53, 42, .035);
+}
+.student-inspired-preview .overview-item { padding: 14px 18px 12px; }
+.student-inspired-preview .overview-item strong { font-size: 27px; }
+.student-inspired-preview .overview-label { font-size: 8px; letter-spacing: 1px; }
+.student-inspired-preview .overview-foot { font-size: 9px; }
+.student-inspired-preview .admin-content-grid { grid-template-columns: minmax(0, 1fr) 274px; gap: 18px; }
+.student-inspired-preview .directory-panel {
+  padding: 18px 18px 0; border-radius: 21px; border-color: rgba(223, 220, 208, .96);
+  box-shadow: 0 9px 28px rgba(42, 53, 42, .045);
+}
+.student-inspired-preview .panel-heading h2 { font-size: 21px; }
+.student-inspired-preview .directory-toolbar { padding: 14px 0 12px; }
+.student-inspired-preview .admin-search { height: 35px; border-radius: 11px; background: #fbfaf5; }
+.student-inspired-preview .admin-search input { font-size: 9px; }
+.student-inspired-preview .filter-tabs { gap: 4px; padding: 3px; border-radius: 13px; background: #f1f0e9; }
+.student-inspired-preview .filter-tabs button { min-height: 28px; border-radius: 10px; font-size: 8px; }
+.student-inspired-preview .filter-tabs button.selected {
+  background: #fcfaf4; color: #42543b; box-shadow: 0 2px 6px rgba(33, 45, 35, .08);
+}
+.student-inspired-preview .admin-table-head,
+.student-inspired-preview .admin-account-row {
+  grid-template-columns: minmax(155px, 1.65fr) minmax(112px, 1fr) minmax(91px, .9fr) minmax(83px, .78fr) minmax(76px, .65fr);
+  column-gap: 9px;
+}
+.student-inspired-preview .admin-table-head { min-height: 34px; font-size: 7px; }
+.student-inspired-preview .admin-account-row { min-height: 59px; }
+.student-inspired-preview .admin-person { gap: 9px; }
+.student-inspired-preview .admin-avatar { width: 32px; height: 32px; }
+.student-inspired-preview .admin-person-copy strong { font-size: 10px; }
+.student-inspired-preview .admin-person-copy > span { font-size: 9px; }
+.student-inspired-preview .admin-role { padding: 5px 7px; border-radius: 999px; font-size: 8px; }
+.student-inspired-preview .admin-state,
+.student-inspired-preview .admin-verification { font-size: 8px; }
+.student-inspired-preview .admin-date-cell,
+.student-inspired-preview .admin-action-button { font-size: 8px; }
+.student-inspired-preview .admin-action-button { border-radius: 9px; }
+.student-inspired-preview .directory-footnote {
+  margin-inline: -18px; padding-inline: 18px; border-radius: 0 0 21px 21px;
+}
+.student-inspired-preview .admin-side-column { gap: 14px; }
+.student-inspired-preview .invite-panel {
+  padding: 18px; border-radius: 21px;
+  background: linear-gradient(145deg, #f0f0e6 0%, #f8f6ee 64%);
+}
+.student-inspired-preview .invite-panel h2 { font-size: 21px; }
+.student-inspired-preview .invite-description { font-size: 9px; }
+.student-inspired-preview .invite-panel form > label { font-size: 9px; }
+.student-inspired-preview .invite-input-wrap input { height: 37px; border-radius: 10px; font-size: 9px; }
+.student-inspired-preview .admin-button { min-height: 38px; border-radius: 11px; font-size: 9px; }
+.student-inspired-preview .studio-card { min-height: 170px; border-radius: 21px; }
+.student-inspired-preview .studio-card h3 { font-size: 18px; }
+.student-inspired-preview .studio-card p,
+.student-inspired-preview .studio-card a { font-size: 9px; }
+.student-inspired-preview .admin-footer { min-height: 48px; margin-top: 16px; }
+.student-inspired-preview .admin-confirm-dialog { border-radius: 18px; }
+.student-inspired-preview .admin-portal :focus-visible { outline: 3px solid #84947a; outline-offset: 3px; }
+
+@media (max-width: 1120px) {
+  .student-inspired-preview .admin-layout { grid-template-columns: 218px minmax(0, 1fr); }
+  .student-inspired-preview .admin-content-grid { grid-template-columns: minmax(0, 1fr); }
+  .student-inspired-preview .admin-side-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .student-inspired-preview .invite-panel,
+  .student-inspired-preview .studio-card { height: 100%; }
+}
+@media (max-width: 880px) {
+  .student-inspired-preview .admin-layout { grid-template-columns: minmax(0, 1fr); }
+  .student-inspired-preview .admin-main { padding: 26px 22px 18px; }
+}
+@media (max-width: 700px) {
+  .student-inspired-preview .admin-portal .admin-topbar { height: 58px; padding-inline: 15px; }
+  .student-inspired-preview .admin-brand-mark { width: 35px; height: 35px; }
+  .student-inspired-preview .admin-brand strong { font-size: 16px; }
+  .student-inspired-preview .admin-topbar-right { gap: 10px; }
+  .student-inspired-preview .admin-signout { white-space: nowrap; }
+  .student-inspired-preview .admin-preview-label { display: none; }
+  .student-inspired-preview .admin-course-label,
+  .student-inspired-preview .admin-rail { display: none; }
+  .student-inspired-preview .admin-layout { display: block; min-height: calc(100dvh - 58px); }
+  .student-inspired-preview .admin-main { padding: 21px 14px calc(28px + env(safe-area-inset-bottom)); }
+  .student-inspired-preview .admin-heading-row { margin-bottom: 17px; }
+  .student-inspired-preview .admin-heading-row h1 { font-size: 31px; }
+  .student-inspired-preview .admin-date-stamp { display: none; }
+  .student-inspired-preview .admin-overview { margin-bottom: 15px; grid-template-columns: 1fr 1fr; }
+  .student-inspired-preview .overview-item { min-height: 83px; padding: 11px 13px; }
+  .student-inspired-preview .overview-item:nth-child(odd) { border-left: 0; }
+  .student-inspired-preview .overview-item:nth-child(n+3) { border-bottom: 0; }
+  .student-inspired-preview .admin-content-grid { gap: 13px; }
+  .student-inspired-preview .directory-panel { padding: 15px 12px 0; }
+  .student-inspired-preview .panel-heading h2 { font-size: 19px; }
+  .student-inspired-preview .directory-toolbar { padding: 12px 0 10px; flex-direction: column; align-items: stretch; gap: 9px; }
+  .student-inspired-preview .admin-search { width: 100%; }
+  .student-inspired-preview .filter-tabs { width: 100%; justify-content: space-between; }
+  .student-inspired-preview .filter-tabs button { padding-inline: 7px; }
+  .student-inspired-preview .admin-table-head { display: none; }
+  .student-inspired-preview .admin-account-row {
+    position: relative; min-height: 0; padding: 12px 1px 15px;
+    grid-template-columns: minmax(0, 1fr) auto; row-gap: 9px; column-gap: 7px;
+  }
+  .student-inspired-preview .admin-person { grid-column: 1; grid-row: 1; }
+  .student-inspired-preview .admin-role-cell { grid-column: 1; grid-row: 2; padding-left: 41px; }
+  .student-inspired-preview .admin-status-cell { grid-column: 2; grid-row: 1; align-items: flex-end; }
+  .student-inspired-preview .admin-date-cell { grid-column: 2; grid-row: 2; align-self: center; font-size: 8px; }
+  .student-inspired-preview .admin-actions { position: static; grid-column: 2; grid-row: 3; justify-self: end; align-self: end; }
+  .student-inspired-preview .admin-person-copy strong { font-size: 10px; }
+  .student-inspired-preview .admin-person-copy > span { font-size: 8px; }
+  .student-inspired-preview .admin-state,
+  .student-inspired-preview .admin-verification { font-size: 7px; }
+  .student-inspired-preview .directory-footnote {
+    min-height: 42px; margin-inline: -12px; padding: 8px 12px; border-radius: 0 0 21px 21px; font-size: 8px;
+  }
+  .student-inspired-preview .admin-side-column { grid-template-columns: 1fr; }
+  .student-inspired-preview .invite-panel { padding: 16px; }
+  .student-inspired-preview .studio-card { min-height: 160px; }
+  .student-inspired-preview .admin-footer { min-height: 48px; flex-wrap: wrap; row-gap: 0; }
+  .student-inspired-preview .admin-footer span:nth-child(2) { order: 3; width: 100%; padding-bottom: 9px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-inspired-preview *,
+  .student-inspired-preview *::before,
+  .student-inspired-preview *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* The app bar owns the page switcher; the directory stays focused on access. */
+.student-inspired-preview .admin-page-switcher {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #e5e2d8;
+  border-radius: 12px;
+  background: #f4f2ea;
+}
+
+.student-inspired-preview .admin-page-switcher button {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  color: #778176;
+  background: transparent;
+  cursor: pointer;
+  font: 600 10px/1 var(--app-font-sans);
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.student-inspired-preview .admin-page-switcher button:hover {
+  color: #42543b;
+}
+
+.student-inspired-preview .admin-page-switcher button.is-current {
+  color: #42543b;
+  background: #fcfaf4;
+  box-shadow: 0 2px 6px rgba(33, 45, 35, .08);
+}
+
+.student-inspired-preview .admin-page-switcher button:focus-visible {
+  outline: 2px solid #84947a;
+  outline-offset: 2px;
+}
+
+.student-inspired-preview[data-admin-page="accounts"] .admin-side-column {
+  display: none;
+}
+
+.student-inspired-preview[data-admin-page="accounts"] .admin-content-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.student-inspired-preview[data-admin-page="teaching"] .admin-heading-row > div:first-child .admin-eyebrow,
+.student-inspired-preview[data-admin-page="teaching"] .admin-heading-row h1,
+.student-inspired-preview[data-admin-page="teaching"] .admin-heading-row .admin-intro {
+  font-size: 0;
+}
+
+.student-inspired-preview[data-admin-page="teaching"] .admin-heading-row > div:first-child .admin-eyebrow::after {
+  content: "COURSE ADMINISTRATION  /  TEACHING";
+  color: #8b9589;
+  font: 700 8px/1.5 var(--app-font-sans);
+  letter-spacing: 1.05px;
+}
+
+.student-inspired-preview[data-admin-page="teaching"] .admin-heading-row h1::after {
+  content: "Teaching circle";
+  color: #26382d;
+  font: 500 clamp(30px, 3vw, 40px)/1.15 var(--app-font-serif);
+  letter-spacing: -.85px;
+}
+
+.student-inspired-preview[data-admin-page="teaching"] .admin-heading-row .admin-intro::after {
+  content: "Invite teachers and keep their access in one place.";
+  color: #798174;
+  font: 11px/1.5 var(--app-font-sans);
+}
+
+.student-inspired-preview[data-admin-page="teaching"] .admin-date-stamp,
+.student-inspired-preview[data-admin-page="teaching"] .admin-overview,
+.student-inspired-preview[data-admin-page="teaching"] .directory-panel {
+  display: none;
+}
+
+.student-inspired-preview[data-admin-page="teaching"] .admin-content-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.student-inspired-preview[data-admin-page="teaching"] .admin-side-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+  align-items: start;
+  gap: 20px;
+  max-width: 960px;
+}
+
+.student-inspired-preview[data-admin-page="teaching"] [data-testid="nav-accounts"] {
+  color: #6e7c75;
+  background: transparent;
+  font-weight: 400;
+}
+
+.student-inspired-preview[data-admin-page="teaching"] [data-testid="nav-teacher-studio"] {
+  color: #42543b;
+  background: #e9ede4;
+  font-weight: 650;
+}
+
+.student-inspired-preview[data-admin-page="teaching"] [data-testid="nav-teacher-studio"] .rail-external {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .student-inspired-preview .admin-page-switcher {
+    padding: 2px;
+    gap: 1px;
+    border-radius: 10px;
+  }
+
+  .student-inspired-preview .admin-page-switcher button {
+    min-height: 29px;
+    padding-inline: 8px;
+    font-size: 9px;
+  }
+
+  .student-inspired-preview .admin-studio-link {
+    display: none;
+  }
+
+  .student-inspired-preview[data-admin-page="teaching"] .admin-side-column {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+}
+
+/* Keep one clear navigation surface: the app bar owns page switching. */
+.student-inspired-preview .admin-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.student-inspired-preview .admin-rail,
+.student-inspired-preview .admin-course-label,
+.student-inspired-preview .admin-studio-link {
+  display: none;
+}
+
+.student-inspired-preview .admin-page-switcher {
+  order: -1;
+}
+
+.student-inspired-preview .admin-topbar-right {
+  gap: clamp(10px, 1.5vw, 20px);
+}

@@ -1,0 +1,33 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap");
+
+:root {
+  --background: 45 30% 94%;
+  --foreground: 145 19% 19%;
+  --border: 43 18% 83%;
+  --card: 42 31% 97%;
+  --card-foreground: 145 19% 19%;
+  --primary: 145 19% 19%;
+  --primary-foreground: 45 30% 94%;
+  --muted: 43 21% 89%;
+  --muted-foreground: 90 7% 43%;
+  --accent: 41 25% 79%;
+  --accent-foreground: 145 19% 19%;
+  --input: 43 18% 79%;
+  --ring: 80 16% 45%;
+}
+
+.dark {
+  --background: 145 11% 11%;
+  --foreground: 45 22% 92%;
+  --border: 140 8% 25%;
+  --card: 145 10% 14%;
+  --card-foreground: 45 22% 92%;
+  --primary: 45 22% 92%;
+  --primary-foreground: 145 11% 11%;
+  --muted: 140 8% 22%;
+  --muted-foreground: 90 7% 65%;
+  --accent: 80 14% 34%;
+  --accent-foreground: 45 22% 92%;
+  --input: 140 8% 29%;
+  --ring: 80 16% 55%;
+}

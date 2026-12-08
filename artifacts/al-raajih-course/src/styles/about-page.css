@@ -1,0 +1,617 @@
+.about-page {
+  --about-bg: #111518;
+  --about-panel: #191e22;
+  --about-panel-alt: #20262a;
+  --about-text: #e9eef0;
+  --about-muted: #bbc4c9;
+  --about-blue: #adbfca;
+  --about-blue-light: #c5d0d5;
+  --about-line: rgba(207, 220, 226, .17);
+  background: var(--about-bg);
+  color: var(--about-text);
+}
+
+.about-page .public-kicker {
+  color: var(--about-blue);
+}
+
+.about-page .editorial-hero {
+  min-height: 0;
+  padding: clamp(76px, 10vw, 138px) clamp(24px, 11vw, 164px) 70px;
+  background:
+    radial-gradient(ellipse at 88% 12%, rgba(169, 189, 200, .1), transparent 34%),
+    var(--about-bg);
+}
+
+.about-page .editorial-hero::after {
+  right: 7%;
+  bottom: 27%;
+  width: clamp(96px, 16vw, 188px);
+  height: 1px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, rgba(173, 191, 202, .24), transparent);
+  box-shadow: none;
+}
+
+.about-page .editorial-hero h1,
+.about-page .mission-copy h2,
+.about-page .scholars-heading h2,
+.about-page .about-next h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+.about-page .editorial-hero h1 {
+  margin-top: 24px;
+  color: var(--about-text);
+  font-size: clamp(54px, 7.4vw, 92px);
+  line-height: 1.02;
+}
+
+.about-page .editorial-hero h1 em,
+.about-page .mission-copy h2 em,
+.about-page .scholars-heading h2 em,
+.about-page .about-teachers-heading h2 em {
+  color: var(--about-blue);
+  font-weight: 400;
+}
+
+.about-page .editorial-hero > p:not(.public-kicker) {
+  max-width: 530px;
+  margin-top: 23px;
+  color: var(--about-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.about-page .editorial-hero-index {
+  margin-top: 36px;
+  color: var(--about-blue-light);
+}
+
+.about-page .mission-section {
+  grid-template-columns: minmax(90px, .48fr) minmax(0, 1.32fr);
+  gap: clamp(28px, 5vw, 68px);
+  padding: clamp(66px, 8vw, 104px) clamp(24px, 15vw, 225px);
+  border-color: var(--about-line);
+  background: var(--about-panel);
+}
+
+.about-page .mission-copy h2 {
+  margin-top: 15px;
+  color: var(--about-text);
+  font-size: clamp(39px, 4.7vw, 60px);
+  line-height: 1.08;
+}
+
+.about-page .mission-copy > p:not(.public-kicker) {
+  max-width: 650px;
+  margin-top: 19px;
+  color: var(--about-muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.about-page .mission-copy .underlined-link {
+  margin-top: 21px;
+  color: var(--about-blue-light) !important;
+  border-color: rgba(169, 189, 200, .42);
+}
+
+.about-page .section-number {
+  color: var(--about-blue);
+}
+
+.about-page .section-number i {
+  background: var(--about-blue);
+}
+
+.about-page .about-teachers-section {
+  padding: clamp(68px, 8vw, 102px) clamp(24px, 9vw, 132px) clamp(72px, 8vw, 112px);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(169, 189, 200, .055), transparent 45%),
+    var(--about-bg);
+}
+
+.about-page .about-teachers-heading {
+  max-width: 700px;
+  margin: 0 auto 38px;
+  text-align: center;
+}
+
+.about-page .about-teachers-heading h2 {
+  margin: 15px 0 0;
+  color: var(--about-text);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(38px, 4.6vw, 56px);
+  font-weight: 400;
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+
+.about-page .about-teacher-swipe-hint {
+  display: none;
+}
+
+.about-page .about-teacher-rail {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.about-page .about-quran-teachers-section {
+  background: var(--about-panel);
+}
+
+.about-page .about-teacher-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about-page .about-teacher-card {
+  display: flex;
+  min-width: 0;
+  min-height: 232px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 25px 14px 27px;
+  border: 1px solid var(--about-line);
+  background: linear-gradient(160deg, rgba(207, 220, 226, .035), rgba(30, 37, 41, .5));
+  text-align: center;
+}
+
+.about-page .about-arabic-teacher-card {
+  min-height: 290px;
+}
+
+.about-page .about-arabic-teacher-card img {
+  display: block;
+  width: clamp(116px, 10vw, 132px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(207, 220, 226, .26);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(169, 189, 200, .05);
+  object-fit: cover;
+}
+
+.about-page .about-teacher-monogram {
+  display: grid;
+  width: clamp(82px, 8vw, 100px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgba(207, 220, 226, .26);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, rgba(169, 189, 200, .12), rgba(30, 37, 41, .68) 72%);
+  color: var(--about-blue-light);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 27px;
+  letter-spacing: -.035em;
+  box-shadow: 0 0 0 6px rgba(169, 189, 200, .05);
+}
+
+.about-page .about-teacher-card > p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 18px 0 0;
+  color: var(--about-blue);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.about-page .about-teacher-card > p span {
+  color: rgba(197, 208, 213, .56);
+}
+
+.about-page .about-teacher-card h3 {
+  margin: 8px 0 0;
+  color: var(--about-text);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(17px, 1.55vw, 21px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.about-page .about-teacher-rail:focus-visible {
+  outline: 2px solid var(--about-blue);
+  outline-offset: 5px;
+}
+
+.about-page .scholars-section {
+  grid-template-columns: minmax(210px, .58fr) minmax(0, 1.42fr);
+  align-items: start;
+  gap: clamp(34px, 6vw, 86px);
+  padding: clamp(68px, 8vw, 108px) clamp(24px, 9vw, 132px);
+  background: var(--about-panel-alt);
+}
+
+.about-page .scholars-heading {
+  position: sticky;
+  top: 28px;
+  max-width: 355px;
+}
+
+.about-page .scholars-heading h2 {
+  margin-top: 17px;
+  color: var(--about-text);
+  font-size: clamp(38px, 3.8vw, 48px);
+  line-height: 1.1;
+}
+
+.about-page .scholars-heading > p:not(.public-kicker):not(.about-swipe-hint) {
+  max-width: 325px;
+  margin: 17px 0 0;
+  color: var(--about-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.about-page .about-swipe-hint {
+  display: none;
+}
+
+.about-page .about-scholar-rail {
+  min-width: 0;
+}
+
+.about-page .about-scholar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  grid-template-rows: minmax(220px, auto) minmax(220px, auto);
+  gap: 14px;
+}
+
+.about-page .about-scholar-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--about-line);
+  background: var(--about-panel);
+}
+
+.about-page .about-scholar-card-01 {
+  grid-row: 1 / span 2;
+}
+
+.about-page .about-scholar-portrait {
+  position: relative;
+  aspect-ratio: 1.65;
+  overflow: hidden;
+  margin: 0;
+  background: #242c30;
+}
+
+.about-page .about-scholar-card-01 .about-scholar-portrait {
+  aspect-ratio: .98;
+}
+
+.about-page .about-scholar-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 29%;
+  transition: transform .45s cubic-bezier(.2, .65, .3, 1);
+}
+
+.about-page .about-scholar-card:hover .about-scholar-portrait img {
+  transform: scale(1.025);
+}
+
+.about-page .about-scholar-portrait::after {
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(0deg, rgba(32, 47, 39, .68), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.about-page .about-scholar-portrait figcaption {
+  position: absolute;
+  z-index: 1;
+  right: 13px;
+  bottom: 12px;
+  left: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--about-text);
+  font-size: 8px;
+  letter-spacing: .13em;
+}
+
+.about-page .about-scholar-portrait figcaption span {
+  color: var(--about-blue-light);
+}
+
+.about-page .about-scholar-portrait figcaption i {
+  width: 18px;
+  height: 1px;
+  background: var(--about-blue-light);
+}
+
+.about-page .about-scholar-copy {
+  padding: 17px 18px 20px;
+}
+
+.about-page .about-scholar-copy h3 {
+  margin: 0;
+  color: var(--about-text);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.17;
+}
+
+.about-page .about-scholar-arabic {
+  margin: 7px 0 0;
+  color: var(--about-blue-light);
+  font-family: "Noto Naskh Arabic", Amiri, Georgia, serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.about-page .about-scholar-copy > p:last-child {
+  margin: 11px 0 0;
+  color: var(--about-muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.about-page .about-scholar-rail:focus-visible {
+  outline: 2px solid var(--about-blue-light);
+  outline-offset: 5px;
+}
+
+.about-page .about-next {
+  padding: 67px 24px 76px;
+  background: var(--about-bg);
+}
+
+.about-page .about-next .public-kicker {
+  color: var(--about-blue);
+}
+
+.about-page .about-next h2 {
+  margin: 12px 0 23px;
+  color: var(--about-text);
+  font-size: clamp(32px, 4vw, 46px);
+}
+
+.about-page .about-next .light-button {
+  border-color: #d7e0e4;
+  background: #d7e0e4;
+  color: #1b2226;
+}
+
+@media (max-width: 900px) {
+  .about-page .scholars-section {
+    grid-template-columns: minmax(180px, .52fr) minmax(0, 1.48fr);
+    gap: 30px;
+    padding-inline: clamp(24px, 6vw, 60px);
+  }
+
+  .about-page .about-teachers-section {
+    padding-inline: clamp(24px, 6vw, 60px);
+  }
+
+  .about-page .about-teacher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-page .about-scholar-grid {
+    gap: 10px;
+  }
+
+  .about-page .about-scholar-copy {
+    padding: 14px 13px 17px;
+  }
+}
+
+@media (max-width: 700px) {
+  .about-page .editorial-hero {
+    padding: 72px 25px 58px;
+  }
+
+  .about-page .editorial-hero h1 {
+    font-size: clamp(50px, 14vw, 68px);
+  }
+
+  .about-page .editorial-hero::after {
+    right: 25px;
+    bottom: 24px;
+    width: 76px;
+    height: 1px;
+  }
+
+  .about-page .mission-section {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 57px 25px 64px;
+  }
+
+  .about-page .about-teachers-section {
+    padding: 58px 0 61px;
+  }
+
+  .about-page .about-teachers-heading {
+    margin-bottom: 0;
+    padding: 0 25px;
+  }
+
+  .about-page .about-teachers-heading h2 {
+    font-size: 43px;
+  }
+
+  .about-page .about-teacher-swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    margin: 19px 0 0;
+    color: var(--about-blue);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+
+  .about-page .about-teacher-swipe-hint i {
+    position: relative;
+    width: 34px;
+    height: 1px;
+    background: var(--about-blue);
+  }
+
+  .about-page .about-teacher-swipe-hint i::after {
+    position: absolute;
+    top: -3px;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    border-top: 1px solid var(--about-blue);
+    border-right: 1px solid var(--about-blue);
+    content: "";
+    transform: rotate(45deg);
+  }
+
+  .about-page .about-teacher-rail {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-top: 23px;
+    padding: 0 25px 10px;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 25px;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--about-blue) transparent;
+    scrollbar-width: thin;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .about-page .about-teacher-grid {
+    grid-auto-columns: minmax(0, 78vw);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    width: max-content;
+    gap: 13px;
+    padding-right: 25px;
+  }
+
+  .about-page .about-teacher-card {
+    width: min(78vw, 360px);
+    padding: 25px 14px 27px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .about-page .about-arabic-teacher-card img {
+    width: 132px;
+  }
+
+  .about-page .scholars-section {
+    display: block;
+    padding: 58px 0 61px;
+  }
+
+  .about-page .scholars-heading {
+    position: static;
+    max-width: 520px;
+    padding: 0 25px;
+  }
+
+  .about-page .scholars-heading h2 {
+    font-size: 43px;
+  }
+
+  .about-page .about-swipe-hint {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 20px 0 0;
+    color: var(--about-blue);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+
+  .about-page .about-swipe-hint i {
+    position: relative;
+    width: 34px;
+    height: 1px;
+    background: var(--about-blue);
+  }
+
+  .about-page .about-swipe-hint i::after {
+    position: absolute;
+    top: -3px;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    border-top: 1px solid var(--about-blue);
+    border-right: 1px solid var(--about-blue);
+    content: "";
+    transform: rotate(45deg);
+  }
+
+  .about-page .about-scholar-rail {
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-top: 23px;
+    padding: 0 25px 10px;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 25px;
+    scroll-snap-type: x mandatory;
+    scrollbar-color: var(--about-blue) transparent;
+    scrollbar-width: thin;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .about-page .about-scholar-grid {
+    display: grid;
+    grid-auto-columns: minmax(0, 84vw);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: auto;
+    gap: 13px;
+    width: max-content;
+    padding-right: 25px;
+  }
+
+  .about-page .about-scholar-card,
+  .about-page .about-scholar-card-01 {
+    grid-row: auto;
+    width: min(84vw, 380px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .about-page .about-scholar-card-01 .about-scholar-portrait,
+  .about-page .about-scholar-portrait {
+    aspect-ratio: 1.3;
+  }
+
+  .about-page .about-scholar-copy {
+    padding: 16px 16px 20px;
+  }
+
+  .about-page .about-scholar-copy h3 {
+    font-size: 23px;
+  }
+
+  .about-page .about-scholar-copy > p:last-child {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page .about-scholar-portrait img {
+    transition: none;
+  }
+}

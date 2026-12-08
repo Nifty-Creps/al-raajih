@@ -1,0 +1,7 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+.student-refresh,.student-current-snapshot{--sr-paper:#f3f0e6;--sr-paper-light:#faf8f1;--sr-paper-mid:#ebe7da;--sr-ink:#26382d;--sr-olive:#596f4e;--sr-olive-dark:#42543b;--sr-brass:#a4895d;--sr-muted:#74796d;--sr-line:#dcd7c8;color:var(--sr-ink);font:14px "DM Sans",sans-serif;-webkit-font-smoothing:antialiased}
+.student-refresh *,.student-current-snapshot *{box-sizing:border-box}
+.student-refresh button,.student-current-snapshot button,.student-refresh input,.student-current-snapshot input{font:inherit}
+.student-refresh button,.student-current-snapshot button{color:inherit}
+.student-refresh button:focus-visible,.student-refresh input:focus-visible,.student-current-snapshot button:focus-visible,.student-current-snapshot input:focus-visible{outline:2px solid var(--sr-olive);outline-offset:3px}

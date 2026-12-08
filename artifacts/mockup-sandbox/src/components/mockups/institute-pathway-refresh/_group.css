@@ -1,0 +1,208 @@
+@import url("https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;700&family=Playfair+Display:wght@400;500;600;700&display=swap");
+
+.pathway-preview {
+  --av-white: #f5f5f5;
+  --av-dark: #1b1b1b;
+  --av-accent-light: #bdbdbd;
+  min-height: 100vh;
+  background: var(--av-dark);
+  color: var(--av-white);
+  font-family: "Familjen Grotesk", sans-serif;
+}
+
+.pathway-preview *,
+.pathway-preview *::before,
+.pathway-preview *::after {
+  box-sizing: border-box;
+}
+
+.pathway-preview .av-pathways {
+  min-height: 100vh;
+  padding: clamp(60px, 8vw, 100px) clamp(24px, 7vw, 88px);
+  background: var(--av-dark);
+  color: var(--av-white);
+}
+
+.pathway-preview .av-pathway-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, .48fr);
+  align-items: end;
+  gap: 42px;
+  max-width: 1130px;
+  margin: 0 auto 38px;
+}
+
+.pathway-preview .av-section-label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  color: #b3b3b3;
+  font: 8px "Martian Mono", monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.pathway-preview .av-section-label > span {
+  color: #f5f5f5;
+}
+
+.pathway-preview .av-pathway-top h2 {
+  margin: 18px 0 0;
+  color: var(--av-white);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(44px, 6vw, 68px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .94;
+}
+
+.pathway-preview .av-pathway-top h2 em {
+  color: #a8a8a8;
+  font-style: normal;
+}
+
+.pathway-preview .av-pathway-top > p {
+  max-width: 330px;
+  margin: 0 0 5px;
+  color: #b8b8b8;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.pathway-preview .av-pathway-grid {
+  display: grid;
+  max-width: 1130px;
+  grid-template-columns: 1.08fr .92fr;
+  margin: auto;
+  border-block: 1px solid rgba(255, 255, 255, .2);
+}
+
+.pathway-preview .av-pathway {
+  position: relative;
+  display: flex;
+  min-height: 312px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 27px 35px 26px 0;
+  overflow: hidden;
+  color: var(--av-white);
+  text-decoration: none;
+}
+
+.pathway-preview .av-pathway-arabic {
+  padding-left: clamp(30px, 5.5vw, 72px);
+  border-left: 1px solid rgba(255, 255, 255, .2);
+}
+
+.pathway-preview .av-pathway-index {
+  position: relative;
+  z-index: 1;
+  color: #c1c1c1;
+  font: 8px "Martian Mono", monospace;
+  letter-spacing: .1em;
+}
+
+.pathway-preview .av-pathway-name {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  color: var(--av-white);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(43px, 5.4vw, 72px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .91;
+}
+
+.pathway-preview .av-pathway-name em {
+  color: var(--av-accent-light);
+  font-style: normal;
+}
+
+.pathway-preview .av-pathway-detail {
+  position: relative;
+  z-index: 1;
+  max-width: 335px;
+  margin-top: 15px;
+  color: #b4b4b4;
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.pathway-preview .av-pathway-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 19px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, .2);
+  color: #e4e4e4;
+  font-size: 9px;
+}
+
+.pathway-preview .av-pathway:hover .av-pathway-link svg {
+  transform: translate(3px, -3px);
+}
+
+.pathway-preview .av-pathway-link svg {
+  color: var(--av-accent-light);
+  transition: transform .3s ease;
+}
+
+.pathway-preview .av-all-roadmap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 0 max(calc((100% - 1130px) / 2), 0px);
+  color: #d0d0d0;
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.pathway-preview .av-all-roadmap svg {
+  color: var(--av-accent-light);
+}
+
+@media (max-width: 700px) {
+  .pathway-preview .av-pathways {
+    padding: 52px 22px;
+  }
+
+  .pathway-preview .av-pathway-top {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .pathway-preview .av-pathway-top h2 {
+    font-size: clamp(47px, 11.8vw, 63px);
+  }
+
+  .pathway-preview .av-pathway-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pathway-preview .av-pathway {
+    min-height: 250px;
+    padding: 22px 0;
+  }
+
+  .pathway-preview .av-pathway-arabic {
+    padding-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, .19);
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pathway-preview *,
+  .pathway-preview *::before,
+  .pathway-preview *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

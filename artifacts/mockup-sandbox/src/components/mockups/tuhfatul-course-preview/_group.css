@@ -1,0 +1,185 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap");
+
+:root {
+  --background: 40 25% 90%;
+  --foreground: 40 25% 90%;
+  --border: 40 25% 90%;
+  --card: 40 25% 90%;
+  --card-foreground: 40 25% 90%;
+  --app-font-sans: "DM Sans", sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: Menlo, monospace;
+}
+
+.dark {
+  --background: 40 25% 90%;
+  --foreground: 40 25% 90%;
+  --border: 40 25% 90%;
+  --card: 40 25% 90%;
+  --card-foreground: 40 25% 90%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+.raajih-page {
+  --paper: #f1ecdf;
+  --paper-deep: #e7dfcf;
+  --ink: #24271f;
+  --ink-soft: #56584d;
+  --olive: #6a6c53;
+  --gilt: #9b7852;
+  --line: rgba(50, 48, 38, 0.2);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+}
+
+.raajih-path {
+  position: relative;
+  padding: 72px clamp(24px, 8vw, 124px) 82px;
+  background: #e7dfcf;
+  border-top: 1px solid rgba(50, 48, 38, 0.15);
+}
+
+.raajih-path-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.raajih-path-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+  margin-bottom: 34px;
+}
+
+.raajih-path-kicker {
+  margin: 0 0 12px;
+  color: var(--gilt);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.raajih-path-title {
+  max-width: 500px;
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(33px, 4.2vw, 52px);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.raajih-path-intro {
+  max-width: 340px;
+  margin: 0 0 3px;
+  color: #5d5c52;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.raajih-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.raajih-step {
+  position: relative;
+  min-height: 144px;
+  padding: 22px 28px 0 0;
+}
+
+.raajih-step + .raajih-step {
+  padding-left: clamp(20px, 3vw, 46px);
+  border-left: 1px solid var(--line);
+}
+
+.raajih-step-no {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--gilt);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.raajih-step-title {
+  margin: 0 0 7px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.raajih-step-copy {
+  max-width: 270px;
+  margin: 0;
+  color: #68675d;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .raajih-path {
+    padding: 58px 38px 62px;
+  }
+
+  .raajih-path-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .raajih-path {
+    padding: 49px 23px 47px;
+  }
+
+  .raajih-path-head {
+    margin-bottom: 27px;
+  }
+
+  .raajih-path-title {
+    font-size: 39px;
+  }
+
+  .raajih-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .raajih-step {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    min-height: 0;
+    padding: 18px 0 20px;
+    column-gap: 10px;
+  }
+
+  .raajih-step + .raajih-step {
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .raajih-step-no {
+    grid-row: span 2;
+    margin: 2px 0 0;
+  }
+
+  .raajih-step-title {
+    font-size: 21px;
+  }
+
+  .raajih-step-copy {
+    max-width: unset;
+  }
+}

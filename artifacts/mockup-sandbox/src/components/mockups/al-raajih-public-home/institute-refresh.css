@@ -1,0 +1,562 @@
+/* Editorial refresh, scoped to the institute homepage and published roadmap. */
+.institute-home.institute-refresh {
+  overflow: clip;
+  background: var(--public-paper);
+}
+
+.institute-home.institute-refresh .refresh-hero {
+  min-height: min(660px, calc(100dvh - 88px));
+  padding-top: clamp(72px, 9vw, 128px);
+  padding-bottom: clamp(82px, 10vw, 138px);
+}
+
+.institute-home.institute-refresh .home-hero-image {
+  background-position: center 48%;
+  opacity: .62;
+}
+
+.institute-home.institute-refresh .home-hero-shade {
+  background:
+    linear-gradient(90deg, rgba(20, 22, 19, .96) 0%, rgba(20, 22, 19, .85) 43%, rgba(20, 22, 19, .3) 100%),
+    linear-gradient(0deg, rgba(20, 22, 19, .64), transparent 38%);
+}
+
+.institute-home.institute-refresh .home-hero-content {
+  max-width: 900px;
+}
+
+.institute-home.institute-refresh .home-hero h1 {
+  max-width: 880px;
+  font-size: clamp(52px, 7.4vw, 104px);
+  line-height: 1.04;
+}
+
+.institute-home.institute-refresh .home-hero h1 em {
+  color: #d8c58e;
+}
+
+.institute-home.institute-refresh .home-hero-lede {
+  max-width: 505px;
+  font-size: 14px;
+}
+
+.institute-home.institute-refresh .home-hero-caption {
+  right: clamp(24px, 6vw, 90px);
+}
+
+.refresh-film {
+  display: grid;
+  grid-template-columns: minmax(230px, .72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(38px, 8vw, 116px);
+  padding: clamp(64px, 8vw, 112px) clamp(24px, 10vw, 150px);
+  background: #e8e4d8;
+}
+
+.refresh-film-copy {
+  max-width: 390px;
+}
+
+.refresh-film-copy h2,
+.refresh-scholars-intro h2 {
+  margin: 17px 0 0;
+  color: var(--public-forest);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+.refresh-film-copy > p:not(.public-kicker),
+.refresh-scholars-intro > p:not(.public-kicker) {
+  margin: 17px 0 0;
+  color: #676c61;
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.refresh-film-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  margin-top: 19px;
+  color: var(--public-forest) !important;
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.refresh-film-link:hover {
+  color: #8a7449 !important;
+}
+
+.refresh-video-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(52, 71, 58, .18);
+  background: #20231e;
+  box-shadow: 0 18px 45px rgba(35, 39, 31, .1);
+}
+
+.refresh-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.institute-home.institute-refresh .refresh-pathways {
+  padding-top: clamp(72px, 8.8vw, 124px);
+  padding-bottom: clamp(76px, 9vw, 128px);
+  background: var(--public-paper-light);
+}
+
+.refresh-pathway-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .55fr);
+  align-items: end;
+  gap: 30px;
+  max-width: 1030px;
+  margin: 0 auto 35px;
+}
+
+.refresh-pathway-heading h2 {
+  margin: 17px 0 0;
+  color: var(--public-forest);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(36px, 4.4vw, 58px);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+.refresh-pathway-heading h2 em,
+.refresh-scholars-intro h2 em {
+  color: #8b7956;
+  font-weight: 400;
+}
+
+.refresh-pathway-heading > p {
+  max-width: 335px;
+  margin: 0 0 4px;
+  color: #6d7066;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.refresh-pathway-list {
+  max-width: 1030px;
+  margin: 0 auto;
+  border-top: 1px solid rgba(52, 71, 58, .23);
+}
+
+.refresh-pathway {
+  display: grid;
+  min-height: 112px;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid rgba(52, 71, 58, .2);
+  color: var(--public-forest) !important;
+  text-decoration: none;
+  transition: transform .2s ease, color .2s ease;
+}
+
+.refresh-pathway:hover {
+  transform: translateX(5px);
+  color: #8c7650 !important;
+}
+
+.refresh-pathway-number {
+  color: #9e8b62;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+}
+
+.refresh-pathway-main {
+  display: grid;
+  gap: 7px;
+}
+
+.refresh-pathway-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(23px, 2.7vw, 32px);
+}
+
+.refresh-pathway-detail {
+  color: #75776d;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.refresh-pathway-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.refresh-all-pathways {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  color: var(--public-forest) !important;
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.refresh-scholars {
+  display: grid;
+  grid-template-columns: minmax(220px, .65fr) minmax(0, 1.35fr);
+  gap: clamp(42px, 8vw, 118px);
+  padding: clamp(74px, 9vw, 128px) clamp(24px, 10vw, 150px);
+  background: #e9e5d8;
+}
+
+.refresh-scholars-intro {
+  max-width: 410px;
+}
+
+.refresh-scholars-intro h2 {
+  font-size: clamp(37px, 4.3vw, 56px);
+}
+
+.institute-home.institute-refresh .refresh-scholars-intro .underlined-link {
+  margin-top: 14px;
+  color: var(--public-forest) !important;
+  border-bottom: 1px solid rgba(52, 71, 58, .36);
+}
+
+.refresh-scholar-list {
+  border-top: 1px solid rgba(52, 71, 58, .2);
+}
+
+.refresh-scholar {
+  padding: 22px 0 23px;
+  border-bottom: 1px solid rgba(52, 71, 58, .2);
+}
+
+.refresh-scholar-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #8b805f;
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+
+.refresh-scholar-field i {
+  width: 19px;
+  height: 1px;
+  background: #a1885a;
+}
+
+.refresh-scholar-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 18px;
+  margin-top: 8px;
+}
+
+.refresh-scholar-name h3 {
+  margin: 0;
+  color: var(--public-forest);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(22px, 2.3vw, 29px);
+  font-weight: 400;
+}
+
+.refresh-scholar-name p {
+  margin: 0;
+  color: #6f705f;
+  font-family: "Noto Naskh Arabic", "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.refresh-scholar-description {
+  max-width: 620px;
+  margin: 8px 0 0;
+  color: #686c61;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.institute-home.institute-refresh .refresh-course {
+  grid-template-columns: .88fr 1.12fr;
+}
+
+.institute-home.institute-refresh .refresh-course .feature-copy {
+  min-height: 350px;
+  padding: 44px clamp(28px, 6vw, 78px);
+}
+
+.institute-home.institute-refresh .refresh-course .feature-number {
+  margin-top: 22px;
+}
+
+.institute-home.institute-refresh .refresh-course .feature-copy h2 {
+  font-size: clamp(44px, 5vw, 62px);
+}
+
+.institute-home.institute-refresh .refresh-course .feature-copy > p:not(.public-kicker) {
+  margin: 14px 0 17px;
+}
+
+.institute-home.institute-refresh .refresh-course .feature-art,
+.institute-home.institute-refresh .refresh-course .feature-art img {
+  min-height: 350px;
+}
+
+.roadmap-page.refresh-roadmap-page {
+  overflow: clip;
+}
+
+.roadmap-page .refresh-roadmap-hero {
+  min-height: 385px;
+  padding-top: clamp(66px, 8vw, 110px);
+  padding-bottom: 56px;
+}
+
+.roadmap-page .refresh-roadmap-hero::after {
+  right: 8%;
+  bottom: -135px;
+  width: 380px;
+  height: 380px;
+  border-color: rgba(161, 136, 90, .17);
+  box-shadow: 0 0 0 30px rgba(161, 136, 90, .03), 0 0 0 63px rgba(161, 136, 90, .022);
+}
+
+.roadmap-page .refresh-roadmap-hero h1 {
+  font-size: clamp(46px, 6.5vw, 82px);
+}
+
+.roadmap-page .refresh-roadmap-disclaimer {
+  max-width: 520px;
+  margin-top: 16px;
+  padding-left: 13px;
+  border-left: 1px solid #a1885a;
+  color: #73766c;
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.roadmap-page .refresh-roadmap-track {
+  padding-top: 56px;
+  padding-bottom: 68px;
+}
+
+.roadmap-page .refresh-roadmap-track .stage-row {
+  grid-template-columns: 55px minmax(0, 1fr) auto;
+}
+
+.roadmap-page .refresh-roadmap-track .roadmap-note {
+  padding-left: 14px;
+  border-left: 1px solid #a1885a;
+  color: #62685f;
+}
+
+@media (max-width: 850px) {
+  .refresh-film {
+    grid-template-columns: 1fr;
+    gap: 29px;
+  }
+
+  .refresh-film-copy {
+    max-width: 540px;
+  }
+
+  .refresh-scholars {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+}
+
+@media (max-width: 640px) {
+  .institute-home.institute-refresh .refresh-hero {
+    min-height: min(660px, calc(100dvh - 76px));
+    align-items: flex-end;
+    padding: 95px 24px 92px;
+  }
+
+  .institute-home.institute-refresh .home-hero-image {
+    background-position: 58% center;
+    opacity: .48;
+  }
+
+  .institute-home.institute-refresh .home-hero-shade {
+    background:
+      linear-gradient(90deg, rgba(20, 22, 19, .91), rgba(20, 22, 19, .45)),
+      linear-gradient(0deg, rgba(20, 22, 19, .86), rgba(20, 22, 19, .06) 80%);
+  }
+
+  .institute-home.institute-refresh .home-hero h1 {
+    font-size: clamp(47px, 12vw, 70px);
+    line-height: 1.03;
+  }
+
+  .institute-home.institute-refresh .home-hero-lede {
+    max-width: 390px;
+    font-size: 13px;
+  }
+
+  .institute-home.institute-refresh .home-hero-actions {
+    align-items: flex-start;
+    gap: 12px 18px;
+    margin-top: 23px;
+  }
+
+  .institute-home.institute-refresh .home-hero-caption {
+    right: 20px;
+    bottom: 19px;
+    gap: 8px;
+    font-size: 7px;
+  }
+
+  .institute-home.institute-refresh .home-hero-caption span:first-child {
+    display: none;
+  }
+
+  .refresh-film {
+    gap: 23px;
+    padding: 61px 24px 68px;
+  }
+
+  .refresh-film-copy h2,
+  .refresh-scholars-intro h2 {
+    font-size: clamp(36px, 9vw, 48px);
+  }
+
+  .institute-home.institute-refresh .refresh-pathways {
+    padding: 65px 24px 68px;
+  }
+
+  .refresh-pathway-heading {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-bottom: 24px;
+  }
+
+  .refresh-pathway-heading h2 {
+    font-size: clamp(36px, 9vw, 49px);
+  }
+
+  .refresh-pathway {
+    min-height: 112px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 11px;
+    padding-block: 17px;
+  }
+
+  .refresh-pathway-action {
+    grid-column: 2;
+    margin-top: -3px;
+  }
+
+  .refresh-pathway-title {
+    font-size: 25px;
+  }
+
+  .refresh-pathway-detail {
+    font-size: 9px;
+  }
+
+  .refresh-scholars {
+    gap: 27px;
+    padding: 66px 24px 70px;
+  }
+
+  .refresh-scholar-name h3 {
+    font-size: 24px;
+  }
+
+  .refresh-scholar-name p {
+    font-size: 16px;
+  }
+
+  .institute-home.institute-refresh .refresh-course {
+    grid-template-columns: 1fr;
+  }
+
+  .institute-home.institute-refresh .refresh-course .feature-copy {
+    min-height: 300px;
+    padding: 45px 24px;
+  }
+
+  .institute-home.institute-refresh .refresh-course .feature-copy h2 {
+    font-size: 48px;
+  }
+
+  .institute-home.institute-refresh .refresh-course .feature-art,
+  .institute-home.institute-refresh .refresh-course .feature-art img {
+    min-height: 250px;
+  }
+
+  .roadmap-page .refresh-roadmap-hero {
+    min-height: auto;
+    padding: 62px 24px 48px;
+  }
+
+  .roadmap-page .refresh-roadmap-hero h1 {
+    font-size: clamp(43px, 11vw, 62px);
+  }
+
+  .roadmap-page .refresh-roadmap-track {
+    padding: 45px 24px 55px;
+  }
+
+  .roadmap-page .refresh-roadmap-track .roadmap-track-heading {
+    display: block;
+  }
+
+  .roadmap-page .refresh-roadmap-track .roadmap-track-heading > p {
+    margin-top: 12px;
+  }
+
+  .roadmap-page .refresh-roadmap-track .stage-row {
+    grid-template-columns: 37px minmax(0, 1fr);
+    align-items: start;
+    gap: 11px;
+    padding: 19px 0;
+  }
+
+  .roadmap-page .refresh-roadmap-track .stage-number {
+    padding-top: 1px;
+    font-size: 21px;
+  }
+
+  .roadmap-page .refresh-roadmap-track .stage-content h3 {
+    font-size: 19px;
+  }
+
+  .roadmap-page .refresh-roadmap-track .stage-content p {
+    font-size: 11px;
+  }
+
+  .roadmap-page .refresh-roadmap-track .stage-related {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .institute-home.institute-refresh .home-hero-image,
+  .institute-home.institute-refresh .home-hero-content {
+    animation: none;
+  }
+
+  .institute-home.institute-refresh .refresh-pathway,
+  .institute-home.institute-refresh .gold-button,
+  .institute-home.institute-refresh .light-button {
+    transition: none;
+  }
+}

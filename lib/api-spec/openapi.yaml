@@ -1,0 +1,2328 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: admin
+    description: Administration operations
+  - name: course resources
+    description: Course file library and uploads
+paths:
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Return the signed-in course user
+      responses:
+        "200":
+          description: Signed-in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseUser"
+        "401":
+          description: Sign in to access the course
+  /auth/invitation:
+    get:
+      operationId: getAccountInvitation
+      summary: Check an account invitation link
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 32
+            maxLength: 256
+      responses:
+        "200":
+          description: Invitation address
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountInvitationPreview"
+        "404":
+          description: Invitation is invalid or expired
+  /auth/sign-up:
+    post:
+      operationId: signUp
+      summary: Create a student account or accept a course invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignUpInput"
+      responses:
+        "201":
+          description: Account created or verification email requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Invalid invitation or account details
+        "409":
+          description: An account already exists for this invitation email
+        "429":
+          description: Too many account creation requests
+        "503":
+          description: Email delivery is temporarily unavailable
+  /auth/sign-in:
+    post:
+      operationId: signIn
+      summary: Sign in to a course account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CredentialsInput"
+      responses:
+        "200":
+          description: Signed-in user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseUser"
+        "401":
+          description: Invalid email or password
+        "400":
+          description: Invalid sign-in request
+        "403":
+          description: Email address must be verified
+        "429":
+          description: Too many sign-in attempts
+  /auth/sign-out:
+    post:
+      operationId: signOut
+      summary: End the current session
+      responses:
+        "204":
+          description: Session ended
+  /auth/verify-email:
+    post:
+      operationId: verifyEmail
+      summary: Verify an email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OneTimeTokenInput"
+      responses:
+        "200":
+          description: Email address verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseUser"
+        "400":
+          description: Verification link is invalid or expired
+        "429":
+          description: Too many verification attempts
+  /auth/resend-verification:
+    post:
+      operationId: resendVerification
+      summary: Send a new email verification link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailInput"
+      responses:
+        "202":
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Invalid email address
+        "429":
+          description: Too many requests
+        "503":
+          description: Email delivery is temporarily unavailable
+  /auth/forgot-password:
+    post:
+      operationId: requestPasswordReset
+      summary: Request a password reset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailInput"
+      responses:
+        "202":
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Invalid email address
+        "429":
+          description: Too many requests
+        "503":
+          description: Email delivery is temporarily unavailable
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      summary: Set a new password using a password reset link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordResetInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Reset link is invalid or expired
+        "429":
+          description: Too many reset attempts
+  /portal:
+    get:
+      operationId: getPortalAccess
+      summary: Resolve the signed-in user's course destination
+      responses:
+        "200":
+          description: Destination for the signed-in user's course role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalAccess"
+        "401":
+          description: Sign in to access the course
+  /courses:
+    get:
+      operationId: listCourses
+      summary: List the institute's learning courses
+      responses:
+        "200":
+          description: Course catalogue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+  /student/courses:
+    get:
+      operationId: listStudentCourses
+      summary: List courses assigned to the signed-in learner
+      responses:
+        "200":
+          description: Learner course access
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+        "401":
+          description: Sign in to access your courses
+        "403":
+          description: Learner access required
+  /teacher/courses:
+    get:
+      operationId: listTeacherCourses
+      summary: List courses assigned to the signed-in teacher
+      responses:
+        "200":
+          description: Teacher course access
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+        "401":
+          description: Sign in to access your courses
+        "403":
+          description: Teacher access required
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List course accounts for administrators
+      responses:
+        "200":
+          description: Course accounts, including deactivated accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUser"
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+  /admin/account-invitations:
+    post:
+      operationId: createAccountInvitation
+      tags: [admin]
+      summary: Invite a student or teacher to selected courses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountInvitationInput"
+      responses:
+        "201":
+          description: Account invitation created and delivered or ready to share
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountInvitationReceipt"
+        "400":
+          description: Invalid role, email, or course selection
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "409":
+          description: An account already exists for the email address
+        "429":
+          description: Too many invitations were sent
+        "503":
+          description: Invitation email delivery is temporarily unavailable
+  /admin/students:
+    post:
+      operationId: createAdminStudent
+      tags: [admin]
+      summary: Create a student account directly
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminStudentInput"
+      responses:
+        "201":
+          description: Student account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Invalid student details or course selection
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "409":
+          description: An account already exists for the email address
+  /admin/teachers:
+    post:
+      operationId: createAdminTeacher
+      tags: [admin]
+      summary: Create a teacher account directly
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminTeacherInput"
+      responses:
+        "201":
+          description: Teacher account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Invalid teacher details or course selection
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "409":
+          description: An account already exists for the email address
+  /admin/users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    patch:
+      operationId: updateAdminUser
+      tags: [admin]
+      summary: Change a student or teacher role or account status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: Updated course account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "400":
+          description: Invalid account update
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "404":
+          description: Account not found
+        "409":
+          description: The requested change is not allowed
+  /admin/users/{id}/course-access:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    put:
+      operationId: updateAdminUserCourseAccess
+      tags: [admin]
+      summary: Assign verified course access to a learner or teaching access to a teacher
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCourseAccessInput"
+      responses:
+        "200":
+          description: Updated course assignments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCourseAccess"
+        "400":
+          description: Invalid course assignment
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "404":
+          description: Account not found
+        "409":
+          description: Only student and teacher accounts can be assigned courses
+  /admin/users/{id}/teacher-assignments:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    put:
+      operationId: updateAdminUserTeacherAssignments
+      tags: [admin]
+      summary: Assign course teachers to a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminTeacherAssignmentsInput"
+      responses:
+        "200":
+          description: Updated teacher assignments for the student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTeacherAssignments"
+        "400":
+          description: Invalid student, course, or teacher assignment
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "404":
+          description: Account not found
+        "409":
+          description: Teacher assignments require a student account
+  /lessons:
+    get:
+      operationId: listLessons
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Published course lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseLesson"
+  /lessons/{id}/quiz/check:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: checkLessonQuizAnswer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonQuizAnswerInput"
+      responses:
+        "200":
+          description: Answer feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonQuizAnswerResult"
+        "400":
+          description: Invalid answer or lesson is not a quiz
+        "404":
+          description: Published quiz not found
+  /teacher/lessons:
+    get:
+      operationId: listTeacherLessons
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Teacher lesson library
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeacherLesson"
+    post:
+      operationId: createLesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "201":
+          description: Lesson created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherLesson"
+  /teacher/invitations:
+    post:
+      operationId: createTeacherInvitation
+      summary: Invite a teacher to the course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeacherInvitationInput"
+      responses:
+        "201":
+          description: Teacher invitation sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherInvitationReceipt"
+        "400":
+          description: Invalid email or an existing account or invitation
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Teacher or administrator access required
+        "429":
+          description: Too many invitations were sent
+        "503":
+          description: Invitation email delivery is temporarily unavailable
+  /teacher/lessons/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: updateLesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "200":
+          description: Lesson updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherLesson"
+    delete:
+      operationId: deleteLesson
+      responses:
+        "204":
+          description: Lesson deleted
+  /course-enquiries:
+    post:
+      operationId: createCourseEnquiry
+      summary: Save an enquiry about Tuhfatul Atfaal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseEnquiryInput"
+      responses:
+        "201":
+          description: Enquiry saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseEnquiryReceipt"
+        "400":
+          description: Invalid enquiry
+        "429":
+          description: Too many requests
+  /community/posts:
+    get:
+      operationId: listCommunityPosts
+      tags: [community]
+      summary: List course announcements and discussions
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Course community posts with replies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommunityPost"
+        "401":
+          description: Sign in to access the course community
+  /teacher/community/posts:
+    post:
+      operationId: createCommunityPost
+      tags: [community]
+      summary: Start a course announcement or discussion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityPostInput"
+      responses:
+        "201":
+          description: Course community post created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityPost"
+        "400":
+          description: Invalid post
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Teacher or administrator access required
+  /community/posts/{id}/replies:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    post:
+      operationId: createCommunityReply
+      tags: [community]
+      summary: Reply to a course announcement or discussion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommunityReplyInput"
+      responses:
+        "201":
+          description: Course community reply created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityReply"
+        "400":
+          description: Invalid reply
+        "401":
+          description: Sign in to access the course
+        "404":
+          description: Course community post not found
+  /admin/users/{id}/private-teacher:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    put:
+      operationId: updateAdminUserPrivateTeacher
+      summary: Assign or remove a student's private-lesson teacher
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPrivateTeacherAssignmentInput"
+      responses:
+        "200":
+          description: Private teacher assignment updated
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/AdminPrivateTeacherAssignment"
+                  - type: "null"
+        "401":
+          description: Sign in as an administrator
+        "403":
+          description: Administrator access is required
+        "404":
+          description: Student or teacher not found
+  /private-lessons/home:
+    get:
+      operationId: getPrivateLessonHome
+      summary: Get a private-only student's assigned teacher and upcoming lessons
+      responses:
+        "200":
+          description: Private learner home
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateLessonHome"
+        "401":
+          description: Sign in to access private lessons
+        "403":
+          description: Student access is required
+  /teacher/private-students:
+    get:
+      operationId: listTeacherPrivateStudents
+      summary: List students privately assigned to the signed-in teacher
+      responses:
+        "200":
+          description: Assigned private students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateLessonStudent"
+        "401":
+          description: Sign in to access private students
+        "403":
+          description: Teacher access is required
+  /teacher/private-lessons:
+    get:
+      operationId: listTeacherPrivateLessons
+      summary: List private lessons scheduled by the signed-in teacher
+      responses:
+        "200":
+          description: Scheduled private lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateLesson"
+        "401":
+          description: Sign in to access private lessons
+        "403":
+          description: Teacher access is required
+    post:
+      operationId: createTeacherPrivateLesson
+      summary: Schedule a one-to-one private lesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrivateLessonInput"
+      responses:
+        "201":
+          description: Private lesson scheduled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateLesson"
+        "400":
+          description: Invalid lesson details
+        "401":
+          description: Sign in to schedule private lessons
+        "403":
+          description: The student is not assigned to this teacher
+  /teacher/private-lessons/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: updateTeacherPrivateLesson
+      summary: Update a scheduled private lesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrivateLessonInput"
+      responses:
+        "200":
+          description: Private lesson updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateLesson"
+        "400":
+          description: Invalid lesson details
+        "401":
+          description: Sign in to update private lessons
+        "404":
+          description: Private lesson not found
+    delete:
+      operationId: deleteTeacherPrivateLesson
+      summary: Remove a scheduled private lesson
+      responses:
+        "204":
+          description: Private lesson removed
+        "401":
+          description: Sign in to remove private lessons
+        "404":
+          description: Private lesson not found
+  /private-lessons/participants:
+    get:
+      operationId: listPrivateLessonMessageParticipants
+      summary: List the teacher or students eligible for private-lesson messages
+      responses:
+        "200":
+          description: Eligible private-lesson message participants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassMessageParticipant"
+        "401":
+          description: Sign in to access private-lesson messages
+        "403":
+          description: Private-lesson assignment is required
+  /private-lessons/conversations:
+    get:
+      operationId: listPrivateLessonConversations
+      summary: List private-lesson conversations for the signed-in user
+      responses:
+        "200":
+          description: Private-lesson conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateConversation"
+        "401":
+          description: Sign in to access private-lesson messages
+        "403":
+          description: Private-lesson assignment is required
+    post:
+      operationId: createPrivateLessonConversation
+      summary: Start or reopen a conversation with the assigned private teacher or student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrivateConversationInput"
+      responses:
+        "201":
+          description: Private-lesson conversation opened
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrivateConversation"
+        "401":
+          description: Sign in to access private-lesson messages
+        "403":
+          description: Private-lesson assignment is required
+  /private-lessons/conversations/{conversationId}/messages:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    get:
+      operationId: listPrivateLessonConversationMessages
+      summary: Read messages in a private-lesson conversation
+      responses:
+        "200":
+          description: Messages in the conversation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassMessage"
+        "401":
+          description: Sign in to access private-lesson messages
+        "403":
+          description: Conversation not available
+        "404":
+          description: Conversation not found
+    post:
+      operationId: sendPrivateLessonMessage
+      summary: Send a private-lesson message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassMessageInput"
+      responses:
+        "201":
+          description: Private-lesson message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassMessage"
+        "400":
+          description: Invalid message
+        "401":
+          description: Sign in to access private-lesson messages
+        "403":
+          description: Conversation not available
+        "404":
+          description: Conversation not found
+  /private-lessons/conversations/{conversationId}/read:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    post:
+      operationId: markPrivateLessonConversationRead
+      summary: Mark a private-lesson conversation as read
+      responses:
+        "200":
+          description: Conversation read status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassConversationReadReceipt"
+        "401":
+          description: Sign in to access private-lesson messages
+        "403":
+          description: Conversation not available
+        "404":
+          description: Conversation not found
+  /class-messages/participants:
+    get:
+      operationId: listClassMessageParticipants
+      summary: List course classmates and teachers eligible for private messages
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Eligible private-message participants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassMessageParticipant"
+        "401":
+          description: Sign in to access private class messages
+        "403":
+          description: Course access is required
+  /class-messages/conversations:
+    get:
+      operationId: listClassMessageConversations
+      summary: List the signed-in user's private class conversations
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Private conversations for the course
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassConversation"
+        "401":
+          description: Sign in to access private class messages
+        "403":
+          description: Course access is required
+    post:
+      operationId: createClassMessageConversation
+      summary: Start or reopen a private class conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassConversationInput"
+      responses:
+        "201":
+          description: Private conversation opened
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassConversation"
+        "400":
+          description: Invalid course or participant
+        "401":
+          description: Sign in to access private class messages
+        "403":
+          description: The selected participant is not assigned to this course
+  /class-messages/conversations/{conversationId}/messages:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    get:
+      operationId: listClassConversationMessages
+      summary: Read messages in a private class conversation
+      responses:
+        "200":
+          description: Messages in the conversation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassMessage"
+        "401":
+          description: Sign in to access private class messages
+        "403":
+          description: This conversation is not available to the signed-in user
+        "404":
+          description: Conversation not found
+    post:
+      operationId: sendClassMessage
+      summary: Send a private class message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassMessageInput"
+      responses:
+        "201":
+          description: Private message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassMessage"
+        "400":
+          description: Invalid message
+        "401":
+          description: Sign in to access private class messages
+        "403":
+          description: This conversation is not available to the signed-in user
+        "404":
+          description: Conversation not found
+  /class-messages/conversations/{conversationId}/read:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    post:
+      operationId: markClassConversationRead
+      summary: Mark a private class conversation as read
+      responses:
+        "200":
+          description: Conversation read status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassConversationReadReceipt"
+        "401":
+          description: Sign in to access private class messages
+        "403":
+          description: This conversation is not available to the signed-in user
+        "404":
+          description: Conversation not found
+  /live-sessions:
+    get:
+      operationId: listUpcomingLiveSessions
+      tags: [live sessions]
+      summary: List active and upcoming course live sessions
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Active and upcoming live sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveSession"
+        "401":
+          description: Sign in to access course live sessions
+  /teacher/live-sessions:
+    get:
+      operationId: listTeacherLiveSessions
+      tags: [live sessions]
+      summary: List course live sessions for teachers
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Course live sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveSession"
+        "401":
+          description: Sign in to manage course live sessions
+        "403":
+          description: Teacher or administrator access required
+    post:
+      operationId: createLiveSession
+      tags: [live sessions]
+      summary: Publish a course live session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiveSessionInput"
+      responses:
+        "201":
+          description: Live session published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveSession"
+        "400":
+          description: Invalid live session details
+        "401":
+          description: Sign in to manage course live sessions
+        "403":
+          description: Teacher or administrator access required
+  /teacher/live-sessions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: updateLiveSession
+      tags: [live sessions]
+      summary: Update a published course live session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiveSessionInput"
+      responses:
+        "200":
+          description: Live session updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveSession"
+        "400":
+          description: Invalid live session details
+        "401":
+          description: Sign in to manage course live sessions
+        "403":
+          description: Teacher or administrator access required
+        "404":
+          description: Live session not found
+    delete:
+      operationId: deleteLiveSession
+      tags: [live sessions]
+      summary: Remove a published course live session
+      responses:
+        "204":
+          description: Live session removed
+        "401":
+          description: Sign in to manage course live sessions
+        "403":
+          description: Teacher or administrator access required
+        "404":
+          description: Live session not found
+  /resources/upload-url:
+    post:
+      operationId: requestCourseResourceUploadUrl
+      tags: [course resources]
+      summary: Request a secure upload URL for a course resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseResourceUploadRequest"
+      responses:
+        "200":
+          description: Secure upload URL generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseResourceUploadResponse"
+        "400":
+          description: Unsupported file or invalid metadata
+        "401":
+          description: Sign in to upload a course resource
+        "403":
+          description: Teacher or administrator access required
+        "413":
+          description: File exceeds the upload size limit
+  /resources:
+    get:
+      operationId: listCourseResources
+      tags: [course resources]
+      summary: List available course resources
+      parameters:
+        - name: courseId
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/CourseId"
+      responses:
+        "200":
+          description: Resources available to course learners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseResource"
+        "401":
+          description: Sign in to access course resources
+  /teacher/resources:
+    post:
+      operationId: createCourseResource
+      tags: [course resources]
+      summary: Add an uploaded file to the course resource library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseResourceInput"
+      responses:
+        "201":
+          description: Resource added to the course library
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseResource"
+        "400":
+          description: Invalid resource metadata or incomplete upload
+        "401":
+          description: Sign in to manage course resources
+        "403":
+          description: Teacher or administrator access required
+  /teacher/resources/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    delete:
+      operationId: deleteCourseResource
+      tags: [course resources]
+      summary: Remove an uploaded file from the course resource library
+      responses:
+        "204":
+          description: Resource removed
+        "401":
+          description: Sign in to manage course resources
+        "403":
+          description: Teacher or administrator access required
+        "404":
+          description: Course resource not found
+        "500":
+          description: Resource could not be removed
+  /resources/{id}/file:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      operationId: getCourseResourceFile
+      tags: [course resources]
+      summary: Open or download a course resource file
+      responses:
+        "200":
+          description: Course resource file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          description: Sign in to access course resources
+        "404":
+          description: Course resource not found
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    CourseUser:
+      type: object
+      required: [id, email, fullName, role]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [student, teacher, admin]
+    AdminUser:
+      type: object
+      required: [id, email, fullName, role, emailVerifiedAt, deactivatedAt, createdAt, courseIds, teachingCourseIds, teacherAssignments, privateTeacher]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [student, teacher, admin]
+        emailVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        deactivatedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        courseIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseId"
+        teachingCourseIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseId"
+        teacherAssignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminStudentTeacherAssignment"
+        privateTeacher:
+          anyOf:
+            - $ref: "#/components/schemas/AdminPrivateTeacherAssignment"
+            - type: "null"
+    AdminPrivateTeacherAssignment:
+      type: object
+      required: [teacherId, teacherName]
+      properties:
+        teacherId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        teacherName:
+          type: string
+    AdminPrivateTeacherAssignmentInput:
+      type: object
+      required: [teacherId]
+      properties:
+        teacherId:
+          type: ["string", "null"]
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+      additionalProperties: false
+    AdminStudentTeacherAssignment:
+      type: object
+      required: [courseId, teacherId, teacherName]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        teacherId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        teacherName:
+          type: string
+    AdminStudentTeacherAssignmentInput:
+      type: object
+      required: [courseId, teacherId]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        teacherId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    AdminTeacherAssignmentsInput:
+      type: object
+      required: [assignments]
+      properties:
+        assignments:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/AdminStudentTeacherAssignmentInput"
+      additionalProperties: false
+    AdminTeacherAssignments:
+      type: object
+      required: [assignments]
+      properties:
+        assignments:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminStudentTeacherAssignmentInput"
+    AdminUserUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [student, teacher]
+        isActive:
+          type: boolean
+      additionalProperties: false
+    AuthNotice:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    AccountInvitationPreview:
+      type: object
+      required: [email, role, courseIds]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        role:
+          type: string
+          enum: [student, teacher]
+        courseIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseId"
+    SignUpInput:
+      type: object
+      required: [email, fullName, password]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        password:
+          type: string
+          minLength: 10
+          maxLength: 128
+        invitationToken:
+          type: string
+          minLength: 32
+          maxLength: 256
+    CredentialsInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+    EmailInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+    OneTimeTokenInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 256
+    PasswordResetInput:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+          minLength: 32
+          maxLength: 256
+        password:
+          type: string
+          minLength: 10
+          maxLength: 128
+    PortalAccess:
+      type: object
+      required: [destination]
+      properties:
+        destination:
+          type: string
+          enum: [/learn, /teacher, /admin]
+    CourseId:
+      type: string
+      enum: [tuhfatul-atfaal, jazariyyah, shatibiyya-durrah]
+    Course:
+      type: object
+      required: [id, title, slug, description, instructorName]
+      properties:
+        id:
+          $ref: "#/components/schemas/CourseId"
+        slug:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        instructorName:
+          type: string
+    AdminCourseAccessInput:
+      type: object
+      required: [courseIds]
+      properties:
+        courseIds:
+          type: array
+          uniqueItems: true
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/CourseId"
+      additionalProperties: false
+    AdminCourseAccess:
+      type: object
+      required: [courseIds]
+      properties:
+        courseIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseId"
+    AccountInvitationInput:
+      type: object
+      required: [email, role, courseIds]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        role:
+          type: string
+          enum: [student, teacher]
+        courseIds:
+          type: array
+          uniqueItems: true
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/CourseId"
+      additionalProperties: false
+    AdminStudentInput:
+      type: object
+      required: [email, fullName, password, courseIds]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+        courseIds:
+          type: array
+          uniqueItems: true
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/CourseId"
+      additionalProperties: false
+    AdminTeacherInput:
+      type: object
+      required: [email, fullName, password, courseIds]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+        courseIds:
+          type: array
+          uniqueItems: true
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/CourseId"
+      additionalProperties: false
+    AccountInvitationReceipt:
+      type: object
+      required: [email, role, courseIds, message]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+        role:
+          type: string
+          enum: [student, teacher]
+        courseIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/CourseId"
+        message:
+          type: string
+    TeacherInvitationInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+    TeacherInvitationReceipt:
+      type: object
+      required: [email, message]
+      properties:
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+        message:
+          type: string
+    LessonType:
+      type: string
+      enum: [video, reading, resource, practice, quiz]
+    QuizQuestionType:
+      type: string
+      enum: [multiple_choice, short_answer]
+    TeacherQuizQuestion:
+      type: object
+      required: [id, type, prompt]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        type:
+          $ref: "#/components/schemas/QuizQuestionType"
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        options:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+        correctOptionIndex:
+          type: integer
+          minimum: 0
+          maximum: 5
+        acceptedAnswers:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+        explanation:
+          type: string
+          maxLength: 2000
+    StudentQuizQuestion:
+      type: object
+      required: [id, type, prompt]
+      properties:
+        id:
+          type: string
+        type:
+          $ref: "#/components/schemas/QuizQuestionType"
+        prompt:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+    TeacherLessonContent:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 30000
+        linkLabel:
+          type: string
+          maxLength: 120
+        questions:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/TeacherQuizQuestion"
+    StudentLessonContent:
+      type: object
+      properties:
+        body:
+          type: string
+        linkLabel:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentQuizQuestion"
+    LessonQuizAnswerInput:
+      type: object
+      required: [questionId]
+      properties:
+        questionId:
+          type: string
+          minLength: 1
+          maxLength: 80
+        optionIndex:
+          type: integer
+          minimum: 0
+          maximum: 5
+        answer:
+          type: string
+          maxLength: 2000
+    LessonQuizAnswerResult:
+      type: object
+      required: [questionId, isCorrect, explanation, expectedAnswer]
+      properties:
+        questionId:
+          type: string
+        isCorrect:
+          type: boolean
+        explanation:
+          type: string
+        expectedAnswer:
+          type: ["string", "null"]
+    LessonInput:
+      type: object
+      required: [courseId, title, unit, duration, url, status, type, content]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        unit:
+          type: string
+          minLength: 1
+          maxLength: 160
+        duration:
+          type: string
+          maxLength: 20
+        url:
+          type: string
+          maxLength: 2048
+        status:
+          type: string
+          enum: [Published, Draft]
+        type:
+          $ref: "#/components/schemas/LessonType"
+        content:
+          $ref: "#/components/schemas/TeacherLessonContent"
+    CourseLesson:
+      type: object
+      required: [id, courseId, title, unit, duration, url, status, type, content, updated]
+      properties:
+        id:
+          type: integer
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        title:
+          type: string
+        unit:
+          type: string
+        duration:
+          type: string
+        url:
+          type: string
+        status:
+          type: string
+          enum: [Published]
+        type:
+          $ref: "#/components/schemas/LessonType"
+        content:
+          $ref: "#/components/schemas/StudentLessonContent"
+        updated:
+          type: string
+    TeacherLesson:
+      allOf:
+        - $ref: "#/components/schemas/LessonInput"
+        - type: object
+          required: [id, updated]
+          properties:
+            id:
+              type: integer
+            updated:
+              type: string
+    CourseEnquiryInput:
+      type: object
+      required: [name, email, message, consent]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+          maxLength: 254
+        message:
+          type: string
+          minLength: 10
+          maxLength: 3000
+        consent:
+          type: boolean
+          enum: [true]
+        website:
+          type: string
+          maxLength: 0
+    CourseEnquiryReceipt:
+      type: object
+      required: [reference, message]
+      properties:
+        reference:
+          type: string
+        message:
+          type: string
+    CommunityAuthor:
+      type: object
+      required: [id, fullName, role]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [student, teacher, admin]
+    CommunityReply:
+      type: object
+      required: [id, postId, body, author, createdAt]
+      properties:
+        id:
+          type: integer
+        postId:
+          type: integer
+        body:
+          type: string
+        author:
+          $ref: "#/components/schemas/CommunityAuthor"
+        createdAt:
+          type: string
+          format: date-time
+    CommunityPost:
+      type: object
+      required: [id, courseId, kind, title, body, author, createdAt, replies]
+      properties:
+        id:
+          type: integer
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        kind:
+          type: string
+          enum: [announcement, discussion]
+        title:
+          type: string
+        body:
+          type: string
+        author:
+          $ref: "#/components/schemas/CommunityAuthor"
+        createdAt:
+          type: string
+          format: date-time
+        replies:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityReply"
+    CommunityPostInput:
+      type: object
+      required: [courseId, kind, title, body]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        kind:
+          type: string
+          enum: [announcement, discussion]
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+    CommunityReplyInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    ClassMessageParticipant:
+      type: object
+      required: [id, fullName, role]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [student, teacher, admin]
+    ClassConversationInput:
+      type: object
+      required: [courseId, participantId]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        participantId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    ClassConversationLatestMessage:
+      type: object
+      required: [body, senderId, createdAt]
+      properties:
+        body:
+          type: string
+        senderId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        createdAt:
+          type: string
+          format: date-time
+    ClassConversation:
+      type: object
+      required: [id, courseId, participant, latestMessage, unreadCount]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        participant:
+          $ref: "#/components/schemas/ClassMessageParticipant"
+        latestMessage:
+          anyOf:
+            - $ref: "#/components/schemas/ClassConversationLatestMessage"
+            - type: "null"
+        unreadCount:
+          type: integer
+          minimum: 0
+    ClassMessage:
+      type: object
+      required: [id, conversationId, body, sender, createdAt]
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        body:
+          type: string
+        sender:
+          $ref: "#/components/schemas/ClassMessageParticipant"
+        createdAt:
+          type: string
+          format: date-time
+    ClassMessageInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+    ClassConversationReadReceipt:
+      type: object
+      required: [conversationId, readAt]
+      properties:
+        conversationId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        readAt:
+          type: string
+          format: date-time
+    PrivateConversation:
+      type: object
+      required: [id, participant, latestMessage, unreadCount]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        participant:
+          $ref: "#/components/schemas/ClassMessageParticipant"
+        latestMessage:
+          anyOf:
+            - $ref: "#/components/schemas/ClassConversationLatestMessage"
+            - type: "null"
+        unreadCount:
+          type: integer
+          minimum: 0
+    PrivateConversationInput:
+      type: object
+      properties:
+        participantId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+      additionalProperties: false
+    PrivateLessonStudent:
+      type: object
+      required: [id, fullName]
+      properties:
+        id:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        fullName:
+          type: string
+    PrivateLessonInput:
+      type: object
+      required: [studentId, title, details, meetingUrl, startsAt, timeZone, durationMinutes]
+      properties:
+        studentId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        details:
+          type: string
+          maxLength: 2000
+        meetingUrl:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        startsAt:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          minLength: 1
+          maxLength: 100
+        durationMinutes:
+          type: integer
+          minimum: 15
+          maximum: 240
+      additionalProperties: false
+    PrivateLesson:
+      type: object
+      required: [id, studentId, studentName, teacherId, teacherName, title, details, meetingUrl, startsAt, timeZone, durationMinutes, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        studentName:
+          type: string
+        teacherId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        teacherName:
+          type: string
+        title:
+          type: string
+        details:
+          type: string
+        meetingUrl:
+          type: string
+          pattern: "^https://"
+        startsAt:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+        durationMinutes:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PrivateLessonHome:
+      type: object
+      required: [teacher, sessions, isPrivateOnly]
+      properties:
+        isPrivateOnly:
+          type: boolean
+        teacher:
+          anyOf:
+            - $ref: "#/components/schemas/ClassMessageParticipant"
+            - type: "null"
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrivateLesson"
+    CourseResourceUploadRequest:
+      type: object
+      required: [courseId, kind, fileName, size]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        kind:
+          type: string
+          enum: [resource, recording]
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        size:
+          type: integer
+          minimum: 1
+          maximum: 1073741824
+    CourseResourceUploadResponse:
+      type: object
+      required: [uploadURL, objectPath, courseId, kind, fileName, size, contentType]
+      properties:
+        uploadURL:
+          type: string
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        objectPath:
+          type: string
+          minLength: 1
+          maxLength: 1024
+        kind:
+          type: string
+          enum: [resource, recording]
+        fileName:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+    CourseResourceInput:
+      type: object
+      required: [courseId, kind, title, description, fileName, size, objectPath]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        kind:
+          type: string
+          enum: [resource, recording]
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 1000
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        size:
+          type: integer
+          minimum: 1
+          maximum: 1073741824
+        objectPath:
+          type: string
+          minLength: 1
+          maxLength: 1024
+    CourseResource:
+      type: object
+      required: [id, courseId, kind, title, description, fileName, contentType, size, createdAt, uploaderName]
+      properties:
+        id:
+          type: integer
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        kind:
+          type: string
+          enum: [resource, recording]
+        title:
+          type: string
+        description:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        size:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        uploaderName:
+          type: string
+    LiveSessionInput:
+      type: object
+      required: [courseId, title, meetingUrl, startsAt, timeZone, durationMinutes]
+      properties:
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        details:
+          type: string
+          maxLength: 1000
+        meetingUrl:
+          type: string
+          pattern: "^https://"
+          maxLength: 2048
+        startsAt:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          minLength: 1
+          maxLength: 80
+        durationMinutes:
+          type: integer
+          minimum: 15
+          maximum: 480
+        accessDetails:
+          type: string
+          maxLength: 500
+    LiveSession:
+      type: object
+      required: [id, courseId, title, details, meetingUrl, startsAt, timeZone, durationMinutes, accessDetails, teacherName, createdAt]
+      properties:
+        id:
+          type: integer
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+        title:
+          type: string
+        details:
+          type: string
+        meetingUrl:
+          type: string
+          pattern: "^https://"
+        startsAt:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+        durationMinutes:
+          type: integer
+        accessDetails:
+          type: string
+        teacherName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

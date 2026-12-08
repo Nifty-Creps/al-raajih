@@ -1,0 +1,35 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --background: 45 30% 94%;
+  --foreground: 145 19% 19%;
+  --border: 43 18% 83%;
+  --card: 42 31% 97%;
+  --card-foreground: 145 19% 19%;
+  --primary: 145 19% 19%;
+  --primary-foreground: 45 30% 94%;
+  --secondary: 80 16% 86%;
+  --muted: 43 21% 89%;
+  --muted-foreground: 90 7% 43%;
+  --accent: 41 25% 79%;
+  --accent-foreground: 145 19% 19%;
+  --app-font-sans: "Plus Jakarta Sans", sans-serif;
+  --app-font-serif: "Lora", Georgia, serif;
+  --app-font-mono: "IBM Plex Mono", monospace;
+}
+
+.dark {
+  --background: 145 19% 19%;
+  --foreground: 45 30% 94%;
+  --border: 43 18% 38%;
+  --card: 145 19% 22%;
+  --card-foreground: 45 30% 94%;
+  --primary: 45 30% 94%;
+  --primary-foreground: 145 19% 19%;
+  --secondary: 80 16% 35%;
+  --muted: 145 12% 30%;
+  --muted-foreground: 90 7% 65%;
+  --accent: 41 25% 42%;
+  --accent-foreground: 45 30% 94%;
+}

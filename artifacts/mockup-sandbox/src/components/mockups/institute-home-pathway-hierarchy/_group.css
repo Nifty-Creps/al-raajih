@@ -1,0 +1,197 @@
+@import url("https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;700&family=Playfair+Display:wght@400;500;600;700&display=swap");
+
+.pathway-preview {
+  --av-white: #f5f5f5;
+  --av-dark: #1b1b1b;
+  --av-gold: #d0b36f;
+  --av-gold-ink: #8c7044;
+  min-height: 100vh;
+  background: var(--av-dark);
+  color: var(--av-white);
+  font-family: "Familjen Grotesk", sans-serif;
+}
+
+.pathway-preview *,
+.pathway-preview *::before,
+.pathway-preview *::after {
+  box-sizing: border-box;
+}
+
+.pathway-preview .av-pathways {
+  min-height: 100vh;
+  padding: clamp(78px, 9vw, 130px) clamp(25px, 9.5vw, 146px);
+  background: var(--av-dark);
+  color: var(--av-white);
+}
+
+.pathway-preview .av-pathway-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: end;
+  gap: 0;
+  max-width: 1130px;
+  margin: 0 auto 32px;
+}
+
+.pathway-preview .av-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #b5b5b5;
+  font: 8px "Martian Mono", monospace;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.pathway-preview .av-section-label > span {
+  color: var(--av-gold);
+}
+
+.pathway-preview .av-pathway-top h2 {
+  margin: 16px 0 0;
+  color: var(--av-white);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(45px, 5.7vw, 74px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .94;
+}
+
+.pathway-preview .av-pathway-top h2 em {
+  color: var(--av-gold);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.pathway-preview .av-pathway-grid {
+  display: grid;
+  max-width: 1130px;
+  grid-template-columns: 1.08fr .92fr;
+  margin: auto;
+  border-block: 1px solid rgba(255, 255, 255, .2);
+}
+
+.pathway-preview .av-pathway {
+  position: relative;
+  display: flex;
+  min-height: 292px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 25px 35px 24px 0;
+  overflow: hidden;
+  color: var(--av-white);
+  text-decoration: none;
+}
+
+.pathway-preview .av-pathway-arabic {
+  padding-left: clamp(30px, 5.5vw, 82px);
+  border-left: 1px solid rgba(255, 255, 255, .2);
+}
+
+.pathway-preview .av-pathway-index {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  color: var(--av-gold);
+  font: 8px "Martian Mono", monospace;
+  letter-spacing: .1em;
+}
+
+.pathway-preview .av-pathway-name {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  color: var(--av-white);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(43px, 5.2vw, 68px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .91;
+}
+
+.pathway-preview .av-pathway-detail {
+  position: relative;
+  z-index: 1;
+  max-width: 335px;
+  min-height: 2.8em;
+  margin-top: 12px;
+  color: #b7b7b7;
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.pathway-preview .av-pathway-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+  margin-top: auto;
+  color: var(--av-gold);
+  transition: color .2s ease, transform .2s ease;
+}
+
+.pathway-preview .av-pathway-link svg {
+  color: var(--av-gold);
+}
+
+.pathway-preview .av-pathway:hover .av-pathway-link,
+.pathway-preview .av-pathway:focus-visible .av-pathway-link {
+  color: var(--av-white);
+  transform: translate(2px, -2px);
+}
+
+.pathway-preview .av-pathway:hover .av-pathway-link svg,
+.pathway-preview .av-pathway:focus-visible .av-pathway-link svg {
+  color: var(--av-white);
+}
+
+.pathway-preview a:focus-visible {
+  outline: 2px solid var(--av-gold);
+  outline-offset: 5px;
+}
+
+@media (max-width: 760px) {
+  .pathway-preview .av-pathways {
+    padding: 78px 22px;
+  }
+
+  .pathway-preview .av-pathway-top {
+    margin-bottom: 24px;
+  }
+
+  .pathway-preview .av-pathway-top h2 {
+    font-size: clamp(47px, 11.8vw, 63px);
+  }
+
+  .pathway-preview .av-pathway-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pathway-preview .av-pathway {
+    min-height: 228px;
+    padding: 24px 0 22px;
+  }
+
+  .pathway-preview .av-pathway-arabic {
+    padding-left: 0;
+    border-top: 1px solid rgba(37, 37, 37, .19);
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pathway-preview *,
+  .pathway-preview *::before,
+  .pathway-preview *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

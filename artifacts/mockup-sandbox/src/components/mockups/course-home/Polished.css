@@ -1,0 +1,555 @@
+.polished-course {
+  --library-paper: #f2eddf;
+  --library-paper-shadow: #e7dfcf;
+  --library-ink: #292d24;
+  --library-olive: #626c4d;
+  --library-olive-deep: #424a39;
+  --library-gilt: #a9875b;
+  --library-rule: rgba(59, 58, 45, .2);
+  background: var(--library-paper);
+  color: var(--library-ink);
+}
+
+.polished-course .raajih-page {
+  --paper: var(--library-paper);
+  --paper-deep: var(--library-paper-shadow);
+  --ink: var(--library-ink);
+  --ink-soft: #5b5d50;
+  --olive: var(--library-olive);
+  --gilt: var(--library-gilt);
+  --line: var(--library-rule);
+  background:
+    radial-gradient(ellipse at 83% 9%, rgba(169, 135, 91, .08), transparent 31%),
+    var(--library-paper);
+  color: var(--library-ink);
+}
+
+.polished-course .raajih-page:before {
+  opacity: .12;
+}
+
+.polished-course .raajih-header {
+  position: relative;
+  height: 82px;
+  padding-inline: clamp(24px, 7.2vw, 108px);
+  border-bottom-color: rgba(73, 73, 55, .16);
+}
+
+.polished-course .raajih-header:after {
+  position: absolute;
+  right: clamp(24px, 7.2vw, 108px);
+  bottom: -1px;
+  width: 74px;
+  height: 2px;
+  background: var(--library-gilt);
+  content: "";
+}
+
+.polished-course .raajih-logo {
+  width: 228px;
+  filter: brightness(.32) sepia(.22) saturate(.8);
+}
+
+.polished-course .raajih-cta {
+  min-height: 42px;
+  padding-inline: 18px;
+  background: var(--library-olive-deep);
+  color: var(--library-paper);
+  font-size: 8px;
+  letter-spacing: .19em;
+}
+
+.polished-course .raajih-cta:hover {
+  background: #596349;
+}
+
+.polished-course .raajih-hero {
+  min-height: min(740px, calc(100dvh - 82px));
+  padding: 68px clamp(30px, 8vw, 122px) 82px;
+}
+
+.polished-course .raajih-hero:after {
+  width: 37%;
+  background: linear-gradient(150deg, #e6dfcf 0%, #e9e3d5 72%, #e1dac9 100%);
+  clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.polished-course .raajih-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(350px, .88fr);
+  gap: clamp(54px, 8vw, 122px);
+  max-width: 1370px;
+}
+
+.polished-course .raajih-copy {
+  max-width: 620px;
+  animation-duration: .8s;
+}
+
+.polished-course .raajih-eyebrow {
+  gap: 11px;
+  margin-bottom: 31px;
+  color: #656e50;
+  font-size: 8px;
+  letter-spacing: .22em;
+}
+
+.polished-course .raajih-eyebrow:before {
+  width: 43px;
+  background: var(--library-gilt);
+}
+
+.polished-course .raajih-title {
+  font-family: "Instrument Serif", "Playfair Display", Georgia, serif;
+  font-size: clamp(72px, 8vw, 112px);
+  line-height: .86;
+  letter-spacing: -.045em;
+}
+
+.polished-course .raajih-title em {
+  margin: .1em 0 0 .17em;
+  color: var(--library-olive);
+  font-style: italic;
+}
+
+.polished-course .raajih-description {
+  max-width: 390px;
+  margin: 31px 0 23px;
+  color: #5d5d51;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.polished-course .raajih-hero-details {
+  gap: 17px;
+  margin-top: 27px;
+  padding-top: 16px;
+  border-top-color: rgba(69, 69, 52, .24);
+}
+
+.polished-course .raajih-guide {
+  gap: 12px;
+}
+
+.polished-course .raajih-guide-mark {
+  width: 42px;
+  height: 42px;
+  border-color: rgba(169, 135, 91, .72);
+  background: rgba(255, 251, 241, .32);
+  color: #98764c;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 19px;
+}
+
+.polished-course .raajih-guide-label,
+.polished-course .raajih-hero-meta span {
+  color: #737161;
+  font-size: 7px;
+  letter-spacing: .18em;
+}
+
+.polished-course .raajih-guide-name {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 19px;
+}
+
+.polished-course .raajih-hero-meta {
+  padding-top: 15px;
+  border-top-color: rgba(69, 69, 52, .2);
+}
+
+.polished-course .raajih-hero-meta>div+div {
+  border-left-color: rgba(69, 69, 52, .19);
+}
+
+.polished-course .raajih-hero-meta strong {
+  color: #36392e;
+  font-family: "Instrument Serif", "Playfair Display", Georgia, serif;
+  font-size: 17px;
+}
+
+.polished-course .raajih-hero-meta>div:last-child strong {
+  color: var(--library-olive);
+  font-size: 21px;
+}
+
+.polished-course .raajih-scroll {
+  gap: 14px;
+  margin-top: 27px;
+  padding-bottom: 9px;
+  border-bottom-color: rgba(169, 135, 91, .67);
+  font-size: 8px;
+  letter-spacing: .18em;
+}
+
+.polished-course .raajih-scroll span {
+  color: var(--library-gilt);
+}
+
+.polished-course .raajih-art-wrap {
+  min-height: 520px;
+  animation-duration: 1s;
+}
+
+.polished-course .raajih-art {
+  width: min(100%, 490px);
+  aspect-ratio: .94;
+  border-color: rgba(169, 135, 91, .78);
+  box-shadow: 0 28px 65px rgba(47, 43, 31, .18), 0 5px 14px rgba(47, 43, 31, .1);
+}
+
+.polished-course .raajih-art:after {
+  inset: 14px;
+  border-color: rgba(239, 225, 189, .55);
+}
+
+.polished-course .raajih-art-image {
+  object-position: 52% center;
+  opacity: .95;
+  transform: scale(1.015);
+  transition: transform .75s cubic-bezier(.2, .65, .2, 1);
+}
+
+.polished-course .raajih-art:hover .raajih-art-image {
+  transform: scale(1.045);
+}
+
+.polished-course .raajih-art-content:before {
+  border-color: rgba(215, 189, 141, .48);
+  background: linear-gradient(145deg, rgba(43, 46, 36, .77), rgba(43, 46, 36, .53));
+}
+
+.polished-course .raajih-arabic {
+  color: #f4ead3;
+}
+
+.polished-course .raajih-preview {
+  --preview-paper: #f2eddf;
+  --preview-gilt: #c5aa7e;
+  border-top-color: rgba(201, 177, 132, .34);
+  background:
+    radial-gradient(ellipse at 14% 2%, rgba(160, 145, 103, .16), transparent 36%),
+    linear-gradient(115deg, #42493a 0%, #373e32 55%, #30372d 100%);
+  color: var(--preview-paper);
+}
+
+.polished-course .raajih-preview:before {
+  background:
+    repeating-linear-gradient(135deg, transparent 0, transparent 53px, rgba(244, 234, 211, .025) 54px, transparent 55px),
+    radial-gradient(ellipse at 88% 95%, rgba(196, 167, 118, .08), transparent 38%);
+}
+
+.polished-course .raajih-preview-eyebrow {
+  color: #c5aa7e;
+}
+
+.polished-course .raajih-preview-heading h2 {
+  font-family: "Instrument Serif", "Playfair Display", Georgia, serif;
+  font-size: clamp(58px, 6.4vw, 82px);
+}
+
+.polished-course .raajih-preview-heading h2 em {
+  color: #c8b995;
+  font-style: italic;
+}
+
+.polished-course .raajih-preview-intro {
+  border-left-color: rgba(197, 170, 126, .55);
+}
+
+.polished-course .raajih-preview-arabic {
+  color: #ded0ae;
+}
+
+.polished-course .raajih-preview-topics {
+  border-top-color: rgba(222, 208, 174, .36);
+  border-bottom-color: rgba(222, 208, 174, .36);
+}
+
+.polished-course .raajih-preview-topic+.raajih-preview-topic {
+  border-left-color: rgba(222, 208, 174, .24);
+}
+
+.polished-course .raajih-preview-topic h3 {
+  font-family: "Instrument Serif", "Playfair Display", Georgia, serif;
+  font-size: clamp(24px, 2.3vw, 30px);
+}
+
+.polished-course .raajih-preview-topic-rule {
+  background: #c5aa7e;
+}
+
+.polished-course .raajih-enquire {
+  --ei-paper: #f2eddf;
+  --ei-paper-light: #f9f5eb;
+  --ei-ink: #292d24;
+  --ei-ink-soft: #5b5d50;
+  --ei-olive: #626c4d;
+  --ei-gilt: #a9875b;
+  --ei-line: rgba(59, 58, 45, .2);
+  padding-top: clamp(53px, 7vw, 88px);
+  background:
+    radial-gradient(ellipse at 92% 5%, rgba(169, 135, 91, .11), transparent 30%),
+    #f2eddf;
+}
+
+.polished-course .ei-opening h2 {
+  font-family: "Instrument Serif", "Playfair Display", Georgia, serif;
+  font-size: clamp(60px, 6.5vw, 84px);
+}
+
+.polished-course .ei-opening h2 em {
+  color: var(--library-olive);
+  font-style: italic;
+}
+
+.polished-course .ei-content {
+  border-top-color: rgba(69, 69, 52, .24);
+}
+
+.polished-course .ei-form-panel {
+  border-color: rgba(169, 135, 91, .35);
+  background: rgba(249, 245, 235, .83);
+  box-shadow: 0 20px 48px rgba(52, 48, 37, .075);
+}
+
+.polished-course .ei-form-panel:before {
+  width: 68px;
+  background: var(--library-gilt);
+}
+
+.polished-course .ei-field input,
+.polished-course .ei-field textarea {
+  background: rgba(231, 223, 207, .28);
+}
+
+.polished-course .ei-field input:focus,
+.polished-course .ei-field textarea:focus {
+  border-bottom-color: var(--library-olive);
+  background: rgba(231, 223, 207, .43);
+  outline-color: rgba(98, 108, 77, .36);
+}
+
+.polished-course .ei-consent input {
+  accent-color: var(--library-olive);
+}
+
+.polished-course .ei-submit {
+  border-color: var(--library-olive-deep);
+  background: var(--library-olive-deep);
+}
+
+.polished-course .ei-submit:hover:not(:disabled) {
+  background: #596349;
+}
+
+.polished-course .ei-submit-arrow {
+  color: #d8c59d;
+}
+
+.polished-course .raajih-page a:focus-visible,
+.polished-course .raajih-page button:focus-visible,
+.polished-course .raajih-page input:focus-visible,
+.polished-course .raajih-page textarea:focus-visible {
+  outline-color: var(--library-gilt);
+}
+
+@media (max-width: 900px) {
+  .polished-course .raajih-header {
+    height: 76px;
+  }
+
+  .polished-course .raajih-hero {
+    min-height: calc(100dvh - 76px);
+    padding: 58px 34px 72px;
+  }
+
+  .polished-course .raajih-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(265px, .84fr);
+    gap: 34px;
+  }
+
+  .polished-course .raajih-title {
+    font-size: clamp(60px, 8vw, 79px);
+  }
+
+  .polished-course .raajih-art-wrap {
+    min-height: 390px;
+  }
+
+  .polished-course .raajih-preview,
+  .polished-course .raajih-enquire {
+    padding-right: 34px;
+    padding-left: 34px;
+  }
+}
+
+@media (max-width: 640px) {
+  .polished-course .raajih-header {
+    height: 70px;
+    padding-inline: 18px;
+  }
+
+  .polished-course .raajih-header:after {
+    right: 18px;
+    width: 46px;
+  }
+
+  .polished-course .raajih-logo {
+    width: 166px;
+  }
+
+  .polished-course .raajih-topcta {
+    min-height: 38px;
+    padding-inline: 12px;
+  }
+
+  .polished-course .raajih-hero {
+    min-height: 0;
+    padding: 46px 22px 48px;
+  }
+
+  .polished-course .raajih-hero:after {
+    top: 48%;
+    width: 63%;
+    background: linear-gradient(145deg, #e9e2d2, #e4ddcd);
+  }
+
+  .polished-course .raajih-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+  }
+
+  .polished-course .raajih-eyebrow {
+    margin-bottom: 24px;
+    font-size: 7px;
+    letter-spacing: .19em;
+  }
+
+  .polished-course .raajih-title {
+    font-size: clamp(62px, 14.5vw, 82px);
+  }
+
+  .polished-course .raajih-description {
+    margin: 25px 0 20px;
+    font-size: 13px;
+  }
+
+  .polished-course .raajih-hero-details {
+    margin-top: 22px;
+  }
+
+  .polished-course .raajih-hero-meta>div+div {
+    padding-left: 11px;
+  }
+
+  .polished-course .raajih-hero-meta strong {
+    font-size: 14px;
+  }
+
+  .polished-course .raajih-hero-meta>div:last-child strong {
+    font-size: 18px;
+  }
+
+  .polished-course .raajih-scroll {
+    margin-top: 25px;
+  }
+
+  .polished-course .raajih-art-wrap {
+    min-height: unset;
+    padding: 0 7px 16px 0;
+  }
+
+  .polished-course .raajih-art {
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1 / 1.02;
+  }
+
+  .polished-course .raajih-preview {
+    padding: 46px 22px 37px;
+  }
+
+  .polished-course .raajih-preview-heading {
+    gap: 23px;
+    margin-bottom: 28px;
+  }
+
+  .polished-course .raajih-preview-heading h2 {
+    font-size: clamp(53px, 13.5vw, 68px);
+  }
+
+  .polished-course .raajih-preview-intro {
+    padding-left: 17px;
+  }
+
+  .polished-course .raajih-preview-topics {
+    border-bottom: 0;
+  }
+
+  .polished-course .raajih-preview-topic {
+    padding: 20px 0 22px;
+  }
+
+  .polished-course .raajih-preview-topic+.raajih-preview-topic {
+    border-top-color: rgba(222, 208, 174, .24);
+  }
+
+  .polished-course .raajih-preview-topic h3 {
+    margin-top: 17px;
+    font-size: 25px;
+  }
+
+  .polished-course .raajih-enquire {
+    padding: 48px 22px 46px;
+  }
+
+  .polished-course .ei-opening {
+    padding-bottom: 20px;
+  }
+
+  .polished-course .ei-opening h2 {
+    font-size: clamp(52px, 13vw, 68px);
+  }
+
+  .polished-course .ei-content {
+    padding-top: 20px;
+  }
+
+  .polished-course .ei-form-panel {
+    padding: 24px 17px 20px;
+  }
+}
+
+@media (max-width: 375px) {
+  .polished-course .raajih-header {
+    padding-inline: 14px;
+  }
+
+  .polished-course .raajih-logo {
+    width: 147px;
+  }
+
+  .polished-course .raajih-header:after {
+    right: 14px;
+  }
+
+  .polished-course .raajih-hero,
+  .polished-course .raajih-preview,
+  .polished-course .raajih-enquire {
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polished-course *,
+  .polished-course *::before,
+  .polished-course *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

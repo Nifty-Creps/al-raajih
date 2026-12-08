@@ -1,0 +1,88 @@
+export function youtubeId(url: string | undefined | null): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+    let id: string | null = null;
+    if (host === "youtu.be") id = parsed.pathname.slice(1);
+    else if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+      id = parsed.searchParams.get("v") ?? parsed.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] ?? null;
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+export function meetingProviderName(url: string): string {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host === "meet.google.com") return "Google Meet";
+    if (host === "zoom.us" || host.endsWith(".zoom.us")) return "Zoom";
+  } catch {
+    /* fall through */
+  }
+  return "the meeting";
+}
+
+export function formatSessionTime(iso: string, timeZone?: string) {
+  const date = new Date(iso);
+  const opts = (o: Intl.DateTimeFormatOptions) => {
+    try {
+      return new Intl.DateTimeFormat(undefined, { ...o, timeZone }).format(date);
+    } catch {
+      return new Intl.DateTimeFormat(undefined, o).format(date);
+    }
+  };
+  return {
+    weekday: opts({ weekday: "short" }).toUpperCase(),
+    day: opts({ day: "numeric" }),
+    month: opts({ month: "short" }).toUpperCase(),
+    time: opts({ hour: "numeric", minute: "2-digit" }),
+    full: opts({ dateStyle: "full", timeStyle: "short" }),
+  };
+}
+
+export function relativeTime(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const minutes = Math.round(diff / 60000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" }).format(new Date(iso));
+}
+
+export function formatBytes(size: number) {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(0)} KB`;
+  return `${(size / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+export const pad2 = (n: number) => String(n).padStart(2, "0");
+
+export const deviceTimeZone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/London";
+  } catch {
+    return "Europe/London";
+  }
+};
+
+/** Accepts either the raw token or the full link from an account email. */
+export function extractToken(input: string) {
+  const trimmed = input.trim();
+  const match = trimmed.match(/[?&]token=([^&#\s]+)/);
+  return match ? decodeURIComponent(match[1]) : trimmed;
+}

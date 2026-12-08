@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:wght@400;500&display=swap');
+
+:root {
+  --app-font-sans: "DM Sans", sans-serif;
+  --app-font-serif: "Instrument Serif", Georgia, serif;
+  --app-font-mono: "IBM Plex Mono", monospace;
+  --background: 45 30% 94%;
+  --foreground: 145 19% 19%;
+  --primary: 145 19% 19%;
+  --primary-foreground: 45 30% 94%;
+}
+
+body, #root { min-height: 100%; margin: 0; }

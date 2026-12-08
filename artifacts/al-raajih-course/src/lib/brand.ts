@@ -1,0 +1,1 @@
+export const INSTITUTE_LOGO_URL = `${import.meta.env.BASE_URL}images/al-raajih-logo.png`;

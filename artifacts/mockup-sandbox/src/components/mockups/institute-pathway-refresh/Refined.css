@@ -1,0 +1,73 @@
+.pathway-preview--refined .av-pathways {
+  padding-top: clamp(54px, 7vw, 82px);
+  padding-bottom: clamp(54px, 7vw, 82px);
+}
+
+.pathway-preview--refined .av-pathway-top {
+  display: block;
+  margin-bottom: 27px;
+}
+
+.pathway-preview--refined .av-pathway-top h2 {
+  margin-top: 14px;
+  font-size: clamp(43px, 5.4vw, 65px);
+}
+
+.pathway-preview--refined .av-pathway {
+  min-height: 286px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.pathway-preview--refined .av-pathway-index {
+  color: #c6c6c6;
+}
+
+.pathway-preview--refined .av-pathway-name {
+  font-size: clamp(43px, 5.2vw, 68px);
+}
+
+.pathway-preview--refined .av-pathway-detail {
+  min-height: 2.8em;
+  margin-top: 12px;
+  font-size: 11px;
+}
+
+.pathway-preview--refined .av-pathway-link {
+  align-self: flex-end;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  color: #d5d5d5;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.pathway-preview--refined .av-pathway:hover .av-pathway-link {
+  color: #fff;
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 700px) {
+  .pathway-preview--refined .av-pathways {
+    padding: 48px 22px;
+  }
+
+  .pathway-preview--refined .av-pathway-top {
+    margin-bottom: 22px;
+  }
+
+  .pathway-preview--refined .av-pathway {
+    min-height: 205px;
+  }
+
+  .pathway-preview--refined .av-pathway-name {
+    font-size: 52px;
+  }
+
+  .pathway-preview--refined .av-pathway-detail {
+    min-height: 0;
+  }
+}

@@ -1,0 +1,160 @@
+@import url("https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;700&family=Playfair+Display:wght@400;500;600;700&display=swap");
+
+.scholar-mobile-preview,
+.scholar-mobile-preview *,
+.scholar-mobile-preview *::before,
+.scholar-mobile-preview *::after {
+  box-sizing: border-box;
+}
+
+.scholar-mobile-preview {
+  --av-ink: #25292c;
+  --av-paper: #dedede;
+  --av-card: #f7f8f8;
+  --av-slate: #43545d;
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  background: var(--av-paper);
+  color: var(--av-ink);
+  font-family: "Familjen Grotesk", sans-serif;
+}
+
+.scholar-mobile-preview .av-scholars {
+  width: 100%;
+  padding: 34px 20px;
+  background: var(--av-paper);
+  color: var(--av-ink);
+}
+
+.scholar-mobile-preview .av-scholars-heading {
+  margin: 0 0 20px;
+  text-align: left;
+}
+
+.scholar-mobile-preview .av-section-label,
+.scholar-mobile-preview .av-scholar-field {
+  font-family: "Martian Mono", monospace;
+  text-transform: uppercase;
+}
+
+.scholar-mobile-preview .av-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #626262;
+  font-size: 8px;
+  letter-spacing: .1em;
+}
+
+.scholar-mobile-preview .av-section-label > span {
+  color: #43545d;
+}
+
+.scholar-mobile-preview .av-scholars-heading h2 {
+  margin: 13px 0 0;
+  color: var(--av-ink);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(36px, 9.5vw, 42px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: 1.05;
+}
+
+.scholar-mobile-preview .av-scholars-heading h2 span {
+  color: #43545d;
+}
+
+.scholar-mobile-preview--current .av-scholar-showcase {
+  width: 100%;
+  height: min(78vh, 520px);
+  height: min(78svh, 520px);
+}
+
+.scholar-mobile-preview--current .av-scholar {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(37, 37, 37, .12);
+  border-radius: 6px;
+  background: var(--av-card);
+  color: var(--av-ink);
+}
+
+.scholar-mobile-preview--current .av-scholar-photo {
+  flex: none;
+  width: 100%;
+  height: clamp(166px, 52vw, 210px);
+  object-fit: cover;
+  object-position: center 25%;
+  filter: grayscale(.12) saturate(.84) contrast(1.04) brightness(1.02);
+}
+
+.scholar-mobile-preview--current .av-scholar-field {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(20, 24, 26, .78);
+  color: #f5f7f7;
+  font-size: 8px;
+  line-height: 1.2;
+  letter-spacing: .1em;
+}
+
+.scholar-mobile-preview--current .av-scholar-field i {
+  width: 15px;
+  height: 1px;
+  background: #c8d6dc;
+}
+
+.scholar-mobile-preview--current .av-scholar-name {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+  padding: 15px 16px 0;
+}
+
+.scholar-mobile-preview--current .av-scholar-name h3 {
+  margin: 0;
+  color: #25292c;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(19px, 5vw, 22px);
+  font-weight: 400;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.scholar-mobile-preview--current .av-scholar-name p {
+  width: 100%;
+  margin: 0;
+  color: #43545d;
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: right;
+}
+
+.scholar-mobile-preview--current .av-scholar-description {
+  margin: 11px 16px 18px;
+  color: #3f484d;
+  font-size: 13px;
+  line-height: 1.65;
+}

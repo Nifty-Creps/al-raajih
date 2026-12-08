@@ -1,0 +1,317 @@
+.polished-course.berry-palette {
+  --library-paper: #f8f4f2;
+  --library-paper-shadow: #efe8eb;
+  --library-ink: #29232a;
+  --library-olive: #81364f;
+  --library-olive-deep: #743149;
+  --library-gilt: #c18998;
+  --library-rule: rgba(41, 35, 42, .15);
+  background: var(--library-paper);
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .raajih-page {
+  --paper: var(--library-paper);
+  --paper-deep: var(--library-paper-shadow);
+  --ink: var(--library-ink);
+  --ink-soft: #6d6268;
+  --olive: var(--library-olive);
+  --gilt: var(--library-gilt);
+  --line: var(--library-rule);
+  background:
+    radial-gradient(ellipse at 83% 9%, rgba(193, 137, 152, .1), transparent 31%),
+    var(--library-paper);
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .raajih-header {
+  border-bottom-color: rgba(41, 35, 42, .15);
+}
+
+.polished-course.berry-palette .raajih-header:after {
+  background: var(--library-gilt);
+}
+
+.polished-course.berry-palette .raajih-logo {
+  filter: brightness(0) saturate(100%) invert(14%) sepia(14%) saturate(1700%) hue-rotate(290deg) brightness(92%) contrast(95%);
+}
+
+.polished-course.berry-palette .raajih-cta {
+  border-color: #743149;
+  background: #743149;
+  color: #fffcfb;
+}
+
+.polished-course.berry-palette .raajih-cta:hover {
+  background: #5f273c;
+}
+
+.polished-course.berry-palette .raajih-hero {
+  background: var(--library-paper);
+}
+
+.polished-course.berry-palette .raajih-hero:after {
+  background: linear-gradient(150deg, #efe8eb 0%, #f1e9ec 72%, #ece3e7 100%);
+}
+
+.polished-course.berry-palette .raajih-eyebrow,
+.polished-course.berry-palette .raajih-title em,
+.polished-course.berry-palette .raajih-hero-meta > div:last-child strong,
+.polished-course.berry-palette .raajih-preview-heading h2 em,
+.polished-course.berry-palette .ei-opening h2 em {
+  color: #81364f;
+}
+
+.polished-course.berry-palette .raajih-title,
+.polished-course.berry-palette .raajih-guide,
+.polished-course.berry-palette .raajih-hero-meta strong,
+.polished-course.berry-palette .raajih-scroll,
+.polished-course.berry-palette .raajih-preview-heading h2,
+.polished-course.berry-palette .ei-opening h2 {
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .raajih-description,
+.polished-course.berry-palette .raajih-guide-label,
+.polished-course.berry-palette .raajih-hero-meta span {
+  color: #6d6268;
+}
+
+.polished-course.berry-palette .raajih-hero-details,
+.polished-course.berry-palette .raajih-hero-meta {
+  border-top-color: var(--library-rule);
+}
+
+.polished-course.berry-palette .raajih-hero-meta > div + div {
+  border-left-color: var(--library-rule);
+}
+
+.polished-course.berry-palette .raajih-guide-mark {
+  border-color: rgba(193, 137, 152, .75);
+  background: rgba(255, 252, 251, .72);
+  color: #743149;
+}
+
+.polished-course.berry-palette .raajih-scroll {
+  border-bottom-color: rgba(193, 137, 152, .85);
+}
+
+.polished-course.berry-palette .raajih-scroll span {
+  color: #81364f;
+}
+
+.polished-course.berry-palette .raajih-art {
+  border-color: rgba(193, 137, 152, .84);
+  box-shadow: 0 28px 65px rgba(41, 35, 42, .16), 0 5px 14px rgba(41, 35, 42, .08);
+}
+
+.polished-course.berry-palette .raajih-art:after {
+  border-color: rgba(255, 252, 251, .58);
+}
+
+.polished-course.berry-palette .raajih-art-content:before {
+  border-color: rgba(193, 137, 152, .5);
+  background: linear-gradient(145deg, rgba(41, 35, 42, .8), rgba(41, 35, 42, .56));
+}
+
+.polished-course.berry-palette .raajih-art-rule {
+  background: #c18998;
+}
+
+.polished-course.berry-palette .raajih-arabic {
+  color: #fffcfb;
+}
+
+.polished-course.berry-palette .raajih-arabic-subtitle {
+  color: #f0dce2;
+}
+
+.polished-course.berry-palette .raajih-preview {
+  --preview-paper: #29232a;
+  --preview-gilt: #c18998;
+  --preview-gilt-light: #81364f;
+  border-top-color: rgba(193, 137, 152, .45);
+  background: var(--library-paper);
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .raajih-preview:before {
+  background: none;
+}
+
+.polished-course.berry-palette .raajih-preview-eyebrow,
+.polished-course.berry-palette .raajih-preview-heading h2 em,
+.polished-course.berry-palette .raajih-preview-arabic,
+.polished-course.berry-palette .raajih-preview-topic-meta {
+  color: #81364f;
+}
+
+.polished-course.berry-palette .raajih-preview-intro {
+  border-left-color: rgba(193, 137, 152, .8);
+}
+
+.polished-course.berry-palette .raajih-preview-intro > p:last-child,
+.polished-course.berry-palette .raajih-preview-topic p {
+  color: #6d6268;
+}
+
+.polished-course.berry-palette .raajih-preview-topics {
+  border-color: rgba(193, 137, 152, .4);
+  background: rgba(193, 137, 152, .25);
+  box-shadow: 0 16px 36px rgba(41, 35, 42, .08);
+}
+
+.polished-course.berry-palette .raajih-preview-topic {
+  background: linear-gradient(145deg, #fffcfb, #f4edef);
+}
+
+.polished-course.berry-palette .raajih-preview-topic:hover {
+  background: linear-gradient(145deg, #fffdfd, #f8f2f4);
+}
+
+.polished-course.berry-palette .raajih-preview-topic h3 {
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .raajih-preview-topic-rule {
+  background: linear-gradient(90deg, #c18998, rgba(193, 137, 152, .12));
+}
+
+.polished-course.berry-palette .raajih-enquire {
+  --ei-paper: #f8f4f2;
+  --ei-paper-light: #fffcfb;
+  --ei-ink: #29232a;
+  --ei-ink-soft: #6d6268;
+  --ei-olive: #81364f;
+  --ei-gilt: #c18998;
+  --ei-line: rgba(41, 35, 42, .15);
+  background:
+    radial-gradient(ellipse at 92% 5%, rgba(193, 137, 152, .1), transparent 31%),
+    #f8f4f2;
+  color: var(--ei-ink);
+}
+
+.polished-course.berry-palette .ei-opening h2 {
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .ei-content {
+  border-top-color: var(--library-rule);
+}
+
+.polished-course.berry-palette .ei-form-panel {
+  border-color: rgba(193, 137, 152, .5);
+  background: rgba(255, 252, 251, .9);
+  box-shadow: 0 17px 42px rgba(41, 35, 42, .075);
+}
+
+.polished-course.berry-palette .ei-form-panel:before {
+  background: var(--library-gilt);
+}
+
+.polished-course.berry-palette .ei-field > label:not(.ei-consent),
+.polished-course.berry-palette .ei-bank-heading span {
+  color: #81364f;
+}
+
+.polished-course.berry-palette .ei-field input,
+.polished-course.berry-palette .ei-field textarea {
+  border-bottom-color: rgba(41, 35, 42, .36);
+  background: rgba(240, 231, 234, .55);
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .ei-field input::placeholder,
+.polished-course.berry-palette .ei-field textarea::placeholder {
+  color: #756a70;
+}
+
+.polished-course.berry-palette .ei-field input:focus,
+.polished-course.berry-palette .ei-field textarea:focus {
+  border-bottom-color: #81364f;
+  background: rgba(240, 231, 234, .75);
+  outline-color: rgba(129, 54, 79, .28);
+}
+
+.polished-course.berry-palette .ei-consent input {
+  accent-color: #81364f;
+}
+
+.polished-course.berry-palette .ei-consent input:focus-visible,
+.polished-course.berry-palette .ei-submit:focus-visible {
+  outline-color: #81364f;
+}
+
+.polished-course.berry-palette .ei-submit {
+  border-color: #743149;
+  background: #743149;
+  color: #fffcfb;
+}
+
+.polished-course.berry-palette .ei-submit:hover:not(:disabled) {
+  background: #5f273c;
+}
+
+.polished-course.berry-palette .ei-submit-arrow,
+.polished-course.berry-palette .ei-payment-steps li::before {
+  color: #c18998;
+}
+
+.polished-course.berry-palette .ei-success,
+.polished-course.berry-palette .ei-bank-panel {
+  border-color: rgba(193, 137, 152, .5);
+  background: #fffcfb;
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .ei-bank-heading h3,
+.polished-course.berry-palette .ei-bank-row dd,
+.polished-course.berry-palette .ei-payment-steps strong {
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .ei-bank-amount strong {
+  color: #81364f;
+}
+
+.polished-course.berry-palette .ei-bank-details,
+.polished-course.berry-palette .ei-bank-row {
+  border-color: var(--library-rule);
+}
+
+.polished-course.berry-palette .ei-copy-details,
+.polished-course.berry-palette .ei-fallback-link {
+  color: #743149;
+}
+
+.polished-course.berry-palette .ei-copy-details:hover {
+  color: #5f273c;
+}
+
+.polished-course.berry-palette .ei-copy-status,
+.polished-course.berry-palette .ei-bank-row dt,
+.polished-course.berry-palette .ei-payment-steps li,
+.polished-course.berry-palette .ei-consent,
+.polished-course.berry-palette .ei-transfer-note,
+.polished-course.berry-palette .ei-lead {
+  color: #6d6268;
+}
+
+.polished-course.berry-palette .ei-consent {
+  border-color: var(--library-rule);
+  background: rgba(240, 231, 234, .56);
+}
+
+.polished-course.berry-palette .ei-whatsapp-status {
+  border-left-color: #c18998;
+  background: rgba(193, 137, 152, .12);
+  color: var(--library-ink);
+}
+
+.polished-course.berry-palette .raajih-page a:focus-visible,
+.polished-course.berry-palette .raajih-page button:focus-visible,
+.polished-course.berry-palette .raajih-page input:focus-visible,
+.polished-course.berry-palette .raajih-page textarea:focus-visible,
+.polished-course.berry-palette .raajih-page summary:focus-visible {
+  outline-color: #81364f;
+}

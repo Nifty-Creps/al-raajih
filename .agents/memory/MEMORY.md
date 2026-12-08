@@ -1,0 +1,15 @@
+- [Course video home](course-video-home.md) — Tuhfatul Atfaal videos belong in this institute-branded, authenticated learning space.
+- [Course typography and palette](course-hero-style.md) — use charcoal/slate-blue for catalogue and roadmap sections; preserve distinct course-detail palettes.
+- [Tuhfatul Atfaal schedule](tuhfatul-atfaal-schedule.md) — weekly lessons begin 17 October; use this revised schedule in public course details.
+- [Student, teacher, and auth style](student-dashboard-style.md) — course screens share the warm study palette; keep separate admin spaces dark and auth minimal.
+- [Manual bank-transfer enrolment](manual-bank-transfer-enrolment.md) — learners request bank details in WhatsApp; confirm enrolment only after staff verifies the transfer.
+- [Course email provider](course-email-provider.md) — send all course email through the connected Gmail mailbox; don't use Resend.
+- [Staff onboarding paths](verified-role-onboarding.md) — admins may provision teachers with shareable passwords; invitation-based signup remains available.
+- [Student account access](student-account-access.md) — direct student and teacher account passwords need no 10-character minimum; sign-in shows forgotten-password help only.
+- [Student–teacher assignments](student-teacher-assignments.md) — admins assign one teacher per student's course; each teacher may support multiple students.
+- [Demo staff recovery](demo-staff-recovery.md) — keep the fake admin and teacher accounts; neither has an accessible inbox.
+- [Public site content](public-institute-content.md) — keep the institute video, scholar endorsements, and clear links to both complete roadmaps while simplifying the homepage.
+- [Local image preview decoding](image-preview-decoding.md) — if Replit full-page previews show empty local image cards, confirm URLs and use synchronous decoding.
+- [Scholar portrait handling](scholar-portrait-handling.md) — preserve named scholars' facial features; use non-generative correction for photo touch-ups.
+- [Arabic and Qur’an teacher profiles](quran-teacher-privacy.md) — Keep the groups distinct: old-site Arabic portraits, text-only Qur’an teachers, scholar endorsements separate.
+- [OpenAPI UUID validation](openapi-uuid-validation.md) — use identifier patterns, not `format: uuid`, with the current generated Zod client.

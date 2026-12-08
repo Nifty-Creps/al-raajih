@@ -1,0 +1,296 @@
+.polished-course .raajih-study {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(66px, 8vw, 104px) clamp(24px, 8vw, 124px)
+    clamp(76px, 8vw, 104px);
+  border-top: 1px solid rgba(164, 137, 93, 0.32);
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(164, 137, 93, 0.075), transparent 34%),
+    linear-gradient(115deg, #eeeadd 0%, #f3f0e6 58%, #ece8da 100%);
+  color: #26382d;
+}
+
+.polished-course .raajih-study-inner {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.polished-course .raajih-study-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+  align-items: end;
+  gap: clamp(42px, 8vw, 112px);
+  margin-bottom: clamp(43px, 6vw, 68px);
+}
+
+.polished-course .raajih-study-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 19px;
+  color: #76603e;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.polished-course .raajih-study-eyebrow::before {
+  width: 30px;
+  height: 1px;
+  background: #a4895d;
+  content: "";
+}
+
+.polished-course .raajih-study-heading h2 {
+  margin: 0;
+  color: #26382d;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(54px, 6.4vw, 82px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.polished-course .raajih-study-heading h2 em {
+  color: #596f4e;
+  font-weight: 400;
+}
+
+.polished-course .raajih-study-intro {
+  max-width: 420px;
+  justify-self: end;
+  padding: 3px 0 3px 27px;
+  border-left: 1px solid rgba(164, 137, 93, 0.62);
+}
+
+.polished-course .raajih-study-arabic {
+  margin: 0 0 11px;
+  color: #596f4e;
+  font-family: "Instrument Serif", serif;
+  font-size: 29px;
+  line-height: 1.2;
+}
+
+.polished-course .raajih-study-intro > p:last-child {
+  margin: 0;
+  color: rgba(38, 56, 45, 0.82);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.polished-course .raajih-study-topics {
+  position: relative;
+  border-top: 1px solid rgba(38, 56, 45, 0.24);
+  border-bottom: 1px solid rgba(38, 56, 45, 0.24);
+}
+
+.polished-course .raajih-study-folio {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: -56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+}
+
+.polished-course .raajih-study-folio-label {
+  color: #76603e;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.polished-course .raajih-study-folio-rule {
+  width: 1px;
+  min-height: 28px;
+  flex: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(164, 137, 93, 0.64),
+    rgba(164, 137, 93, 0.12)
+  );
+}
+
+.polished-course .raajih-study-topic {
+  display: grid;
+  grid-template-columns: minmax(125px, 0.48fr) minmax(240px, 0.94fr) minmax(
+      0,
+      1.08fr
+    );
+  align-items: center;
+  gap: clamp(22px, 4vw, 58px);
+  min-height: 138px;
+  padding: 27px 0;
+  border-bottom: 1px solid rgba(38, 56, 45, 0.17);
+}
+
+.polished-course .raajih-study-topic:last-child {
+  border-bottom: 0;
+}
+
+.polished-course .raajih-study-topic-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  color: #76603e;
+}
+
+.polished-course .raajih-study-topic-meta span:first-child {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1;
+}
+
+.polished-course .raajih-study-topic-meta span:last-child {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.polished-course .raajih-study-topic h3 {
+  margin: 0;
+  color: #26382d;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+}
+
+.polished-course .raajih-study-topic > p {
+  max-width: 400px;
+  margin: 0;
+  color: rgba(38, 56, 45, 0.8);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.polished-course .raajih-study a:focus-visible {
+  outline: 2px solid #596f4e;
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .polished-course .raajih-study {
+    padding-right: 38px;
+    padding-left: 38px;
+  }
+
+  .polished-course .raajih-study-folio {
+    display: none;
+  }
+
+  .polished-course .raajih-study-heading {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.82fr);
+    gap: 36px;
+  }
+
+  .polished-course .raajih-study-topic {
+    grid-template-columns: minmax(108px, 0.43fr) minmax(200px, 0.92fr) minmax(
+        0,
+        1.05fr
+      );
+    gap: 23px;
+  }
+}
+
+@media (max-width: 680px) {
+  .polished-course .raajih-study {
+    padding: 54px 23px 48px;
+  }
+
+  .polished-course .raajih-study-heading {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin-bottom: 36px;
+  }
+
+  .polished-course .raajih-study-eyebrow {
+    margin-bottom: 16px;
+    font-size: 8px;
+  }
+
+  .polished-course .raajih-study-heading h2 {
+    font-size: clamp(48px, 12.5vw, 68px);
+  }
+
+  .polished-course .raajih-study-intro {
+    justify-self: stretch;
+    padding-left: 18px;
+  }
+
+  .polished-course .raajih-study-arabic {
+    font-size: 26px;
+  }
+
+  .polished-course .raajih-study-intro > p:last-child {
+    font-size: 13px;
+  }
+
+  .polished-course .raajih-study-topic {
+    position: relative;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 5px 13px;
+    min-height: 0;
+    padding: 22px 0 24px;
+  }
+
+  .polished-course .raajih-study-topic-meta {
+    display: contents;
+  }
+
+  .polished-course .raajih-study-topic-meta span:first-child {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    font-size: 18px;
+  }
+
+  .polished-course .raajih-study-topic-meta span:last-child {
+    grid-column: 2;
+    color: #76603e;
+    font-size: 7px;
+    letter-spacing: 0.13em;
+  }
+
+  .polished-course .raajih-study-topic h3 {
+    grid-column: 2;
+    font-size: 25px;
+  }
+
+  .polished-course .raajih-study-topic > p {
+    grid-column: 2;
+    max-width: 420px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 375px) {
+  .polished-course .raajih-study {
+    padding-right: 19px;
+    padding-left: 19px;
+  }
+
+  .polished-course .raajih-study-topic {
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polished-course .raajih-study * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

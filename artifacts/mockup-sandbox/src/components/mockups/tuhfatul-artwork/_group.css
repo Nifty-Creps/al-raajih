@@ -1,0 +1,31 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap");
+
+:root {
+  --background: 40 25% 90%;
+  --foreground: 40 25% 90%;
+  --border: 40 25% 90%;
+  --card: 40 25% 90%;
+  --card-foreground: 40 25% 90%;
+  --app-font-sans: "DM Sans", sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: Menlo, monospace;
+}
+
+.dark {
+  --background: 40 25% 90%;
+  --foreground: 40 25% 90%;
+  --border: 40 25% 90%;
+  --card: 40 25% 90%;
+  --card-foreground: 40 25% 90%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+}

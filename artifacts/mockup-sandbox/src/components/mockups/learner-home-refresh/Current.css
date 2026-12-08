@@ -1,0 +1,114 @@
+.ca {
+  --ca-ink: #26382d; --ca-muted: #798174; --ca-paper: #f2efe7; --ca-card: #fcfaf4;
+  --ca-line: #e2dfd5; --ca-green: #596f4e; --ca-ochre: #a4895d; --ca-soft: #e9ede4;
+  min-height: 100dvh; color: var(--ca-ink); background: var(--ca-paper);
+  font-family: "DM Sans", sans-serif;
+}
+.ca * { box-sizing: border-box; }
+.ca button, .ca input, .ca textarea, .ca select { font: inherit; }
+.ca button { cursor: pointer; }
+.ca a { color: inherit; }
+.ca-shell { max-width: 1320px; margin: auto; padding: 0 38px; }
+.ca-top { height: 78px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--ca-line); }
+.ca-brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+.ca-seal { width:35px;height:35px;border:1px solid var(--ca-ochre);border-radius:50%;display:grid;place-items:center;color:var(--ca-green);font:18px "Instrument Serif",serif; }
+.ca-brand b { display:block;font-size:12px;letter-spacing:.16em; }
+.ca-brand small { display:block;margin-top:3px;color:var(--ca-muted);font:9px "IBM Plex Mono",monospace;letter-spacing:.13em; }
+.ca-top-actions { display:flex;gap:10px;align-items:center; }
+.ca-top-actions a,.ca-top-actions button { border:1px solid var(--ca-line);background:transparent;border-radius:3px;padding:9px 13px;text-decoration:none;font-size:12px;color:var(--ca-ink); }
+.ca-top-actions button:hover,.ca-top-actions a:hover { background:var(--ca-soft); }
+.ca-eyebrow { color:var(--ca-ochre);font:10px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase; }
+.ca-hero { padding:62px 0 38px;display:flex;align-items:end;justify-content:space-between;gap:25px; }
+.ca-hero h1 { margin:11px 0 8px;font:clamp(40px,6vw,68px)/.98 "Instrument Serif",serif;letter-spacing:-.025em; }
+.ca-hero p { margin:0;color:var(--ca-muted);font-size:14px;max-width:560px;line-height:1.7; }
+.ca-count { color:var(--ca-muted);font:11px "IBM Plex Mono",monospace;letter-spacing:.05em;padding-bottom:9px;white-space:nowrap; }
+.ca-courses { display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;padding:16px 0 90px; }
+.ca-course { background:var(--ca-card);border:1px solid var(--ca-line);padding:24px;min-height:264px;display:flex;flex-direction:column;position:relative;text-decoration:none;transition:transform .2s ease,border-color .2s ease; }
+.ca-course:hover { transform:translateY(-3px);border-color:#b5b6a4; }
+.ca-course-mark { width:42px;height:42px;border:1px solid #d2c6ae;color:var(--ca-green);display:grid;place-items:center;font:24px "Instrument Serif",serif; }
+.ca-course .ca-eyebrow { margin-top:26px; }
+.ca-course h2 { font:30px/1.05 "Instrument Serif",serif;margin:9px 0 10px; }
+.ca-course p { color:var(--ca-muted);font-size:13px;line-height:1.65;margin:0; }
+.ca-course-foot { margin-top:auto;padding-top:22px;border-top:1px solid var(--ca-line);display:flex;justify-content:space-between;align-items:center;font-size:12px; }
+.ca-course-foot span:first-child { color:var(--ca-muted); }
+.ca-arrow { color:var(--ca-ochre);font-size:18px; }
+.ca-state { max-width:590px;margin:60px auto 100px;background:var(--ca-card);border:1px solid var(--ca-line);padding:34px; }
+.ca-state h2 { margin:12px 0 8px;font:32px "Instrument Serif",serif; }
+.ca-state p { color:var(--ca-muted);line-height:1.7;font-size:14px; }
+.ca-state button,.ca-primary { border:0;background:var(--ca-green);color:#fffdf5;padding:11px 16px;border-radius:2px;font-size:12px; }
+.ca-state button:hover,.ca-primary:hover { background:#244439; }
+.ca-detail-head { background:#e8e9de;border-bottom:1px solid var(--ca-line); }
+.ca-detail-head .ca-shell { padding-top:40px;padding-bottom:35px; }
+.ca-crumb { display:flex;gap:9px;align-items:center;color:var(--ca-muted);font-size:11px; }
+.ca-crumb a { text-decoration:none; }
+.ca-detail-title { display:flex;justify-content:space-between;align-items:end;gap:20px;margin-top:24px; }
+.ca-detail-title h1 { margin:7px 0 8px;font:clamp(38px,5vw,58px)/1 "Instrument Serif",serif; }
+.ca-detail-title p { max-width:680px;color:#626e66;font-size:14px;line-height:1.65;margin:0; }
+.ca-instructor { border-left:1px solid #c7c9bd;padding:5px 0 5px 18px;min-width:190px; }
+.ca-instructor small,.ca-instructor strong { display:block; }
+.ca-instructor small { font:9px "IBM Plex Mono",monospace;letter-spacing:.13em;color:var(--ca-muted); }
+.ca-instructor strong { margin-top:8px;font:21px "Instrument Serif",serif; }
+.ca-tabs { display:flex;gap:26px;border-bottom:1px solid var(--ca-line);overflow-x:auto; }
+.ca-tabs button { flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:16px 2px;color:var(--ca-muted);font-size:12px; }
+.ca-tabs button[aria-selected="true"] { color:var(--ca-green);border-bottom-color:var(--ca-ochre); }
+.ca-content { padding:30px 0 80px; }
+.ca-panel-title { display:flex;justify-content:space-between;align-items:end;margin-bottom:19px; }
+.ca-panel-title h2 { font:30px "Instrument Serif",serif;margin:6px 0 0; }
+.ca-panel-title small { color:var(--ca-muted);font:10px "IBM Plex Mono",monospace; }
+.ca-lesson-layout { display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,.75fr);gap:18px; }
+.ca-feature { padding:26px;background:var(--ca-green);color:#f7f4e9;min-height:260px;display:flex;flex-direction:column;position:relative;overflow:hidden; }
+.ca-feature:after { content:"";position:absolute;width:310px;height:310px;border:1px solid #ffffff24;border-radius:50%;right:-105px;top:-95px;box-shadow:0 0 0 32px #ffffff08,0 0 0 65px #ffffff07;pointer-events:none; }
+.ca-feature h2 { font:clamp(28px,4vw,42px)/1.06 "Instrument Serif",serif;max-width:540px;margin:28px 0 12px;position:relative;z-index:1; }
+.ca-feature p { color:#d3ddd2;line-height:1.65;font-size:13px;max-width:560px;position:relative;z-index:1; }
+.ca-feature button { border:1px solid #ffffff70;background:transparent;color:#fffdf5;padding:10px 14px;align-self:flex-start;margin-top:auto;font-size:12px;position:relative;z-index:1; }
+.ca-stat-card { background:var(--ca-card);border:1px solid var(--ca-line);padding:23px; }
+.ca-stat-card strong { display:block;font:45px "Instrument Serif",serif;margin:20px 0 5px; }
+.ca-stat-card span { color:var(--ca-muted);font-size:12px; }
+.ca-progress { margin-top:22px;height:4px;background:#e5e5d9; }
+.ca-progress i { display:block;height:100%;background:var(--ca-ochre); }
+.ca-list { margin-top:22px;display:grid;gap:9px; }
+.ca-unit { background:var(--ca-card);border:1px solid var(--ca-line); }
+.ca-unit-head { padding:13px 16px;border-bottom:1px solid var(--ca-line);display:flex;justify-content:space-between;font:10px "IBM Plex Mono",monospace;color:var(--ca-muted); }
+.ca-lesson { width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;background:transparent;padding:16px; }
+.ca-lesson:hover { background:#f5f4ec; }
+.ca-lesson-no { color:var(--ca-ochre);font:11px "IBM Plex Mono",monospace; }
+.ca-lesson-info { flex:1;min-width:0; }
+.ca-lesson-info strong { display:block;font:19px "Instrument Serif",serif; }
+.ca-lesson-info small { display:block;color:var(--ca-muted);font-size:11px;margin-top:4px; }
+.ca-lesson-action { font-size:11px;color:var(--ca-green); }
+.ca-reading { background:var(--ca-card);border:1px solid var(--ca-line);padding:clamp(20px,5vw,48px);max-width:850px;margin:auto; }
+.ca-reading h2 { font:36px "Instrument Serif",serif;margin:12px 0; }
+.ca-reading p { font-size:15px;line-height:1.85;white-space:pre-wrap; }
+.ca-empty { padding:38px;background:var(--ca-card);border:1px dashed #c7c9bb;color:var(--ca-muted);font-size:13px;line-height:1.7; }
+.ca-resource-grid,.ca-live-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px; }
+.ca-resource,.ca-live { background:var(--ca-card);border:1px solid var(--ca-line);padding:20px; }
+.ca-resource h3,.ca-live h3 { font:23px "Instrument Serif",serif;margin:10px 0; }
+.ca-resource p,.ca-live p { color:var(--ca-muted);font-size:12px;line-height:1.6; }
+.ca-resource a,.ca-live a { color:var(--ca-green);font-size:12px; }
+.ca-lesson-view { max-width:850px;margin:0 auto;background:var(--ca-card);padding:clamp(22px,5vw,48px);border:1px solid var(--ca-line); }
+.ca-lesson-view h2 { font:clamp(34px,5vw,52px)/1.05 "Instrument Serif",serif;margin:12px 0; }
+.ca-lesson-view p { line-height:1.8;white-space:pre-wrap; }
+.ca-video { width:100%;aspect-ratio:16/9;border:0;background:#273c35;margin:18px 0; }
+.ca-toolbar { display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px; }
+.ca-toolbar input,.ca-form input,.ca-form textarea,.ca-form select { background:var(--ca-card);border:1px solid var(--ca-line);padding:11px 12px;color:var(--ca-ink); }
+.ca-toolbar input { width:min(330px,100%); }
+.ca-footer { padding:22px 0 30px;border-top:1px solid var(--ca-line);color:var(--ca-muted);font:9px "IBM Plex Mono",monospace;letter-spacing:.13em;display:flex;gap:12px; }
+.ca-footer i { width:3px;height:3px;border-radius:50%;background:var(--ca-ochre);align-self:center; }
+.ca-lesson-actions { display:flex;gap:8px;margin-top:20px; }
+.ca-lesson-actions button { border:1px solid var(--ca-line);background:transparent;padding:8px 12px;font-size:11px; }
+.ca-form { display:grid;gap:12px;background:var(--ca-card);border:1px solid var(--ca-line);padding:20px;margin-bottom:22px; }
+.ca-form label { display:grid;gap:6px;font-size:11px;color:var(--ca-muted); }
+.ca-form textarea { min-height:110px;resize:vertical; }
+.ca-form-row { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+.ca-community-post { background:var(--ca-card);border:1px solid var(--ca-line);padding:22px;margin-bottom:12px; }
+.ca-community-post h3 { font:25px "Instrument Serif",serif;margin:8px 0; }
+.ca-community-post p { white-space:pre-wrap;line-height:1.7;font-size:13px; }
+.ca-reply { border-top:1px solid var(--ca-line);padding-top:12px;margin-top:14px; }
+.ca-reply textarea { width:100%;background:var(--ca-paper);border:1px solid var(--ca-line);padding:10px; }
+.ca-reply button { margin-top:7px; }
+.ca .ca-seal,.ca .ca-hero h1,.ca .ca-course h2,.ca .ca-state h2,.ca .ca-detail-title h1,.ca .ca-instructor strong,.ca .ca-panel-title h2,.ca .ca-feature h2,.ca .ca-stat-card strong,.ca .ca-lesson-info strong,.ca .ca-reading h2,.ca .ca-resource h3,.ca .ca-live h3,.ca .ca-lesson-view h2,.ca .ca-community-post h3 { font-family:"Playfair Display",Georgia,serif; }
+@media(max-width:760px) {
+ .ca-shell { padding:0 18px; }.ca-top {height:66px}.ca-hero {padding:40px 0 22px;display:block}.ca-count{padding-top:18px}
+ .ca-detail-title {display:block}.ca-instructor {margin-top:22px}.ca-lesson-layout {grid-template-columns:1fr}.ca-form-row {grid-template-columns:1fr}
+ .ca-top-actions a {display:none}.ca-tabs {gap:19px}.ca-content {padding:21px 0 62px}
+}

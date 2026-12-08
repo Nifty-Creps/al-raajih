@@ -1,0 +1,194 @@
+/* Approved canvas hero; scoped so the rest of the institute stays unchanged. */
+.av-home .av-hero--reimagined {
+  display: flex;
+  min-height: min(1000px, 100dvh);
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 4vh, 46px);
+  padding: clamp(42px, 7.5vh, 76px) clamp(22px, 6vw, 90px) 72px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 28%, rgba(169, 189, 200, .075), transparent 42%),
+    #111518;
+  color: #e9eef0;
+}
+
+.av-home .av-hero--reimagined::before {
+  top: 0;
+  right: auto;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  background: rgba(233, 238, 240, .055);
+  pointer-events: none;
+}
+
+.av-hero--reimagined .av-hero-grid { display: none; }
+.av-hero--reimagined .av-hero-copy {
+  z-index: 1;
+  width: 100%;
+  max-width: 870px;
+  text-align: center;
+}
+
+.av-home .av-hero--reimagined .av-eyebrow {
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 clamp(20px, 3vh, 29px);
+  color: #c5d0d5;
+  font-size: 9px;
+  letter-spacing: .15em;
+  transition: color .22s ease;
+}
+.av-hero--reimagined .av-eyebrow > span {
+  width: 27px;
+  height: 1px;
+  background: #9eb3bf;
+}
+.av-home .av-hero--reimagined .av-eyebrow:hover { color: #f1f4f5; }
+.av-hero--reimagined .av-eyebrow svg { color: #a9bdc8; }
+
+.av-hero--reimagined h1 {
+  color: #e9eef0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(54px, 7vw, 92px);
+  letter-spacing: -.052em;
+  line-height: .94;
+}
+.av-hero--reimagined h1 span { color: #adbfca; }
+.av-hero--reimagined .av-lede {
+  max-width: 480px;
+  margin: 21px auto 0;
+  color: #bbc4c9;
+  font-size: clamp(13px, 1.15vw, 15px);
+  line-height: 1.75;
+}
+.av-hero--reimagined .av-actions {
+  justify-content: center;
+  margin-top: 23px;
+}
+.av-hero--reimagined .av-button {
+  min-height: 47px;
+  gap: 21px;
+  padding-inline: 21px;
+  border-color: #d7e0e4;
+  background: #d7e0e4;
+  color: #1b2226 !important;
+  letter-spacing: .015em;
+  transition: transform .24s ease, background-color .24s ease,
+    color .24s ease, border-color .24s ease;
+}
+.av-hero--reimagined .av-button:hover {
+  transform: translateY(-2px);
+  border-color: #c2d0d7;
+  background: transparent;
+  color: #e9eef0 !important;
+}
+.av-hero--reimagined .av-video {
+  z-index: 1;
+  width: min(100%, 980px);
+  margin: 0;
+  padding: 13px;
+  border-color: rgba(207, 220, 226, .19);
+  border-top-color: rgba(207, 220, 226, .42);
+  background: rgba(30, 37, 41, .84);
+  box-shadow: 0 25px 72px rgba(0, 0, 0, .27);
+  animation: av-video-in .85s .2s both;
+  transition: border-color .28s ease, transform .28s ease;
+}
+.av-hero--reimagined .av-video:hover {
+  transform: translateY(-2px);
+  border-color: rgba(207, 220, 226, .34);
+}
+.av-hero--reimagined .av-video-label {
+  margin: 0 0 11px 2px;
+  color: #c4cfd4;
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+.av-hero--reimagined .av-video-label-mark {
+  width: 25px;
+  background: #a9bdc8;
+}
+.av-hero--reimagined .av-video-frame { background: #242c30; }
+.av-hero--reimagined .av-video-frame::after {
+  border-color: rgba(225, 233, 237, .18);
+}
+.av-hero--reimagined .av-scroll {
+  bottom: 27px;
+  left: clamp(22px, 6vw, 90px);
+  gap: 12px;
+  color: #aebbc1 !important;
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+.av-hero--reimagined .av-scroll svg { color: #d4dfe3; }
+.av-hero--reimagined a:focus-visible {
+  outline: 2px solid #b5c8d2;
+  outline-offset: 5px;
+}
+
+@media (min-width: 1100px) {
+  .av-home .av-hero--reimagined { gap: clamp(27px, 4.2vh, 44px); }
+}
+
+@media (max-width: 680px) {
+  .av-home .av-hero--reimagined {
+    min-height: auto;
+    gap: clamp(18px, 4vw, 24px);
+    padding: clamp(30px, 5vh, 44px) 18px 32px;
+  }
+  .av-home .av-hero--reimagined::before {
+    left: auto;
+    right: 18px;
+    background: rgba(233, 238, 240, .045);
+  }
+  .av-home .av-hero--reimagined .av-eyebrow {
+    gap: 8px;
+    margin-bottom: 21px;
+    font-size: 8px;
+    letter-spacing: .11em;
+  }
+  .av-hero--reimagined .av-eyebrow > span { width: 18px; }
+  .av-hero--reimagined h1 {
+    font-size: clamp(43px, 12vw, 60px);
+    line-height: .96;
+  }
+  .av-hero--reimagined .av-lede {
+    max-width: 370px;
+    margin-top: 17px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .av-hero--reimagined .av-actions { margin-top: 19px; }
+  .av-hero--reimagined .av-button { min-height: 46px; }
+  .av-hero--reimagined .av-video {
+    width: 100%;
+    margin-top: clamp(20px, 6vw, 24px);
+    padding: 9px;
+  }
+  .av-hero--reimagined .av-video-label { margin-bottom: 9px; font-size: 7px; }
+  .av-hero--reimagined .av-scroll {
+    position: static;
+    align-self: flex-start;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .av-home .av-hero--reimagined { padding-inline: 14px; }
+  .av-hero--reimagined h1 { font-size: 41px; }
+  .av-home .av-hero--reimagined .av-eyebrow { font-size: 7px; }
+  .av-hero--reimagined .av-scroll { left: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .av-hero--reimagined *,
+  .av-hero--reimagined *::before,
+  .av-hero--reimagined *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

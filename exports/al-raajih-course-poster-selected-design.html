@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tuhfatul Atfaal — Al-Raajih Institute</title>
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      :root {
+        color-scheme: light;
+        --paper: #080807;
+        --paper-light: #eee8d9;
+        --paper-shadow: #171511;
+        --forest: #080807;
+        --olive: #b29a70;
+        --olive-deep: #b29a70;
+        --brass: #b29a70;
+        --brass-soft: #cfb581;
+        --rule: rgba(178, 154, 112, 0.38);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+      }
+
+      body {
+        background: var(--paper);
+        color: var(--forest);
+        font-family: Arial, Helvetica, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .poster {
+        position: relative;
+        isolation: isolate;
+        container-type: inline-size;
+        width: 210mm;
+        height: 297mm;
+        padding: 6mm;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 50% 36%, rgba(178, 154, 112, 0.075), transparent 39%),
+          radial-gradient(ellipse at 50% 100%, rgba(178, 154, 112, 0.035), transparent 42%),
+          var(--paper);
+        color: var(--paper-light);
+      }
+
+      .frame {
+        position: absolute;
+        z-index: 2;
+        inset: 2.4cqw;
+        border: 1px solid rgba(178, 154, 112, 0.48);
+        pointer-events: none;
+      }
+
+      .masthead {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        height: 15cqw;
+        align-items: center;
+        justify-content: space-between;
+        padding: 3.8cqw 7.6cqw 2.7cqw;
+      }
+
+      .masthead::after {
+        position: absolute;
+        right: 7.6cqw;
+        bottom: 0;
+        left: 7.6cqw;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(178, 154, 112, 0.58) 16%, rgba(178, 154, 112, 0.58) 84%, transparent);
+        content: "";
+      }
+
+      .brand {
+        display: block;
+        width: 28cqw;
+        height: auto;
+        object-fit: contain;
+        filter: none;
+      }
+
+      .live-label {
+        display: inline-flex;
+        min-height: 4.4cqw;
+        align-items: center;
+        justify-content: center;
+        gap: 1.1cqw;
+        padding: 0 1.7cqw;
+        border: 1px solid rgba(207, 181, 129, 0.76);
+        background: rgba(207, 181, 129, 0.035);
+        color: var(--brass-soft);
+        font-size: 1.8cqw;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        white-space: nowrap;
+      }
+
+      .live-label::before {
+        width: 0.8cqw;
+        height: 0.8cqw;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background: var(--brass-soft);
+        content: "";
+      }
+
+      .poster-main {
+        position: relative;
+        z-index: 1;
+        padding: 5.5cqw 7.6cqw 0;
+        text-align: center;
+      }
+
+      .course-title {
+        margin: 0;
+        color: var(--paper-light);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 10.15cqw;
+        font-weight: 400;
+        letter-spacing: -0.055em;
+        line-height: 0.91;
+      }
+
+      .course-title span,
+      .course-title em {
+        display: block;
+      }
+
+      .course-title em {
+        margin-top: 0.05em;
+        color: var(--brass-soft);
+        font-size: 11.65cqw;
+        font-weight: 400;
+        font-style: italic;
+        letter-spacing: -0.06em;
+      }
+
+      .manuscript {
+        display: block;
+        width: 100%;
+        height: 31cqw;
+        margin: 6cqw 0 0;
+        overflow: hidden;
+        border: 1px solid rgba(178, 154, 112, 0.78);
+        background: var(--paper-shadow);
+        object-fit: cover;
+        object-position: center 54%;
+        filter: saturate(0.84) brightness(0.91) contrast(1.04);
+      }
+
+      .details {
+        display: grid;
+        min-height: 18.5cqw;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 4.2cqw;
+        margin-top: 2.4cqw;
+        padding: 0.4cqw 2.3cqw;
+        border-top: 1px solid rgba(178, 154, 112, 0.66);
+        border-bottom: 1px solid rgba(178, 154, 112, 0.4);
+        text-align: left;
+      }
+
+      .detail {
+        display: flex;
+        min-height: 8.9cqw;
+        flex-direction: column;
+        justify-content: center;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .detail:nth-last-child(-n + 2) {
+        border-bottom: 0;
+      }
+
+      .detail-label {
+        margin-bottom: 0.52cqw;
+        color: var(--brass);
+        font-size: 1.9cqw;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+      }
+
+      .detail-value {
+        color: var(--paper-light);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 3.4cqw;
+        font-weight: 400;
+        line-height: 1.15;
+      }
+
+      .detail-fee .detail-value {
+        color: var(--brass-soft);
+        font-size: 4.1cqw;
+      }
+
+      .study-copy {
+        display: flex;
+        min-height: 22.3cqw;
+        align-items: center;
+        justify-content: center;
+        margin: 2.4cqw 0 0;
+        padding: 2.2cqw 0;
+        border-bottom: 1px solid var(--rule);
+        color: rgba(238, 232, 217, 0.9);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 2.8cqw;
+        line-height: 1.42;
+        letter-spacing: 0.005em;
+        text-align: center;
+        text-wrap: balance;
+      }
+
+      .enrolment {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        min-height: 11cqw;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1.8cqw;
+        margin: 1.9cqw 7.6cqw 0;
+        padding: 1.8cqw 2.4cqw;
+        background: var(--brass);
+        color: var(--forest);
+        text-decoration: none;
+        transition: background 160ms ease, box-shadow 160ms ease;
+      }
+
+      .enrolment:hover {
+        background: var(--brass-soft);
+        box-shadow: 0 0 0 2px rgba(207, 181, 129, 0.48);
+      }
+
+      .enrolment:focus-visible {
+        outline: 2px solid var(--forest);
+        outline-offset: 3px;
+      }
+
+      .enrolment-label {
+        color: rgba(8, 8, 7, 0.78);
+        font-size: 1.7cqw;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+      }
+
+      .enrolment-copy {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.48cqw;
+        color: var(--forest);
+        text-align: center;
+      }
+
+      .enrolment-number {
+        display: block;
+        font-size: 4.1cqw;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .enrolment-action {
+        display: block;
+        color: rgba(8, 8, 7, 0.82);
+        font-size: 1.65cqw;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+
+      .enrolment-mark {
+        color: var(--forest);
+        font-size: 2.25cqw;
+      }
+
+      @media screen {
+        html {
+          width: 100%;
+          height: auto;
+        }
+
+        body {
+          width: 100%;
+          height: auto;
+          min-height: 100vh;
+          overflow-x: hidden;
+          background: #25221c;
+        }
+
+        .poster {
+          width: min(210mm, calc(100vw - 24px));
+          height: auto;
+          aspect-ratio: 210 / 297;
+          margin: 12px auto;
+          padding: 2.857cqw;
+          box-shadow: 0 28px 75px rgba(0, 0, 0, 0.42);
+        }
+      }
+
+      @media print {
+        html,
+        body,
+        .poster {
+          width: 210mm;
+          height: 297mm;
+        }
+
+        .poster {
+          margin: 0;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="poster" aria-label="Al-Raajih Institute Tuhfatul Atfaal course poster">
+      <div class="frame" aria-hidden="true"></div>
+      <header class="masthead">
+        <img class="brand" src="../artifacts/al-raajih-course/public/images/al-raajih-logo.png" alt="Al-Raajih Institute" />
+        <div class="live-label">LIVE ONLINE STUDY</div>
+      </header>
+
+      <div class="poster-main">
+        <h1 class="course-title"><span>Tuhfatul</span><em>Atfaal</em></h1>
+
+        <img
+          class="manuscript"
+          src="../artifacts/al-raajih-course/public/images/atelier-ustadh-ibrahim-manuscript.png"
+          alt="An illuminated manuscript open on a wooden book stand"
+        />
+
+        <section class="details" aria-label="Course details">
+          <div class="detail">
+            <span class="detail-label">INSTRUCTOR</span>
+            <span class="detail-value">Ustadh Ibrahim</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">LESSONS</span>
+            <span class="detail-value">Twice weekly</span>
+          </div>
+          <div class="detail">
+            <span class="detail-label">BEGINS</span>
+            <span class="detail-value">15 October</span>
+          </div>
+          <div class="detail detail-fee">
+            <span class="detail-label">ONE-TIME FEE</span>
+            <span class="detail-value">£45</span>
+          </div>
+        </section>
+
+        <p class="study-copy">
+          A guided course exploring the foundational rules of Tajweed through the classical poem of Imam al-Jamzuri.
+        </p>
+      </div>
+
+      <a
+        class="enrolment"
+        href="https://wa.me/447300031267?text=Assalamu%20alaikum%2C%20I%27m%20interested%20in%20enrolling%20in%20Tuhfatul%20Atfaal."
+        aria-label="Message Al-Raajih Institute on WhatsApp at +44 7300 031267"
+      >
+        <span class="enrolment-label">ENROLMENT</span>
+        <span class="enrolment-copy">
+          <strong class="enrolment-number">+44 7300 031267</strong>
+          <span class="enrolment-action">Message us on WhatsApp</span>
+        </span>
+        <span class="enrolment-mark" aria-hidden="true">↗</span>
+      </a>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+import { Feather } from "@expo/vector-icons";
+import { Linking, StyleSheet, View } from "react-native";
+import type { LiveSession, PrivateLesson } from "@workspace/api-client-react";
+import { useColors } from "@/components/theme";
+import { Button, Txt } from "@/components/ui";
+import { formatSessionTime, meetingProviderName } from "@/lib/format";
+import { radius, space } from "@/theme";
+
+type Session = Pick<LiveSession, "title" | "startsAt" | "timeZone" | "durationMinutes" | "meetingUrl"> & {
+  details?: string;
+  accessDetails?: string;
+  teacherName?: string;
+  studentName?: string;
+};
+
+export function isLiveNow(session: Session) {
+  const start = new Date(session.startsAt).getTime();
+  const now = Date.now();
+  return now >= start - 10 * 60_000 && now <= start + session.durationMinutes * 60_000;
+}
+
+export function SessionCard({ session, actions, perspective = "student" }: { session: Session | LiveSession | PrivateLesson; actions?: React.ReactNode; perspective?: "student" | "teacher" }) {
+  const c = useColors();
+  const time = formatSessionTime(session.startsAt, session.timeZone);
+  const live = isLiveNow(session as Session);
+  const s = session as Session;
+  return (
+    <View style={{ flexDirection: "row", borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: live ? c.accent : c.line, overflow: "hidden" }}>
+      <View style={{ width: 76, alignItems: "center", justifyContent: "center", paddingVertical: space.lg, backgroundColor: c.sunken, gap: 2 }}>
+        <Txt variant="kicker" faint>{time.weekday}</Txt>
+        <Txt variant="title" style={{ lineHeight: 30 }}>{time.day}</Txt>
+        <Txt variant="kicker" accent>{time.month}</Txt>
+      </View>
+      <View style={{ flex: 1, padding: space.lg, gap: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          {live ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.danger }} /> : <Feather name="radio" size={12} color={c.accent} />}
+          <Txt variant="kicker" color={live ? c.danger : c.accent}>{live ? "Live now" : `${time.time} · ${session.durationMinutes} min`}</Txt>
+        </View>
+        <Txt variant="heading">{session.title}</Txt>
+        {s.details ? <Txt variant="small" muted numberOfLines={3}>{s.details}</Txt> : null}
+        {s.accessDetails ? <Txt variant="small" faint>{s.accessDetails}</Txt> : null}
+        <Txt variant="small" faint>
+          {perspective === "teacher" && s.studentName ? `With ${s.studentName}` : s.teacherName ? `With ${s.teacherName}` : ""}
+        </Txt>
+        <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap", marginTop: 4 }}>
+          <Button compact label={`Join on ${meetingProviderName(session.meetingUrl)}`} icon="video" kind={live ? "primary" : "secondary"} onPress={() => void Linking.openURL(session.meetingUrl)} />
+          {actions}
+        </View>
+      </View>
+    </View>
+  );
+}

@@ -1,0 +1,31 @@
+.pathway-preview--refined .av-pathway-name {
+  font-size: clamp(38px, 4.1vw, 50px);
+  letter-spacing: -.035em;
+  line-height: .98;
+}
+
+.pathway-preview--refined .av-pathway-detail {
+  min-height: 0;
+  margin-top: 10px;
+}
+
+@media (max-width: 760px) {
+  .pathway-preview--refined .av-pathway {
+    min-height: 194px;
+    padding: 19px 0;
+  }
+
+  .pathway-preview--refined .av-pathway-arabic {
+    border-top-color: rgba(255, 255, 255, .2);
+  }
+
+  .pathway-preview--refined .av-pathway-name {
+    font-size: clamp(30px, 8.1vw, 37px);
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+
+  .pathway-preview--refined .av-pathway-detail {
+    margin-top: 8px;
+  }
+}

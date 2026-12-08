@@ -1,0 +1,184 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "kKsmyXSaY1LqjLqQ4rSti"
+uri = "file://exports/al-raajih-course-poster.pdf"
+type = "pdf"
+title = "Al-Raajih Course Poster — Enhanced A4 PDF"
+description = "One-page A4 poster with added manuscript-inspired geometry and restrained brass detailing."
+logical_id = "b0588c75-bb6c-4115-bf27-e818f9f49476"
+content_hash = "sha256:49faee9d868606ce0b15741030ddf0da4f0542162a67b2bad88b87e2be4b1e34"
+size = 2008623
+mtime_ms = 1791064998711
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:451d37ba-9b2e-4a4f-926e-c11a4ef712cc/b0588c75-bb6c-4115-bf27-e818f9f49476/0c386db5-cf4d-4e8a-905d-0160c70bdb07"
+storage_version_token = "1791065021598146"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "GWkVoPfSlUYNpxUy1ia4T"
+uri = "file://exports/al-raajih-course-poster.png"
+type = "image"
+title = "Al-Raajih Course Poster — Enhanced PNG"
+description = "High-resolution 2400 × 3394 px image of the enhanced black-and-brass poster."
+logical_id = "14612b67-94bd-46e1-85bf-19af6070007c"
+content_hash = "sha256:53575f52578fae3ee33a9ee973ec2c1034f99be1a2d54ab78422cb003f22fcee"
+size = 2966240
+mtime_ms = 1791065005699
+storage_uri = "gcs://replit-rams-assets-archer/rams/assets/repl:451d37ba-9b2e-4a4f-926e-c11a4ef712cc/14612b67-94bd-46e1-85bf-19af6070007c/e4a0c6b2-8f5b-47b0-acdf-6b5ccd8f7b1b"
+storage_version_token = "1791065022316610"
+content_type = "image/png"
+
+[[outputs]]
+id = "QK1FbI8GM2pXa5w4Fd-0N"
+uri = "file://exports/al-raajih-course-poster-editorial.pdf"
+type = "pdf"
+title = "Tuhfatul Atfaal Poster — A4 PDF"
+description = "Updated poster with the contact number as the main enrolment callout and a clickable WhatsApp link."
+logical_id = "973daf63-7fe8-4cdc-b17a-8ce1a84ddd15"
+content_hash = "sha256:e791086afc945468d2c87dce7e3d87516a3a12a912a062b79cc423972630263b"
+size = 1642673
+mtime_ms = 1791115158945
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:cf15f81f-af35-44b6-9ac0-c4981ff99520/973daf63-7fe8-4cdc-b17a-8ce1a84ddd15/1495bbc5-ca38-4381-9490-6642986b87a0"
+storage_version_token = "1791115192672858"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "0SeS57Um2dS9Eaxct_ERZ"
+uri = "file://exports/al-raajih-course-poster-editorial.png"
+type = "image"
+title = "Tuhfatul Atfaal Poster — PNG"
+description = "400 dpi poster with the number enlarged and given primary emphasis."
+logical_id = "2176810f-31a9-4283-977b-1374e4fcc241"
+content_hash = "sha256:2ce152f60dd652c36dfc17906a9f8c9a500ea2e750b7de09bb6864750905f94e"
+size = 2291113
+mtime_ms = 1791115183409
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:cf15f81f-af35-44b6-9ac0-c4981ff99520/2176810f-31a9-4283-977b-1374e4fcc241/35464349-99f1-4ee4-bd6b-7337adedbbdd"
+storage_version_token = "1791115193434852"
+content_type = "image/png"
+
+[[outputs]]
+id = "XMB_UO5CaubWsx_sTomSx"
+uri = "file://exports/al-raajih-course-poster-editorial.jpg"
+type = "image"
+title = "Tuhfatul Atfaal Poster — JPG"
+description = "High-resolution poster with the number enlarged and given primary emphasis."
+logical_id = "e4a7326d-eabc-4ee8-aea6-e40c29283865"
+content_hash = "sha256:337a894f1cbccf9852c077760ab62a3348d207e153ca28e7e920fbdaf35c1198"
+size = 2074596
+mtime_ms = 1791115184193
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:cf15f81f-af35-44b6-9ac0-c4981ff99520/e4a7326d-eabc-4ee8-aea6-e40c29283865/33627b09-b773-447b-8886-1d2424fa0ba8"
+storage_version_token = "1791115194152978"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "QiHq5KKfwPRkyKh1_7vHC"
+uri = "file://exports/al-raajih-course-poster-refresh.pdf"
+type = "pdf"
+title = "Course poster — print PDF"
+description = "A4 print-ready poster with a clickable WhatsApp enrolment link."
+logical_id = "1b3a51a5-10ea-4ca1-bff0-1e75d40cf30a"
+content_hash = "sha256:8e47b59a38ce86c6d9665ea7995b9970a7a3815e03584de0f11d7cbf03a85687"
+size = 955935
+mtime_ms = 1791205797487
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:7cea61c5-c055-42b3-83a1-f73f04423e24/1b3a51a5-10ea-4ca1-bff0-1e75d40cf30a/ee601fc7-2c3d-4a13-92ac-3313f05b6c9e"
+storage_version_token = "1791205882163409"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "aTeJcL7gEIT22X_MYDRRB"
+uri = "file://exports/al-raajih-course-poster-refresh.png"
+type = "image"
+title = "Course poster — high-resolution PNG"
+description = "High-resolution A4 poster using the warm paper, forest, olive, and brass palette."
+logical_id = "0c751561-1b10-4c10-906d-331335235010"
+content_hash = "sha256:9b04b50b72def1f728d00b7749df8f5aa3ae379a8546300a6279183802e18db1"
+size = 4199760
+mtime_ms = 1791205812955
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:7cea61c5-c055-42b3-83a1-f73f04423e24/0c751561-1b10-4c10-906d-331335235010/cbd58dff-52e3-4f68-aafd-3425790fa25d"
+storage_version_token = "1791205882940192"
+content_type = "image/png"
+
+[[outputs]]
+id = "iA61P6fmN2NldZpXfHbn0"
+uri = "file://exports/al-raajih-course-poster-refresh.jpg"
+type = "image"
+title = "Course poster — JPEG"
+description = "High-resolution JPEG copy for sharing and printing."
+logical_id = "18739ea3-05de-4b1f-9040-453f42c23c52"
+content_hash = "sha256:7713a04a9a732d56db90bd8deb3eeb2d72082d381dffa8ac425fa988c602a94f"
+size = 1381973
+mtime_ms = 1791205813751
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:7cea61c5-c055-42b3-83a1-f73f04423e24/18739ea3-05de-4b1f-9040-453f42c23c52/a2ffe571-077e-4c0a-bebf-50d7781caa24"
+storage_version_token = "1791205883688626"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Fnhd8voe0hz9nTaG7lqP2"
+uri = "file://exports/al-raajih-course-poster-selected-design.pdf"
+type = "pdf"
+title = "Black poster — A4 print PDF"
+description = "Restored black-and-brass palette. One-page A4 poster with a clickable WhatsApp enrolment link."
+logical_id = "553a5ef1-80f6-40f4-bc7e-5b7ca44ccf57"
+content_hash = "sha256:874ee81faf9a7db85bdf0adecd495cd263cd73afe2e47835a79a2dd4a53890ab"
+size = 1501522
+mtime_ms = 1791206555222
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:7cea61c5-c055-42b3-83a1-f73f04423e24/553a5ef1-80f6-40f4-bc7e-5b7ca44ccf57/344b35d6-f569-463f-b195-8524672b0aab"
+storage_version_token = "1791206585544551"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "kjhgUyrDlZlzoB1DGoAsY"
+uri = "file://exports/al-raajih-course-poster-selected-design.png"
+type = "image"
+title = "Tuhfatul Atfaal course poster — PNG"
+description = "High-resolution A4 poster image, 3306 × 4678 pixels."
+logical_id = "254453c0-2157-4d64-98d0-03526b05222a"
+content_hash = "sha256:064539eaed922a7a496316c7bae9c030c1d648d71918103a3ede3e5f5bc4029e"
+size = 4994701
+mtime_ms = 1791206569006
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:7cea61c5-c055-42b3-83a1-f73f04423e24/254453c0-2157-4d64-98d0-03526b05222a/e61e322b-3b63-47fa-8652-fb865f947095"
+storage_version_token = "1791286033609583"
+content_type = "image/png"
+
+[[outputs]]
+id = "WSNiWc4sdybv1zmitliK6"
+uri = "file://exports/al-raajih-course-poster-selected-design.jpg"
+type = "image"
+title = "Black poster — JPEG"
+description = "High-resolution JPEG in the restored original palette."
+logical_id = "a6833e31-7385-4de8-9d5b-d0d272893756"
+content_hash = "sha256:2326eac77c6a8ddf5408995dffcff4090f5633312e26ef0cc9156ec7d4fae73f"
+size = 1451088
+mtime_ms = 1791206569746
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:7cea61c5-c055-42b3-83a1-f73f04423e24/a6833e31-7385-4de8-9d5b-d0d272893756/a7afd1de-95f6-4b7f-81fa-1e51f42a804d"
+storage_version_token = "1791206587094217"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "asCjPWwsQzvmVkMXz09bw"
+uri = "file://generated-artifacts/tuhfatul-atfaal-poster.png"
+type = "image"
+title = "Updated Tuhfatul Atfaal poster · PNG"
+description = "1080 × 1350 share image with the WhatsApp number moved higher."
+logical_id = "e7e1e931-00b4-424a-842e-73ca23d454a6"
+content_hash = "sha256:ee0870313b4f8e7ef2a128599a371b73a89a35b732dddba106c3701b5a4cd51e"
+size = 492462
+mtime_ms = 1791816040463
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:e9a1ed66-1636-4f00-b71b-9ab013a5adab/e7e1e931-00b4-424a-842e-73ca23d454a6/a249ed88-4bc4-49ad-bef5-c25083daf48c"
+storage_version_token = "1791816055330870"
+content_type = "image/png"
+
+[[outputs]]
+id = "FNMxjBv79WvZhuWG2H-Wl"
+uri = "file://generated-artifacts/tuhfatul-atfaal-poster.pdf"
+type = "pdf"
+title = "Updated Tuhfatul Atfaal poster · PDF"
+description = "Single-page poster PDF with the raised, clickable WhatsApp contact."
+logical_id = "1b3f7b4a-e666-42a6-9641-ddcf388407d6"
+content_hash = "sha256:b931ba8c99f937b654227a9664f31197cc21421bc21d7b2a3dcdd7c64d703f05"
+size = 274591
+mtime_ms = 1791816042107
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:e9a1ed66-1636-4f00-b71b-9ab013a5adab/1b3f7b4a-e666-42a6-9641-ddcf388407d6/7c219fa2-662d-44ff-8203-525db9607dc1"
+storage_version_token = "1791816056057302"
+content_type = "application/pdf"

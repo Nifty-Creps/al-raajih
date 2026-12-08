@@ -1,0 +1,263 @@
+.navbar-preview-stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #e9e8e3;
+}
+
+.navbar-preview-site {
+  --public-ink: #282922;
+  --public-muted: #b7b4a7;
+  --public-gold: #b59a67;
+  --public-gold-light: #ddc991;
+  --public-dark: #191b18;
+  --public-paper-light: #faf8f1;
+  --public-forest: #34473a;
+  min-height: 0;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.navbar-preview-site.public-site--dark {
+  background: #191b18;
+  color: #f2eee1;
+}
+
+.navbar-preview-site.public-site--light {
+  background: #f3f0e6;
+  color: #282922;
+}
+
+.navbar-preview-site,
+.navbar-preview-site *,
+.navbar-preview-site *::before,
+.navbar-preview-site *::after {
+  box-sizing: border-box;
+}
+
+.navbar-preview-site a {
+  color: inherit;
+}
+
+.navbar-preview-site .public-header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 0 clamp(24px, 6.4vw, 98px);
+  border-bottom: 1px solid rgba(207, 190, 145, .13);
+  background: var(--public-dark);
+}
+
+.navbar-preview-site.public-site--light .public-header {
+  border-color: rgba(49, 59, 48, .12);
+  background: var(--public-paper-light);
+}
+
+.navbar-preview-site .public-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.navbar-preview-site .public-brand img {
+  display: block;
+  width: 188px;
+  max-width: 39vw;
+  max-height: 53px;
+  object-fit: contain;
+  filter: brightness(0) invert(.91) sepia(.13) saturate(.66);
+}
+
+.navbar-preview-site.public-site--light .public-brand img {
+  filter: brightness(.32) sepia(.18) saturate(.75);
+}
+
+.navbar-preview-site .public-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(16px, 2vw, 30px);
+}
+
+.navbar-preview-site .public-nav-link {
+  position: relative;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  color: #cfccbf;
+  font-size: 11px;
+  letter-spacing: .025em;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.navbar-preview-site .public-nav-link::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--public-gold);
+  content: "";
+  transition: transform .2s ease;
+}
+
+.navbar-preview-site .public-nav-link:hover,
+.navbar-preview-site .public-nav-link.is-current {
+  color: var(--public-gold-light);
+}
+
+.navbar-preview-site .public-nav-link:hover::after,
+.navbar-preview-site .public-nav-link.is-current::after {
+  transform: scaleX(1);
+}
+
+.navbar-preview-site.public-site--light .public-nav-link {
+  color: #687065;
+}
+
+.navbar-preview-site.public-site--light .public-nav-link:hover,
+.navbar-preview-site.public-site--light .public-nav-link.is-current {
+  color: var(--public-forest);
+}
+
+.navbar-preview-site .public-portal-cta {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid rgba(181, 154, 103, .68);
+  background: transparent;
+  color: var(--public-gold-light);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .015em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+.navbar-preview-site .public-portal-cta:hover {
+  transform: translateY(-1px);
+  background: rgba(181, 154, 103, .12);
+}
+
+.navbar-preview-site.public-site--light .public-portal-cta {
+  border-color: var(--public-forest);
+  color: var(--public-forest);
+}
+
+.navbar-preview-site .public-menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(181, 154, 103, .35);
+  background: transparent;
+  color: var(--public-gold-light);
+  cursor: pointer;
+}
+
+.navbar-preview-site.public-site--light .public-menu-toggle {
+  color: var(--public-forest);
+}
+
+.navbar-preview-site button:focus-visible,
+.navbar-preview-site a:focus-visible {
+  outline: 2px solid #a6c9d7;
+  outline-offset: 4px;
+}
+
+@media (max-width: 940px) {
+  .navbar-preview-site .public-header {
+    min-height: 78px;
+    padding-inline: 30px;
+  }
+
+  .navbar-preview-site .public-navigation {
+    gap: 14px;
+  }
+
+  .navbar-preview-site .public-nav-link,
+  .navbar-preview-site .public-portal-cta {
+    font-size: 10px;
+  }
+
+  .navbar-preview-site .public-portal-cta {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .navbar-preview-site .public-header {
+    min-height: 72px;
+    padding-inline: 19px;
+  }
+
+  .navbar-preview-site .public-brand img {
+    width: 160px;
+  }
+
+  .navbar-preview-site .public-menu-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-preview-site .public-navigation {
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 0;
+    left: 0;
+    display: none;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 19px 18px;
+    border-bottom: 1px solid rgba(207, 190, 145, .2);
+    background: var(--public-dark);
+  }
+
+  .navbar-preview-site.public-site--light .public-navigation {
+    border-color: rgba(49, 59, 48, .13);
+    background: var(--public-paper-light);
+  }
+
+  .navbar-preview-site .public-navigation.is-open {
+    display: flex;
+  }
+
+  .navbar-preview-site .public-nav-link {
+    min-height: 46px;
+    border-bottom: 1px solid rgba(207, 190, 145, .1);
+    font-size: 12px;
+  }
+
+  .navbar-preview-site .public-nav-link::after {
+    display: none;
+  }
+
+  .navbar-preview-site .public-portal-cta {
+    align-self: flex-start;
+    margin-top: 12px;
+    padding-inline: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-preview-site *,
+  .navbar-preview-site *::before,
+  .navbar-preview-site *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

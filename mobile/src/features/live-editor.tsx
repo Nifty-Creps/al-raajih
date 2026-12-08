@@ -1,0 +1,57 @@
+import { useState } from "react";
+import { View } from "react-native";
+import { DateTimeField } from "@/components/datetime";
+import { Button, Field, Notice, Txt } from "@/components/ui";
+import { deviceTimeZone } from "@/lib/format";
+import { space } from "@/theme";
+
+export type SessionDraft = {
+  title: string;
+  details: string;
+  meetingUrl: string;
+  startsAt: Date;
+  durationMinutes: string;
+  accessDetails: string;
+  timeZone: string;
+};
+
+export function emptySessionDraft(): SessionDraft {
+  const start = new Date();
+  start.setDate(start.getDate() + 1);
+  start.setHours(18, 0, 0, 0);
+  return { title: "", details: "", meetingUrl: "", startsAt: start, durationMinutes: "60", accessDetails: "", timeZone: deviceTimeZone() };
+}
+
+export function validateSession(draft: SessionDraft): string | null {
+  if (!draft.title.trim()) return "Give the session a title.";
+  try {
+    const url = new URL(draft.meetingUrl.trim());
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== "https:" || !(host === "meet.google.com" || host === "zoom.us" || host.endsWith(".zoom.us"))) {
+      return "Use an https Google Meet or Zoom link.";
+    }
+  } catch {
+    return "Add the Google Meet or Zoom link.";
+  }
+  const minutes = Number(draft.durationMinutes);
+  if (!Number.isInteger(minutes) || minutes < 15 || minutes > 360) return "Duration should be between 15 and 360 minutes.";
+  return null;
+}
+
+/** Shared form for course live classes and private lessons. */
+export function SessionForm({ draft, onChange, showAccess = true, error, onDelete, deleting }: { draft: SessionDraft; onChange: (d: SessionDraft) => void; showAccess?: boolean; error?: string; onDelete?: () => void; deleting?: boolean }) {
+  const set = <K extends keyof SessionDraft>(key: K, value: SessionDraft[K]) => onChange({ ...draft, [key]: value });
+  return (
+    <View style={{ gap: space.lg }}>
+      <Field label="Title" value={draft.title} onChangeText={(v) => set("title", v)} maxLength={160} placeholder="e.g. Noon sākinah and tanwīn" />
+      <DateTimeField label="Starts" value={draft.startsAt} onChange={(d) => set("startsAt", d)} />
+      <Txt variant="small" faint>Time zone: {draft.timeZone}</Txt>
+      <Field label="Duration (minutes)" value={draft.durationMinutes} onChangeText={(v) => set("durationMinutes", v.replace(/[^0-9]/g, ""))} keyboardType="number-pad" />
+      <Field label="Meeting link" value={draft.meetingUrl} onChangeText={(v) => set("meetingUrl", v)} autoCapitalize="none" keyboardType="url" placeholder="https://meet.google.com/…" />
+      <Field label="Details" value={draft.details} onChangeText={(v) => set("details", v)} multiline placeholder="What to prepare, pages to bring…" />
+      {showAccess ? <Field label="Access details" value={draft.accessDetails} onChangeText={(v) => set("accessDetails", v)} placeholder="Passcode or joining notes (optional)" /> : null}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {onDelete ? <Button label="Delete session" kind="danger" icon="trash-2" loading={deleting} onPress={onDelete} /> : null}
+    </View>
+  );
+}

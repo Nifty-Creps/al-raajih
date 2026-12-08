@@ -1,0 +1,87 @@
+.lrh {
+  --lrh-ink: #2c3a45;
+  --lrh-muted: #526670;
+  --lrh-paper: #f2f6f5;
+  --lrh-card: #fbfcfb;
+  --lrh-line: #dbe4e4;
+  --lrh-primary: #516e72;
+  --lrh-soft: #e7efed;
+  min-height: 100dvh;
+  color: var(--lrh-ink);
+  background:
+    radial-gradient(ellipse at 76% 14%, rgba(195, 215, 216, .12), transparent 32rem),
+    var(--lrh-paper);
+  font-family: "DM Sans", sans-serif;
+}
+.lrh * { box-sizing: border-box; }
+.lrh button { font: inherit; cursor: pointer; }
+.lrh a { color: inherit; }
+.lrh-shell { width: min(1200px, 100% - 80px); margin: 0 auto; }
+.lrh-top { min-height: 84px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--lrh-line); }
+.lrh-brand { display:flex; align-items:center; gap:13px; text-decoration:none; }
+.lrh-brand-logo { display:block;width:clamp(160px,17vw,188px);height:auto;object-fit:contain;object-position:left center;filter:brightness(.38) saturate(.5) hue-rotate(175deg); }
+.lrh-brand-area { border-left:1px solid rgba(102,135,137,.35);padding:5px 0 5px 12px;color:var(--lrh-muted);font:9px "IBM Plex Mono",monospace;letter-spacing:.12em;white-space:nowrap; }
+.lrh-actions { display:flex;align-items:center;gap:10px; }
+.lrh-institute-link,.lrh-signout { display:flex;align-items:center;gap:8px;border:1px solid var(--lrh-line);background:rgba(251,252,251,.65);padding:10px 13px;text-decoration:none;font-size:12px;transition:background .18s ease,border-color .18s ease; }
+.lrh-institute-link:hover,.lrh-signout:hover { background:var(--lrh-soft);border-color:#c0d0d0; }
+.lrh-signout { color:var(--lrh-muted); }
+.lrh a:focus-visible,.lrh button:focus-visible { outline:2px solid var(--lrh-primary);outline-offset:4px; }
+.lrh-welcome { display:flex;align-items:flex-end;justify-content:space-between;gap:36px;padding:78px 0 60px;position:relative; }
+.lrh-welcome::after { content:"";position:absolute;right:9%;top:52px;width:148px;height:148px;border:1px solid rgba(91,125,128,.075);border-radius:50%;box-shadow:0 0 0 12px rgba(91,125,128,.016);opacity:.7;pointer-events:none; }
+.lrh-eyebrow { color:var(--lrh-primary);font:10px "IBM Plex Mono",monospace;letter-spacing:.15em;text-transform:uppercase; }
+.lrh-welcome-copy { position:relative;z-index:1; }
+.lrh-welcome-copy > .lrh-eyebrow { display:flex;align-items:center;gap:10px; }
+.lrh-welcome-copy > .lrh-eyebrow i { width:20px;height:1px;background:var(--lrh-primary); }
+.lrh-welcome h1 { margin:19px 0 16px;font:clamp(58px,8vw,94px)/.91 "Playfair Display",Georgia,serif;font-weight:400;letter-spacing:-.055em; }
+.lrh-welcome h1 em { color:var(--lrh-primary);font-weight:400; }
+.lrh-welcome p { margin:0;color:var(--lrh-muted);max-width:520px;font-size:14px;line-height:1.8; }
+.lrh-count { position:relative;z-index:1;display:flex;align-items:center;gap:14px;border-left:1px solid #c8d5d6;padding:5px 0 5px 20px;margin-bottom:7px; }
+.lrh-count-number { color:var(--lrh-primary);font:44px/.9 "Playfair Display",serif; }
+.lrh-count-label { color:var(--lrh-muted);font:9px/1.7 "IBM Plex Mono",monospace;letter-spacing:.12em; }
+.lrh-section-heading { border-top:1px solid var(--lrh-line);padding:24px 0 13px;display:flex;justify-content:space-between;align-items:end; }
+.lrh-section-heading h2 { margin:6px 0 0;font:27px "Playfair Display",Georgia,serif;font-weight:400; }
+.lrh-count-note { color:var(--lrh-muted);font:10px "IBM Plex Mono",monospace;letter-spacing:.08em;padding-bottom:5px; }
+.lrh-courses { display:grid;grid-template-columns:minmax(0, 760px);padding:13px 0 92px; }
+.lrh-course { display:grid;grid-template-columns: minmax(240px, 40%) 1fr;min-height:266px;background:var(--lrh-card);border:1px solid var(--lrh-line);text-decoration:none;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.lrh-course:hover { transform:translateY(-3px);border-color:#b9cacc;box-shadow:0 14px 32px rgba(40,62,70,.07); }
+.lrh-cover { min-height:266px;position:relative;overflow:hidden;background:#34454d; }
+.lrh-cover::after { content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,43,49,.04),rgba(29,43,49,.08) 58%,rgba(29,43,49,.22)); }
+.lrh-cover img { display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover; }
+.lrh-course-body { display:flex;flex-direction:column;padding:27px 29px 22px;min-width:0; }
+.lrh-course-meta { display:flex;align-items:center;gap:12px; }
+.lrh-course-index { width:31px;height:31px;display:grid;place-items:center;border:1px solid #cbd8d6;color:var(--lrh-primary);font:15px "Playfair Display",serif; }
+.lrh-course h2 { margin:23px 0 9px;font:clamp(29px,3.4vw,37px)/1.08 "Playfair Display",Georgia,serif;font-weight:400;letter-spacing:-.025em; }
+.lrh-course p { margin:0;color:var(--lrh-muted);font-size:13px;line-height:1.7;max-width:390px; }
+.lrh-course-foot { margin-top:auto;padding-top:20px;border-top:1px solid var(--lrh-line);display:flex;justify-content:space-between;align-items:center;gap:14px; }
+.lrh-instructor-label { display:flex;flex-direction:column;gap:5px;color:var(--lrh-muted);font:8px "IBM Plex Mono",monospace;letter-spacing:.11em; }
+.lrh-instructor-label strong { color:var(--lrh-ink);font:13px "DM Sans",sans-serif;letter-spacing:0;font-weight:500; }
+.lrh-course-open { display:flex;align-items:center;gap:10px;color:var(--lrh-primary);font-size:11px;white-space:nowrap; }
+.lrh-course-open i { width:30px;height:30px;border:1px solid #c9d6d5;display:grid;place-items:center;color:var(--lrh-primary);font-style:normal;transition:transform .2s ease,background .2s ease; }
+.lrh-course:hover .lrh-course-open i { transform:translate(2px,-2px);background:#edf3f2; }
+.lrh-footer { padding:22px 0 30px;border-top:1px solid var(--lrh-line);color:var(--lrh-muted);font:9px "IBM Plex Mono",monospace;letter-spacing:.13em;display:flex;gap:12px;align-items:center; }
+.lrh-footer i { width:3px;height:3px;border-radius:50%;background:var(--lrh-primary); }
+@media (max-width:700px) {
+  .lrh-shell { width:calc(100% - 36px); }
+  .lrh-top { min-height:72px; }
+  .lrh-brand { gap:10px; }
+  .lrh-brand-logo { width:clamp(128px,37vw,154px); }
+  .lrh-brand-area { padding-left:9px;font-size:8px;letter-spacing:.08em; }
+  .lrh-institute-link { display:none; }
+  .lrh-signout { padding:9px 10px;font-size:11px; }
+  .lrh-welcome { display:block;padding:53px 0 39px; }
+  .lrh-welcome::after { width:82px;height:82px;top:34px;right:3%;box-shadow:0 0 0 8px rgba(91,125,128,.014);opacity:.45; }
+  .lrh-welcome h1 { font-size:clamp(57px,16vw,78px); }
+  .lrh-welcome p { max-width:440px;font-size:13px; }
+  .lrh-count { display:inline-flex;margin:24px 0 0 2px; }
+  .lrh-section-heading h2 { font-size:23px; }
+  .lrh-courses { padding-bottom:62px; }
+  .lrh-course { grid-template-columns:1fr; }
+  .lrh-cover { min-height:0;aspect-ratio:2.1/1; }
+  .lrh-course-body { padding:23px 21px 19px; }
+  .lrh-course h2 { margin-top:19px;font-size:32px; }
+  .lrh-course-foot { align-items:flex-end; }
+  .lrh-footer { flex-wrap:wrap;gap:9px;font-size:8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lrh *, .lrh *::before, .lrh *::after { transition-duration:.01ms !important; }
+}

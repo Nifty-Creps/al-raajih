@@ -1,0 +1,56 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+/* Keep the Al-Raajih app's active index.css tokens local to this extraction. */
+.admin-portal {
+  --background: 45 30% 94%;
+  --foreground: 145 19% 19%;
+  --border: 43 18% 83%;
+  --input: 43 18% 79%;
+  --ring: 80 16% 45%;
+  --card: 42 31% 97%;
+  --card-foreground: 145 19% 19%;
+  --card-border: 43 18% 83%;
+  --sidebar: 42 26% 91%;
+  --sidebar-foreground: 145 19% 19%;
+  --sidebar-border: 43 18% 83%;
+  --sidebar-primary: 145 19% 19%;
+  --sidebar-primary-foreground: 45 30% 94%;
+  --sidebar-accent: 80 16% 84%;
+  --sidebar-accent-foreground: 145 19% 19%;
+  --sidebar-ring: 80 16% 45%;
+  --popover: 42 31% 97%;
+  --popover-foreground: 145 19% 19%;
+  --popover-border: 43 18% 83%;
+  --primary: 145 19% 19%;
+  --primary-foreground: 45 30% 94%;
+  --secondary: 80 16% 86%;
+  --secondary-foreground: 145 19% 19%;
+  --muted: 43 21% 89%;
+  --muted-foreground: 90 7% 43%;
+  --accent: 41 25% 79%;
+  --accent-foreground: 145 19% 19%;
+  --destructive: 2 47% 45%;
+  --destructive-foreground: 0 0% 98%;
+  --chart-1: 145 19% 28%;
+  --chart-2: 80 16% 45%;
+  --chart-3: 41 25% 57%;
+  --chart-4: 24 20% 57%;
+  --chart-5: 91 10% 63%;
+  --app-font-sans: "DM Sans", sans-serif;
+  --app-font-serif: "Instrument Serif", Georgia, serif;
+  --app-font-mono: "IBM Plex Mono", monospace;
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+  --radius: 0.5rem;
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+.admin-preview-label {
+  color: #9a8a67;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  white-space: nowrap;
+}

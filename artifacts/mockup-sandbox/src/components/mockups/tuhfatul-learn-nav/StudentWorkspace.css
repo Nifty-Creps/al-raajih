@@ -1,0 +1,356 @@
+.student-workspace {
+  --student-paper: #f3f0e6;
+  --student-paper-light: #f8f5ed;
+  --student-ink: #26382d;
+  --student-muted: #666b60;
+  --student-olive: #596f4e;
+  --student-olive-deep: #41573c;
+  --student-brass: #a4895d;
+  --student-line: #ddd8c9;
+  --student-line-strong: #c9c4b4;
+  width: 100%;
+  min-height: 100vh;
+  color: var(--student-ink);
+  background: var(--student-paper-light);
+  font-family: "DM Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.student-workspace .course-shell {
+  --paper: var(--student-paper);
+  --paper-light: var(--student-paper-light);
+  --ink: var(--student-ink);
+  --ink-soft: var(--student-muted);
+  --olive: var(--student-olive);
+  --olive-deep: var(--student-olive-deep);
+  --brass: var(--student-brass);
+  --line: var(--student-line);
+  --line-dark: var(--student-line-strong);
+  color: var(--ink);
+  background: var(--paper-light);
+  font-family: "DM Sans", sans-serif;
+}
+
+.student-workspace .course-sidebar {
+  flex-basis: 286px;
+  background: var(--paper);
+}
+
+.student-workspace .sidebar-brand {
+  height: 68px;
+  padding-inline: 20px;
+}
+
+.student-workspace .sidebar-brand-logo {
+  width: 204px;
+  filter: brightness(.32) sepia(.18) saturate(.75);
+}
+
+.student-workspace .course-back {
+  min-height: 38px;
+  margin: 13px 20px 0;
+  color: var(--ink-soft);
+}
+
+.student-workspace .sidebar-course-title {
+  padding: 19px 20px 15px;
+}
+
+.student-workspace .sidebar-course-title .eyebrow,
+.student-workspace .contents-heading {
+  color: #72796b;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.student-workspace .sidebar-course-title h1 {
+  margin: 9px 0 5px;
+  color: var(--ink);
+  font-size: 36px;
+  line-height: .94;
+}
+
+.student-workspace .sidebar-course-title p {
+  margin-top: 9px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.student-workspace .progress-card {
+  margin: 0 16px 16px;
+  padding: 12px 13px 10px;
+  border-color: var(--line);
+  background: var(--paper-light);
+  box-shadow: none;
+}
+
+.student-workspace .progress-heading,
+.student-workspace .progress-foot {
+  color: var(--ink-soft);
+}
+
+.student-workspace .progress-heading strong {
+  color: var(--olive-deep);
+}
+
+.student-workspace .progress-track {
+  background: #e5e1d5;
+}
+
+.student-workspace .progress-track div {
+  background: var(--olive);
+}
+
+.student-workspace .contents-heading {
+  padding-inline: 20px 14px;
+}
+
+.student-workspace .icon-button {
+  width: 36px;
+  height: 36px;
+  color: #667061;
+}
+
+.student-workspace .icon-button:hover {
+  color: var(--ink);
+  background: rgba(65, 87, 60, .08);
+}
+
+.student-workspace .unit {
+  border-top-color: var(--line);
+}
+
+.student-workspace .unit-toggle {
+  min-height: 48px;
+  padding-inline: 20px 15px;
+}
+
+.student-workspace .unit-number {
+  color: var(--brass);
+}
+
+.student-workspace .unit-title-wrap strong {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.student-workspace .unit-title-wrap small,
+.student-workspace .lesson-link-copy small {
+  color: #73796c;
+  font-size: 9px;
+}
+
+.student-workspace .lesson-link {
+  min-height: 42px;
+  padding-left: 26px;
+  color: #586257;
+}
+
+.student-workspace .lesson-link:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, .5);
+}
+
+.student-workspace .lesson-link--active {
+  color: var(--olive-deep);
+  background: #e9e6d9;
+}
+
+.student-workspace .lesson-link--active::before {
+  background: var(--olive);
+}
+
+.student-workspace .sidebar-footer {
+  background: var(--paper-light);
+}
+
+.student-workspace .teacher-mark {
+  border-color: rgba(164, 137, 93, .55);
+  color: var(--olive-deep);
+}
+
+.student-workspace .teacher-online {
+  background: var(--olive);
+}
+
+.student-workspace .course-topbar {
+  background: rgba(248, 245, 237, .96);
+}
+
+.student-workspace .study-streak,
+.student-workspace .lesson-kicker {
+  display: none;
+}
+
+.student-workspace .settings-popover {
+  background: var(--paper-light);
+}
+
+.student-workspace .lesson-content {
+  width: min(100% - 76px, 840px);
+  padding-top: 22px;
+}
+
+.student-workspace .video-stage::after {
+  display: none;
+}
+
+.student-workspace .video-stage {
+  background: var(--student-ink);
+}
+
+.student-workspace .lesson-heading {
+  padding-block: 18px 14px;
+}
+
+.student-workspace .lesson-meta,
+.student-workspace .resource-label {
+  color: #697163;
+}
+
+.student-workspace .lesson-heading h1 {
+  color: var(--ink);
+  font-size: 36px;
+}
+
+.student-workspace .teacher-byline {
+  color: var(--ink-soft);
+}
+
+.student-workspace .complete-button {
+  border-color: var(--line-dark);
+  color: var(--olive-deep);
+  background: var(--paper-light);
+}
+
+.student-workspace .complete-button:hover,
+.student-workspace .complete-button--done {
+  border-color: var(--olive);
+  color: var(--olive-deep);
+  background: #e9eee4;
+}
+
+.student-workspace .lesson-tabs {
+  gap: 23px;
+}
+
+.student-workspace .lesson-tab {
+  min-height: 40px;
+  color: #687064;
+}
+
+.student-workspace .lesson-tab:hover,
+.student-workspace .lesson-tab--active {
+  color: var(--ink);
+}
+
+.student-workspace .lesson-tab--active::after {
+  background: var(--olive);
+}
+
+.student-workspace .teacher-note {
+  border-left-color: var(--brass);
+  background: #efecdf;
+}
+
+.student-workspace .notes-input {
+  background: var(--paper-light);
+}
+
+.student-workspace .lesson-pagination {
+  border-color: var(--line);
+}
+
+.student-workspace .lesson-pagination button {
+  color: var(--ink-soft);
+}
+
+.student-workspace .course-empty-video-stage {
+  background: var(--student-ink);
+}
+
+.student-workspace .course-empty-video-stage::before {
+  display: none;
+}
+
+.student-workspace .course-empty-video-stage .video-label,
+.student-workspace .course-empty-material-lines {
+  display: none;
+}
+
+.student-workspace .course-empty-heading p,
+.student-workspace .course-empty-unit-note > small {
+  color: var(--ink-soft);
+}
+
+.student-workspace .course-empty-unit-note {
+  border-style: solid;
+  border-color: var(--line);
+  background: var(--paper-light);
+}
+
+.student-workspace .course-empty-unit-note > svg {
+  color: var(--olive);
+}
+
+.student-workspace .practice-stage,
+.student-workspace .reading-stage {
+  border-color: var(--line);
+  background: #efecdf;
+}
+
+.student-workspace .practice-icon {
+  border-color: rgba(164, 137, 93, .65);
+  color: var(--olive);
+}
+
+.student-workspace .practice-stage > button {
+  border-color: var(--line-strong);
+  color: var(--olive-deep);
+  background: var(--paper-light);
+}
+
+.student-workspace .course-shell :focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .student-workspace .course-sidebar {
+    flex-basis: 270px;
+  }
+}
+
+@media (max-width: 650px) {
+  .student-workspace .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .student-workspace .lesson-content {
+    width: calc(100% - 30px);
+    padding-top: 16px;
+  }
+
+  .student-workspace .lesson-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding-block: 14px 12px;
+  }
+
+  .student-workspace .lesson-heading h1 {
+    max-width: none;
+    font-size: 30px;
+  }
+
+  .student-workspace .complete-button {
+    margin: 0;
+    padding: 9px 11px;
+  }
+
+  .student-workspace .course-shell .complete-button span {
+    display: inline;
+  }
+}
