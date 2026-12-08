@@ -24,7 +24,7 @@ import { useAuth } from "@/providers/auth";
 import { fonts, goldGradient, radius, space, tones } from "@/theme";
 
 export default function ChatScreen() {
-  const { kind, id, name, role, course } = useLocalSearchParams<{ kind: "class" | "private"; id: string; name?: string; role?: string; course?: string }>();
+  const { kind, id, name, role, course, courseId } = useLocalSearchParams<{ kind: "class" | "private"; id: string; name?: string; role?: string; course?: string; courseId?: string }>();
   const c = tones.night;
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -76,6 +76,10 @@ export default function ChatScreen() {
   };
 
   const sending = sendClass.isPending || sendPrivate.isPending;
+  const starters =
+    user?.role === "teacher"
+      ? ["As-salāmu ʿalaykum", "Well done on this week’s lesson", "Please revise before our next class", "Can we move our next session?"]
+      : ["As-salāmu ʿalaykum", "I have a question about today’s lesson", "Could you check my recitation?", "I’ll miss the next class"];
 
   const ordered = [...messages].reverse();
   const roleLabel = role === "teacher" ? "Teacher" : role === "student" ? "Learner" : role ? "Institute" : "";
@@ -103,6 +107,8 @@ export default function ChatScreen() {
               <Txt variant="heading" numberOfLines={1}>{name ?? "Conversation"}</Txt>
               {subtitle ? <Txt variant="caption" muted numberOfLines={1}>{subtitle}</Txt> : null}
             </View>
+            <IconButton name="calendar" label="Open timetable" onPress={() => router.push("/timetable")} />
+            {courseId ? <IconButton name="book-open" label="Open course" onPress={() => router.push(user?.role === "teacher" ? { pathname: "/teacher/[courseId]", params: { courseId } } : { pathname: "/learn/[courseId]", params: { courseId } })} /> : null}
           </View>
         </GlassBar>
         {query.isLoading ? (
@@ -125,6 +131,13 @@ export default function ChatScreen() {
                 <Txt variant="title" center>{name ?? "New conversation"}</Txt>
                 <Txt variant="arabic" accent center>السلام عليكم</Txt>
                 <Txt variant="small" faint center>Messages here are private between you and {name ?? "them"}.</Txt>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: space.sm, marginTop: space.md }}>
+                  {starters.map((text) => (
+                    <Pressable key={text} accessibilityRole="button" accessibilityLabel={`Use: ${text}`} onPress={() => { tap(); setBody(text); }} style={({ pressed }) => [{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18, backgroundColor: pressed ? c.raised : c.surface, borderWidth: 1, borderColor: c.lineStrong }]}>
+                      <Txt variant="small">{text}</Txt>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
             }
             renderItem={({ item, index }) => {

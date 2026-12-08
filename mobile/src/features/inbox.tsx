@@ -2,7 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import { useQueries } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import {
   getListClassMessageConversationsQueryOptions,
   getListClassMessageParticipantsQueryKey,
@@ -28,7 +28,7 @@ import { Avatar, EmptyState, ListGroup, ListRow, Loading, Notice, Sheet, Txt, ta
 import { errorMessage } from "@/lib/api";
 import { relativeTime } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
-import { accentFor, radius, space } from "@/theme";
+import { accentFor, fonts, radius, space } from "@/theme";
 
 export type ChatKind = "class" | "private";
 
@@ -112,6 +112,7 @@ export function ConversationRow({ item, first, showCourse = true }: { item: Inbo
   const latest = conversation.latestMessage;
   const unread = conversation.unreadCount > 0;
   const accent = course ? accentFor(course.id).accent : c.info;
+  const mine = latest?.senderId === user?.id;
   return (
     <Pressable
       accessibilityRole="button"
@@ -120,48 +121,90 @@ export function ConversationRow({ item, first, showCourse = true }: { item: Inbo
         tap();
         openChat(kind, conversation, course);
       }}
-      style={({ pressed }) => [
-        { flexDirection: "row", gap: space.md, alignItems: "center", paddingHorizontal: space.lg, paddingVertical: 14, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth, borderTopColor: c.line },
-        pressed && { backgroundColor: c.raised },
-      ]}
+      style={({ pressed }) => [{ flexDirection: "row", gap: space.md, alignItems: "center", paddingVertical: 12, paddingHorizontal: space.sm, borderRadius: radius.lg }, pressed && { backgroundColor: c.raised }]}
     >
       <View>
-        <Avatar name={conversation.participant.fullName} size={48} />
-        {unread ? <View style={{ position: "absolute", right: 0, top: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: c.accent, borderWidth: 2, borderColor: c.surface }} /> : null}
-      </View>
-      <View style={{ flex: 1, gap: 3 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
-          <Txt variant="bodyStrong" numberOfLines={1} style={{ flex: 1, fontFamily: unread ? "FamiljenGrotesk_600SemiBold" : undefined }}>{conversation.participant.fullName}</Txt>
-          {latest ? <Txt variant="caption" color={unread ? c.accent : c.faint}>{relativeTime(latest.createdAt)}</Txt> : null}
-        </View>
-        <Txt variant="small" color={unread ? c.text : c.muted} numberOfLines={1}>
-          {latest ? `${latest.senderId === user?.id ? "You: " : ""}${latest.body}` : `Say salaam to your ${conversation.participant.role === "teacher" ? "teacher" : conversation.participant.role === "student" ? "learner" : "institute"}`}
-        </Txt>
-        {showCourse ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 2 }}>
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: accent }} />
-            <Txt variant="caption" faint numberOfLines={1}>
-              {kind === "private" ? "Private lessons" : course?.title ?? "Course"} · {roleLabel(conversation.participant.role)}
-            </Txt>
+        <Avatar name={conversation.participant.fullName} size={54} />
+        <View style={{ position: "absolute", right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: c.solid, borderWidth: 2, borderColor: c.solid }}>
+          <View style={{ width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: `${accent}33` }}>
+            <Feather name={kind === "private" ? "user" : "book-open"} size={10} color={accent} />
           </View>
+        </View>
+      </View>
+      <View style={{ flex: 1, gap: 2, paddingVertical: 2 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          <Txt variant="bodyStrong" numberOfLines={1} style={{ flex: 1, fontSize: 16, fontFamily: unread ? fonts.bodyBold : fonts.bodyMedium }}>{conversation.participant.fullName}</Txt>
+          {latest ? <Txt variant="caption" color={unread ? c.accent : c.faint} style={unread ? { fontFamily: fonts.bodyBold } : undefined}>{relativeTime(latest.createdAt)}</Txt> : null}
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+          <Txt variant="small" color={unread ? c.text : c.muted} numberOfLines={1} style={{ flex: 1, fontFamily: unread ? fonts.bodyMedium : undefined }}>
+            {latest ? `${mine ? "You: " : ""}${latest.body}` : `Say salaam to your ${conversation.participant.role === "teacher" ? "teacher" : conversation.participant.role === "student" ? "learner" : "institute"}`}
+          </Txt>
+          {unread ? (
+            <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: c.accent, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}>
+              <Txt variant="caption" color={c.onAccent} style={{ fontFamily: fonts.bodyBold, fontSize: 11 }}>{conversation.unreadCount}</Txt>
+            </View>
+          ) : null}
+        </View>
+        {showCourse ? (
+          <Txt variant="caption" faint numberOfLines={1} style={{ fontSize: 11.5 }}>
+            {kind === "private" ? "Private lessons" : course?.title ?? "Course"} · {roleLabel(conversation.participant.role)}
+          </Txt>
         ) : null}
       </View>
-      {unread ? (
-        <View style={{ minWidth: 22, height: 22, borderRadius: 11, backgroundColor: c.accent, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}>
-          <Txt variant="caption" color={c.onAccent} style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{conversation.unreadCount}</Txt>
-        </View>
-      ) : null}
     </Pressable>
   );
 }
 
 export function ConversationList({ items, showCourse }: { items: InboxItem[]; showCourse?: boolean }) {
   return (
-    <ListGroup>
-      {items.map((item, index) => (
-        <ConversationRow key={item.key} item={item} first={index === 0} showCourse={showCourse} />
+    <View>
+      {items.map((item) => (
+        <ConversationRow key={item.key} item={item} showCourse={showCourse} />
       ))}
-    </ListGroup>
+    </View>
+  );
+}
+
+const TITLES = new Set(["ustadh", "ustadha", "ustaz", "shaykh", "sheikh", "shaikh", "dr", "dr.", "qari", "hafiz", "hafidh"]);
+
+/** First name without honorifics, e.g. "Ustadha Khadijah" becomes "Khadijah". */
+export function shortName(full: string) {
+  const parts = full.split(/\s+/).filter(Boolean);
+  return parts.find((p) => !TITLES.has(p.toLowerCase())) ?? parts[0] ?? "";
+}
+
+/** Messenger-style rail of the people you talk to most, for one-tap access. */
+export function PeopleRail({ items }: { items: InboxItem[] }) {
+  const c = useColors();
+  const people = useMemo(() => {
+    const seen = new Set<string>();
+    const out: InboxItem[] = [];
+    for (const item of items) {
+      const pid = item.conversation.participant.id;
+      if (seen.has(pid)) continue;
+      seen.add(pid);
+      out.push(item);
+    }
+    return out.slice(0, 12);
+  }, [items]);
+  if (people.length < 2) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.xl }} contentContainerStyle={{ paddingHorizontal: space.xl, gap: space.lg }}>
+      {people.map((item) => {
+        const accent = item.course ? accentFor(item.course.id).accent : c.info;
+        const unread = item.conversation.unreadCount > 0;
+        return (
+          <Pressable key={item.key} accessibilityRole="button" accessibilityLabel={`Message ${item.conversation.participant.fullName}`} onPress={() => { tap(); openChat(item.kind, item.conversation, item.course); }} style={{ alignItems: "center", gap: 6, width: 64 }}>
+            <View style={{ padding: 2.5, borderRadius: 34, borderWidth: 2, borderColor: unread ? c.accent : `${accent}66` }}>
+              <Avatar name={item.conversation.participant.fullName} size={54} />
+            </View>
+            {unread ? <View style={{ position: "absolute", top: 2, right: 4, width: 14, height: 14, borderRadius: 7, backgroundColor: c.accent, borderWidth: 2, borderColor: c.solid }} /> : null}
+            <Txt variant="caption" numberOfLines={1} color={unread ? c.text : c.muted} style={{ fontSize: 11.5 }}>{shortName(item.conversation.participant.fullName)}</Txt>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
