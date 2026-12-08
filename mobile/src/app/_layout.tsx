@@ -10,6 +10,8 @@ import {
   PlayfairDisplay_500Medium,
   PlayfairDisplay_600SemiBold,
 } from "@expo-google-fonts/playfair-display";
+import { Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
+import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { DarkTheme, Stack, ThemeProvider } from "expo-router";
@@ -55,6 +57,9 @@ export default function RootLayout() {
     FamiljenGrotesk_600SemiBold,
     MartianMono_400Regular,
     MartianMono_500Medium,
+    Amiri_400Regular,
+    Amiri_700Bold,
+    AmiriQuran_400Regular,
   });
 
   return (

@@ -55,8 +55,11 @@ function FloatingTabBar({ state, descriptors, emitter, navigateToTab, insets }: 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <View style={styles.bar}>
-        {Platform.OS === "ios" ? (
-          <BlurView tint="systemChromeMaterialDark" intensity={80} style={StyleSheet.absoluteFill} />
+        {Platform.OS !== "android" ? (
+          <>
+            <BlurView tint={Platform.OS === "ios" ? "systemChromeMaterialDark" : "dark"} intensity={Platform.OS === "ios" ? 80 : 45} style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(12,16,26,0.55)" }]} />
+          </>
         ) : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(16,19,27,0.97)" }]} />
         )}

@@ -1,0 +1,40 @@
+import { View } from "react-native";
+import { Glass, Khatam, Ornament, Txt } from "@/components/ui";
+import { radius, space } from "@/theme";
+
+/**
+ * Short verses and narrations on learning and reciting the Qur'an, one per day.
+ * Texts should be checked by the institute's teachers before release.
+ */
+export const VERSES = [
+  { arabic: "وَقُل رَّبِّ زِدْنِي عِلْمًا", english: "And say: “My Lord, increase me in knowledge.”", ref: "Ṭā Hā · 20:114", kind: "Qur’an" },
+  { arabic: "وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا", english: "And recite the Qur’an with measured, beautiful recitation.", ref: "Al-Muzzammil · 73:4", kind: "Qur’an" },
+  { arabic: "وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ", english: "We have made the Qur’an easy to remember. So is there anyone who will be mindful?", ref: "Al-Qamar · 54:17", kind: "Qur’an" },
+  { arabic: "اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ", english: "Read in the name of your Lord who created.", ref: "Al-ʿAlaq · 96:1", kind: "Qur’an" },
+  { arabic: "إِنَّا أَنزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَّعَلَّكُمْ تَعْقِلُونَ", english: "We have sent it down as an Arabic Qur’an so that you may understand.", ref: "Yūsuf · 12:2", kind: "Qur’an" },
+  { arabic: "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", english: "The best of you are those who learn the Qur’an and teach it.", ref: "Ṣaḥīḥ al-Bukhārī · 5027", kind: "Hadith" },
+] as const;
+
+export function verseOfTheDay(date = new Date()) {
+  const start = Date.UTC(date.getFullYear(), 0, 0);
+  const day = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86400000);
+  return VERSES[day % VERSES.length];
+}
+
+export function VerseCard({ compact }: { compact?: boolean }) {
+  const v = verseOfTheDay();
+  return (
+    <Glass rim="rgba(227,194,125,0.32)" fill="rgba(227,194,125,0.06)" style={{ borderRadius: radius.xl, paddingVertical: compact ? space.lg : space.xl, paddingHorizontal: space.xl, gap: space.md }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Khatam size={13} />
+          <Txt variant="kicker" accent>{v.kind === "Hadith" ? "Hadith for today" : "Verse for today"}</Txt>
+        </View>
+        <Txt variant="caption" faint>{v.ref}</Txt>
+      </View>
+      <Txt variant="quran" accent style={compact ? { fontSize: 24, lineHeight: 48 } : undefined}>{v.arabic}</Txt>
+      <Ornament />
+      <Txt variant="small" muted center italic>{v.english}</Txt>
+    </Glass>
+  );
+}

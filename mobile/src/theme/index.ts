@@ -1,5 +1,3 @@
-import { Platform } from "react-native";
-
 /**
  * Al-Raajih design tokens: "Midnight & Gold".
  *
@@ -12,10 +10,11 @@ import { Platform } from "react-native";
  * simply uses a slightly warmer surface for long-form reading.
  */
 export const palette = {
-  ink: "#07090D",
-  ink2: "#0E1117",
-  ink3: "#151922",
-  ink4: "#1D2230",
+  ink: "#070A12",
+  ink2: "#0E1320",
+  ink3: "#151B2A",
+  ink4: "#1E2536",
+  teal: "#4FC1B0",
   ivory: "#F6F2E9",
   mist: "#C8CCD6",
   fog: "#9BA2B0",
@@ -43,17 +42,20 @@ export const palette = {
 
 export type Tone = "night" | "paper";
 
-type Keys = "bg" | "surface" | "raised" | "elevated" | "sunken" | "line" | "lineStrong" | "text" | "muted" | "faint" | "accent" | "accentSoft" | "accentInk" | "onAccent" | "info" | "danger" | "success";
+type Keys = "bg" | "solid" | "surface" | "raised" | "elevated" | "sunken" | "line" | "lineStrong" | "text" | "muted" | "faint" | "accent" | "accentSoft" | "accentInk" | "onAccent" | "info" | "danger" | "success";
 export type ThemeColors = Record<Keys, string> & { statusBar: "light" | "dark" };
 
 const night: ThemeColors = {
   bg: palette.ink,
-  surface: palette.ink2,
-  raised: palette.ink3,
-  elevated: palette.ink4,
-  sunken: "#05070A",
-  line: "rgba(255,255,255,0.07)",
-  lineStrong: "rgba(255,255,255,0.14)",
+  /** Opaque panel colour for sheets and bars that must not show the background through. */
+  solid: "#0B0F18",
+  // Glass layers: translucent white over the ambient background.
+  surface: "rgba(255,255,255,0.055)",
+  raised: "rgba(255,255,255,0.085)",
+  elevated: "rgba(255,255,255,0.13)",
+  sunken: "rgba(0,0,0,0.28)",
+  line: "rgba(255,255,255,0.10)",
+  lineStrong: "rgba(255,255,255,0.18)",
   text: palette.ivory,
   muted: palette.fog,
   faint: palette.smoke,
@@ -69,7 +71,7 @@ const night: ThemeColors = {
 
 export const tones: Record<Tone, ThemeColors> = {
   night,
-  paper: { ...night, surface: "#0F1219", raised: "#161A23" },
+  paper: night,
 };
 
 
@@ -95,7 +97,9 @@ export const fonts = {
   bodyBold: "FamiljenGrotesk_600SemiBold",
   mono: "MartianMono_400Regular",
   monoMedium: "MartianMono_500Medium",
-  arabic: Platform.select({ ios: "Geeza Pro", default: undefined }),
+  arabic: "Amiri_400Regular",
+  arabicBold: "Amiri_700Bold",
+  quran: "AmiriQuran_400Regular",
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 32, xxxl: 48 } as const;

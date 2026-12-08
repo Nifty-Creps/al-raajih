@@ -1,5 +1,7 @@
 import { Feather } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
@@ -83,7 +85,7 @@ export function Tappable({
 
 /* ------------------------------------------------------------------ Text */
 
-type Variant = "hero" | "display" | "title" | "heading" | "body" | "bodyStrong" | "small" | "kicker" | "caption" | "arabic" | "number";
+type Variant = "hero" | "display" | "title" | "heading" | "body" | "bodyStrong" | "small" | "kicker" | "caption" | "arabic" | "quran" | "number";
 
 const variantStyle: Record<Variant, TextStyle> = {
   hero: { fontFamily: fonts.display, fontSize: 42, lineHeight: 47, letterSpacing: -0.8 },
@@ -95,7 +97,8 @@ const variantStyle: Record<Variant, TextStyle> = {
   small: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 15, letterSpacing: 1.2, textTransform: "uppercase" },
   caption: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16 },
-  arabic: { fontFamily: fonts.arabic, fontSize: 22, lineHeight: 34, writingDirection: "rtl" },
+  arabic: { fontFamily: fonts.arabic, fontSize: 22, lineHeight: 38, writingDirection: "rtl" },
+  quran: { fontFamily: fonts.quran, fontSize: 28, lineHeight: 58, writingDirection: "rtl", textAlign: "center" },
   number: { fontFamily: fonts.display, fontSize: 48, lineHeight: 52, letterSpacing: -1.2 },
 };
 
@@ -142,6 +145,83 @@ export function Kicker({ index, children, color, style }: { index?: string; chil
 }
 
 /* ------------------------------------------------------------------ Layout */
+
+const ambientImage = require("../../assets/images/ambient.webp");
+
+/** Fixed night-sky backdrop: soft gold, teal and indigo light over a faint eight-pointed-star lattice. */
+export function Ambient() {
+  return <Image pointerEvents="none" source={ambientImage} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />;
+}
+
+const canBlur = Platform.OS !== "android";
+
+/**
+ * Frosted-glass surface. Blurs whatever is behind it (iOS and web), then lays a translucent
+ * fill, a hairline rim and a light sheen on top. Android gets the same look without the blur.
+ */
+export function Glass({
+  children,
+  style,
+  intensity = 24,
+  fill,
+  rim,
+  sheen = true,
+}: {
+  children?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  intensity?: number;
+  fill?: string;
+  rim?: string;
+  sheen?: boolean;
+}) {
+  const c = useColors();
+  return (
+    <View style={[{ overflow: "hidden", borderWidth: 1, borderColor: rim ?? c.line, backgroundColor: canBlur ? undefined : "rgba(18,23,36,0.92)" }, style]}>
+      {canBlur ? <BlurView tint="dark" intensity={intensity} style={StyleSheet.absoluteFill} /> : null}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fill ?? c.surface }]} />
+      {sheen ? <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.09)", "rgba(255,255,255,0)"]} style={[StyleSheet.absoluteFill, { height: 70 }]} /> : null}
+      {children}
+    </View>
+  );
+}
+
+/** Eight-pointed star (khatam), the institute's ornament. */
+export function Khatam({ size = 14, color, filled }: { size?: number; color?: string; filled?: boolean }) {
+  const c = useColors();
+  const tint = color ?? c.accent;
+  const sq: ViewStyle = { position: "absolute", width: size * 0.72, height: size * 0.72, borderWidth: filled ? 0 : 1.2, borderColor: tint, backgroundColor: filled ? tint : "transparent", borderRadius: size * 0.06 };
+  return (
+    <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
+      <View style={sq} />
+      <View style={[sq, { transform: [{ rotate: "45deg" }] }]} />
+    </View>
+  );
+}
+
+/** Full-width frosted bar for sticky headers, chat headers and composers. */
+export function GlassBar({ children, style, edge = "bottom" }: { children?: ReactNode; style?: StyleProp<ViewStyle>; edge?: "top" | "bottom" | "none" }) {
+  const c = useColors();
+  const border: ViewStyle = edge === "bottom" ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.lineStrong } : edge === "top" ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.lineStrong } : {};
+  return (
+    <View style={[{ overflow: "hidden", backgroundColor: canBlur ? "rgba(9,12,20,0.55)" : "rgba(11,15,24,0.96)" }, border, style]}>
+      {canBlur ? <BlurView tint="dark" intensity={40} style={StyleSheet.absoluteFill} /> : null}
+      {children}
+    </View>
+  );
+}
+
+/** Ornamental divider: rule · star · rule. */
+export function Ornament({ color, style }: { color?: string; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  const tint = color ?? c.accent;
+  return (
+    <View style={[{ flexDirection: "row", alignItems: "center", gap: 10, justifyContent: "center" }, style]}>
+      <LinearGradient colors={["transparent", `${tint}88`]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 1, flex: 1, maxWidth: 90 }} />
+      <Khatam size={12} color={tint} />
+      <LinearGradient colors={[`${tint}88`, "transparent"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 1, flex: 1, maxWidth: 90 }} />
+    </View>
+  );
+}
 
 /** Soft gold light that falls from the top of a screen, giving the dark surface depth. */
 export function Glow({ color, height = 360 }: { color?: string; height?: number }) {
@@ -194,6 +274,7 @@ export function Screen({
     <ToneProvider tone={t}>
       <StatusBar style={c.statusBar} />
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <Ambient />
         {glow ? <Glow color={typeof glow === "string" ? glow : undefined} /> : null}
         <View style={{ paddingTop: top }}>{header}</View>
         {scroll ? (
@@ -209,7 +290,11 @@ export function Screen({
         ) : (
           <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
         )}
-        {footer ? <View style={{ paddingBottom: insets.bottom, backgroundColor: c.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }}>{footer}</View> : null}
+        {footer ? (
+          <Glass intensity={40} fill="rgba(10,14,24,0.55)" sheen={false} style={{ paddingBottom: insets.bottom, borderWidth: 0, borderTopWidth: StyleSheet.hairlineWidth }}>
+            {footer}
+          </Glass>
+        ) : null}
       </KeyboardAvoidingView>
     </ToneProvider>
   );
@@ -299,27 +384,15 @@ export function Card({
   highlight?: string;
 }) {
   const c = useColors();
-  const base: ViewStyle = {
-    backgroundColor: raised ? c.raised : c.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: highlight ?? c.line,
-    padding: padded ? space.lg : 0,
-    overflow: "hidden",
-  };
-  const sheen = <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.045)", "rgba(255,255,255,0)"]} style={[StyleSheet.absoluteFill, { height: 90 }]} />;
-  if (!onPress) {
-    return (
-      <View style={[base, style]}>
-        {sheen}
-        {children}
-      </View>
-    );
-  }
-  return (
-    <Tappable accessibilityLabel={accessibilityLabel} onPress={onPress} scaleTo={0.985} style={[base, style]}>
-      {sheen}
+  const inner = (
+    <Glass fill={raised ? c.raised : c.surface} rim={highlight} style={[{ borderRadius: radius.lg, padding: padded ? space.lg : 0 }, style]}>
       {children}
+    </Glass>
+  );
+  if (!onPress) return inner;
+  return (
+    <Tappable accessibilityLabel={accessibilityLabel} onPress={onPress} scaleTo={0.985}>
+      {inner}
     </Tappable>
   );
 }
@@ -348,8 +421,7 @@ export function IconTile({ name, color, size = 42, filled }: { name: IconName; c
 
 /** Grouped list container, iOS-settings style. */
 export function ListGroup({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const c = useColors();
-  return <View style={[{ borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, overflow: "hidden" }, style]}>{children}</View>;
+  return <Glass style={[{ borderRadius: radius.lg }, style]}>{children}</Glass>;
 }
 
 export function ListRow({
@@ -422,11 +494,11 @@ export function ProgressBar({ value, color, track, height = 6 }: { value: number
 export function StatTile({ value, label, icon, color, style }: { value: string | number; label: string; icon?: IconName; color?: string; style?: StyleProp<ViewStyle> }) {
   const c = useColors();
   return (
-    <View style={[{ flex: 1, padding: space.lg, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, gap: 6 }, style]}>
+    <Glass style={[{ flex: 1, padding: space.lg, borderRadius: radius.lg, gap: 6 }, style]}>
       {icon ? <Feather name={icon} size={16} color={color ?? c.accent} /> : null}
       <Txt variant="title" style={{ fontSize: 26, lineHeight: 30 }}>{value}</Txt>
       <Txt variant="caption" muted>{label}</Txt>
-    </View>
+    </Glass>
   );
 }
 
@@ -508,8 +580,12 @@ export function IconButton({ name, onPress, label, size = 19, badge, color, soli
       hitSlop={8}
       onPress={onPress}
       scaleTo={0.9}
-      style={[styles.iconButton, { backgroundColor: solid ? "rgba(7,9,13,0.55)" : c.raised, borderColor: c.line }]}
+      style={[styles.iconButton, { borderColor: c.line, overflow: "visible" }]}
     >
+      <View style={[StyleSheet.absoluteFill, { borderRadius: 20, overflow: "hidden" }]}>
+        {canBlur ? <BlurView tint="dark" intensity={solid ? 40 : 20} style={StyleSheet.absoluteFill} /> : null}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: solid ? "rgba(7,10,18,0.45)" : canBlur ? c.raised : "rgba(26,32,48,0.95)" }]} />
+      </View>
       <Feather name={name} size={size} color={color ?? c.text} />
       {badge ? (
         <View style={[styles.badge, { backgroundColor: c.accent, borderColor: c.bg }]}>
@@ -599,9 +675,9 @@ export function Segmented<T extends string>({ options, value, onChange, scroll =
           paddingHorizontal: space.lg,
           height: 36,
           borderRadius: radius.pill,
-          backgroundColor: active ? c.elevated : "transparent",
+          backgroundColor: active ? c.accentSoft : "transparent",
           borderWidth: 1,
-          borderColor: active ? c.lineStrong : "transparent",
+          borderColor: active ? "rgba(227,194,125,0.35)" : "transparent",
           alignItems: "center",
           justifyContent: "center",
           flexDirection: "row",
@@ -611,7 +687,7 @@ export function Segmented<T extends string>({ options, value, onChange, scroll =
         }}
       >
         {option.icon ? <Feather name={option.icon} size={14} color={active ? c.accent : c.faint} /> : null}
-        <Text style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14, color: active ? c.text : c.muted }}>{option.label}</Text>
+        <Text style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14, color: active ? c.accent : c.muted }}>{option.label}</Text>
         {option.badge ? (
           <View style={[styles.inlineBadge, { backgroundColor: c.accent }]}>
             <Text style={{ fontFamily: fonts.bodyBold, fontSize: 10, color: c.onAccent }}>{option.badge}</Text>
@@ -620,11 +696,11 @@ export function Segmented<T extends string>({ options, value, onChange, scroll =
       </Pressable>
     );
   });
-  const track: ViewStyle = { flexDirection: "row", gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line };
-  if (!scroll) return <View style={track}>{content}</View>;
+  const track: ViewStyle = { flexDirection: "row", gap: 4, padding: 4, borderRadius: radius.pill };
+  if (!scroll) return <Glass sheen={false} style={track}>{content}</Glass>;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.xl }} style={{ marginHorizontal: -space.xl, flexGrow: 0 }}>
-      <View style={track}>{content}</View>
+      <Glass sheen={false} style={track}>{content}</Glass>
     </ScrollView>
   );
 }
@@ -742,18 +818,19 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 /** Shimmer-free skeleton block for list placeholders. */
 export function Skeleton({ height = 72, style }: { height?: number; style?: StyleProp<ViewStyle> }) {
   const c = useColors();
-  return <View style={[{ height, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }, style]} />;
+  return <View style={[{ height, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, opacity: 0.7 }, style]} />;
 }
 
 export function EmptyState({ icon = "feather", title, copy, action }: { icon?: IconName; title: string; copy?: string; action?: ReactNode }) {
   const c = useColors();
   return (
-    <View style={{ paddingVertical: space.xxl, paddingHorizontal: space.xl, alignItems: "center", gap: space.md, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
+    <Glass style={{ paddingVertical: space.xxl, paddingHorizontal: space.xl, alignItems: "center", gap: space.md, borderRadius: radius.lg }}>
       <IconTile name={icon} size={52} />
       <Txt variant="heading" center>{title}</Txt>
       {copy ? <Txt variant="small" muted center>{copy}</Txt> : null}
+      <Ornament style={{ width: 160, marginVertical: 2 }} color={c.lineStrong} />
       {action}
-    </View>
+    </Glass>
   );
 }
 
@@ -791,7 +868,8 @@ export function Sheet({ visible, onClose, title, kicker, children, footer }: { v
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} transparent={Platform.OS === "web"}>
       <ToneProvider tone={tone}>
-        <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.surface }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.solid }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <Ambient />
           <Glow height={220} />
           <View style={{ paddingTop: Platform.OS === "android" ? insets.top : 0 }}>
             <View style={{ alignItems: "center", paddingTop: 8 }}>

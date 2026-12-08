@@ -144,7 +144,7 @@ function Notes({ lessonId }: { lessonId: number }) {
         multiline
         placeholder="Reflections, rules to revise, questions for your teacher…"
         placeholderTextColor={c.faint}
-        style={{ minHeight: 220, padding: space.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg, color: c.text, fontFamily: fonts.body, fontSize: 16, lineHeight: 24, textAlignVertical: "top" }}
+        style={{ minHeight: 220, padding: space.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: c.line, backgroundColor: c.sunken, color: c.text, fontFamily: fonts.body, fontSize: 16, lineHeight: 24, textAlignVertical: "top" }}
       />
       <Button label={saved ? "Saved" : "Save note"} icon={saved ? "check" : "save"} kind="secondary" onPress={() => { save(draft); setSaved(true); }} />
     </View>

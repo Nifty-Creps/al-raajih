@@ -16,7 +16,7 @@ import {
   type CourseLesson,
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
-import { Button, EmptyState, ErrorState, Gap, IconButton, Loading, ProgressBar, Screen, Segmented, Skeleton, Txt, tap } from "@/components/ui";
+import { Ambient, Button, EmptyState, GlassBar, Glass, ErrorState, Gap, IconButton, Loading, ProgressBar, Screen, Segmented, Skeleton, Txt, tap } from "@/components/ui";
 import { CommunityFeed } from "@/features/community";
 import { lessonIcon, useCourseProgress } from "@/features/course-progress";
 import { SessionCard } from "@/features/live";
@@ -139,6 +139,7 @@ export default function LearnerCourseScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Ambient />
       <StatusBar style="light" />
       <ScrollView
         stickyHeaderIndices={[2]}
@@ -149,7 +150,8 @@ export default function LearnerCourseScreen() {
         {/* 0 — hero */}
         <View style={{ height: 330 + insets.top }}>
           <Image source={images.covers[courseId]} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
-          <LinearGradient colors={["rgba(7,9,13,0.45)", "rgba(7,9,13,0.15)", "rgba(7,9,13,0.75)", c.bg]} locations={[0, 0.3, 0.75, 1]} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={["rgba(7,9,13,0.45)", "rgba(7,9,13,0.15)", "rgba(7,10,18,0.7)", "rgba(7,10,18,0.96)"]} locations={[0, 0.3, 0.75, 1]} style={StyleSheet.absoluteFill} />
+          <LinearGradient pointerEvents="none" colors={["rgba(7,10,18,0.96)", "rgba(7,10,18,0)"]} style={{ position: "absolute", left: 0, right: 0, bottom: -140, height: 140 }} />
           <View style={{ position: "absolute", top: insets.top + space.sm, left: space.lg, right: space.lg, flexDirection: "row", justifyContent: "space-between" }}>
             <IconButton name="chevron-left" label="Back" solid onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
             <IconButton name="message-circle" label="Message your teacher" solid onPress={() => setTab("messages")} />
@@ -166,7 +168,7 @@ export default function LearnerCourseScreen() {
 
         {/* 1 — progress */}
         <Animated.View entering={FadeInDown.duration(400)} style={{ paddingHorizontal: space.xl, paddingBottom: space.lg }}>
-          <View style={{ borderRadius: radius.xl, padding: space.xl, gap: space.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line, overflow: "hidden" }}>
+          <Glass rim={accent.deep} style={{ borderRadius: radius.xl, padding: space.xl, gap: space.lg }}>
             <LinearGradient colors={[accent.glow, "transparent"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space.lg }}>
               <View style={{ flex: 1, gap: 4 }}>
@@ -184,11 +186,11 @@ export default function LearnerCourseScreen() {
             ) : (
               <Txt variant="small" muted>Published lessons appear here as your teacher prepares them.</Txt>
             )}
-          </View>
+          </Glass>
         </Animated.View>
 
         {/* 2 — sticky tabs */}
-        <View style={{ backgroundColor: c.bg, paddingTop: space.sm, paddingBottom: space.md, paddingHorizontal: space.xl, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }}>
+        <GlassBar style={{ paddingTop: space.sm, paddingBottom: space.md, paddingHorizontal: space.xl }}>
           <Segmented
             value={tab}
             onChange={setTab}
@@ -200,7 +202,7 @@ export default function LearnerCourseScreen() {
               { value: "messages", label: "Messages", icon: "message-circle" },
             ]}
           />
-        </View>
+        </GlassBar>
 
         {/* 3 — content */}
         <View style={{ paddingHorizontal: space.xl, paddingTop: space.xl }}>

@@ -18,7 +18,7 @@ import {
   type ClassMessage,
 } from "@workspace/api-client-react";
 import { ToneProvider } from "@/components/theme";
-import { Avatar, ErrorState, Glow, IconButton, Loading, Txt, tap } from "@/components/ui";
+import { Ambient, Avatar, ErrorState, GlassBar, Glow, IconButton, Loading, Txt, tap } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
 import { fonts, goldGradient, radius, space, tones } from "@/theme";
@@ -94,8 +94,8 @@ export default function ChatScreen() {
     <ToneProvider tone="night">
       <StatusBar style="light" />
       <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <Glow height={200} />
-        <View style={{ paddingTop: insets.top, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }}>
+        <Ambient />
+        <GlassBar style={{ paddingTop: insets.top }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm }}>
             <IconButton name="chevron-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/inbox"))} />
             <Avatar name={name ?? "?"} size={42} />
@@ -104,7 +104,7 @@ export default function ChatScreen() {
               {subtitle ? <Txt variant="caption" muted numberOfLines={1}>{subtitle}</Txt> : null}
             </View>
           </View>
-        </View>
+        </GlassBar>
         {query.isLoading ? (
           <Loading label="Opening conversation…" />
         ) : query.error ? (
@@ -169,7 +169,7 @@ export default function ChatScreen() {
           />
         )}
         {error ? <Txt variant="small" color={c.danger} style={{ paddingHorizontal: space.xl, paddingBottom: space.sm }}>{error}</Txt> : null}
-        <View style={{ flexDirection: "row", gap: space.sm, alignItems: "flex-end", paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: insets.bottom + space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line, backgroundColor: c.surface }}>
+        <View style={{ flexDirection: "row", gap: space.sm, alignItems: "flex-end", paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: insets.bottom + space.sm, backgroundColor: "rgba(9,12,20,0.6)", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.lineStrong }}>
           <TextInput
             value={body}
             onChangeText={setBody}
@@ -178,7 +178,7 @@ export default function ChatScreen() {
             selectionColor={c.accent}
             multiline
             maxLength={4000}
-            style={[{ flex: 1, minHeight: 46, maxHeight: 140, borderRadius: 23, borderWidth: 1, borderColor: c.line, backgroundColor: c.bg, paddingHorizontal: space.lg, paddingTop: 13, paddingBottom: 12, fontFamily: fonts.body, fontSize: 16, color: c.text }, Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null]}
+            style={[{ flex: 1, minHeight: 46, maxHeight: 140, borderRadius: 23, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.sunken, paddingHorizontal: space.lg, paddingTop: 13, paddingBottom: 12, fontFamily: fonts.body, fontSize: 16, color: c.text }, Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null]}
           />
           <Pressable
             accessibilityRole="button"

@@ -255,7 +255,7 @@ export function ComposeSheet({ courses, includePrivate, initialCourseId, onClose
                 key={item.id}
                 accessibilityRole="button"
                 onPress={() => { tap(); setTarget(item.id); }}
-                style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: pressed ? c.raised : c.bg, borderWidth: 1, borderColor: c.line }]}
+                style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: pressed ? c.raised : c.surface, borderWidth: 1, borderColor: c.line }]}
               >
                 <View style={{ width: 10, height: 40, borderRadius: 5, backgroundColor: accent.accent }} />
                 <View style={{ flex: 1 }}>
@@ -267,7 +267,7 @@ export function ComposeSheet({ courses, includePrivate, initialCourseId, onClose
             );
           })}
           {includePrivate ? (
-            <Pressable accessibilityRole="button" onPress={() => { tap(); setTarget("private"); }} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: pressed ? c.raised : c.bg, borderWidth: 1, borderColor: c.line }]}>
+            <Pressable accessibilityRole="button" onPress={() => { tap(); setTarget("private"); }} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: pressed ? c.raised : c.surface, borderWidth: 1, borderColor: c.line }]}>
               <View style={{ width: 10, height: 40, borderRadius: 5, backgroundColor: c.info }} />
               <View style={{ flex: 1 }}>
                 <Txt variant="heading">Private lessons</Txt>

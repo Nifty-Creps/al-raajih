@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { VerseCard } from "@/features/verse";
 import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -208,6 +209,9 @@ export function StudentHome() {
               </Section>
             </Animated.View>
           ) : null}
+          <Animated.View entering={FadeInDown.duration(450).delay(110)}>
+            <VerseCard />
+          </Animated.View>
           <Animated.View entering={FadeInDown.duration(450).delay(140)}>
             <Section title={list.length > 1 ? `Jump into ${primary.title}` : "Jump back in"}>
               <QuickActions courseId={primary.id} />
@@ -227,6 +231,7 @@ export function StudentHome() {
         <Skeleton height={200} />
       ) : isPrivate && privateHome.data ? (
         <View style={{ gap: space.xl }}>
+          <VerseCard />
           <Section title="Upcoming sessions">
             {privateHome.data.sessions.length ? privateHome.data.sessions.map((s) => <SessionCard key={s.id} session={s} />) : <EmptyState icon="calendar" title="No sessions scheduled" copy="Your teacher will add your next private lesson here." />}
           </Section>

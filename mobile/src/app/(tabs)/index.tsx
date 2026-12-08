@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { VerseCard } from "@/features/verse";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { View } from "react-native";
@@ -36,6 +37,10 @@ function PublicHome() {
           </View>
         </Animated.View>
       </View>
+
+      <Animated.View entering={FadeInDown.duration(600).delay(100)} style={{ marginTop: space.xxl }}>
+        <VerseCard />
+      </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(600).delay(150)} style={{ marginTop: space.xxl, gap: space.md }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>

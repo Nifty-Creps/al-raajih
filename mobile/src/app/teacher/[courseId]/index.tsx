@@ -23,7 +23,7 @@ import {
   type TeacherLesson,
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
-import { Button, Chip, EmptyState, ErrorState, Field, Gap, IconButton, Loading, Notice, Screen, Segmented, Sheet, StatTile, TopBar, Txt, tap } from "@/components/ui";
+import { Ambient, Button, Chip, EmptyState, ErrorState, Field, Gap, GlassBar, IconButton, Loading, Notice, Screen, Segmented, Sheet, StatTile, TopBar, Txt, tap } from "@/components/ui";
 import { images } from "@/lib/content";
 import { CommunityFeed } from "@/features/community";
 import { SessionCard } from "@/features/live";
@@ -241,11 +241,13 @@ export default function TeacherCourseScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Ambient />
       <StatusBar style="light" />
       <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
         <View style={{ height: 230 + insets.top }}>
           <Image source={images.covers[courseId]} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
-          <LinearGradient colors={["rgba(7,9,13,0.5)", "rgba(7,9,13,0.35)", c.bg]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={["rgba(7,9,13,0.5)", "rgba(7,10,18,0.45)", "rgba(7,10,18,0.96)"]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
+          <LinearGradient pointerEvents="none" colors={["rgba(7,10,18,0.96)", "rgba(7,10,18,0)"]} style={{ position: "absolute", left: 0, right: 0, bottom: -140, height: 140 }} />
           <View style={{ position: "absolute", top: insets.top + space.sm, left: space.lg }}>
             <IconButton name="chevron-left" label="Back" solid onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
           </View>
@@ -258,7 +260,7 @@ export default function TeacherCourseScreen() {
             <Txt variant="small" color={palette.mist} numberOfLines={1}>{course.description}</Txt>
           </View>
         </View>
-        <View style={{ backgroundColor: c.bg, paddingVertical: space.md, paddingHorizontal: space.xl, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.line }}>
+        <GlassBar style={{ paddingVertical: space.md, paddingHorizontal: space.xl }}>
           <Segmented
             value={tab}
             onChange={setTab}
@@ -270,7 +272,7 @@ export default function TeacherCourseScreen() {
               { value: "messages", label: "Messages", icon: "message-circle" },
             ]}
           />
-        </View>
+        </GlassBar>
         <View style={{ paddingHorizontal: space.xl, paddingTop: space.xl }}>
           {tab === "lessons" ? (
             <LessonsPanel courseId={courseId} />

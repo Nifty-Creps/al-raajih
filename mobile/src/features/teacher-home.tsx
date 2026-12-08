@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import { VerseCard } from "@/features/verse";
 import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -244,6 +245,9 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
         <ListRow first icon="user-check" iconColor={c.info} title="Private lessons" subtitle="One-to-one sessions and private learners" onPress={() => router.push("/teacher/private")} />
         {user?.role !== "student" ? <ListRow icon="user-plus" iconColor={c.success} title="Invite a teacher" subtitle="Add a colleague to the teaching team" onPress={() => setInviting(true)} /> : null}
       </ListGroup>
+
+      <Gap size={space.xl} />
+      <VerseCard compact />
 
       {inviting ? <InviteSheet onClose={() => setInviting(false)} /> : null}
       {picking ? <CoursePicker courses={list} action={picking} onClose={() => setPicking(null)} /> : null}

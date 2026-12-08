@@ -42,7 +42,7 @@ function ReplyBox({ post, onSent }: { post: CommunityPost; onSent: () => void })
           placeholderTextColor={c.faint}
           multiline
           maxLength={3000}
-          style={{ flex: 1, minHeight: 42, maxHeight: 120, borderRadius: 21, borderWidth: 1, borderColor: c.line, paddingHorizontal: space.lg, paddingTop: 11, paddingBottom: 11, color: c.text, fontFamily: fonts.body, fontSize: 15, backgroundColor: c.bg }}
+          style={{ flex: 1, minHeight: 42, maxHeight: 120, borderRadius: 21, borderWidth: 1, borderColor: c.line, paddingHorizontal: space.lg, paddingTop: 11, paddingBottom: 11, color: c.text, fontFamily: fonts.body, fontSize: 15, backgroundColor: c.sunken }}
         />
         <Pressable accessibilityRole="button" accessibilityLabel="Send reply" disabled={!body.trim() || reply.isPending} onPress={() => { tap(); void send(); }} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: body.trim() ? c.accent : c.raised, alignItems: "center", justifyContent: "center" }}>
           <Feather name="arrow-up" size={18} color={body.trim() ? c.onAccent : c.faint} />

@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import type { CourseId } from "@workspace/api-client-react";
 import { ToneProvider, useColors } from "@/components/theme";
-import { Button, CheckRow, Field, Gap, Headline, IconButton, Kicker, Notice, Txt } from "@/components/ui";
+import { Ambient, Button, CheckRow, Field, Gap, Headline, IconButton, Kicker, Notice, Txt } from "@/components/ui";
 import { images, publicCourses, tuhfatul, whatsappUrl } from "@/lib/content";
 import { courseAccents, fonts, palette, radius, space, tones } from "@/theme";
 
@@ -133,7 +133,9 @@ function TuhfatulPage() {
   return (
     <ToneProvider tone="paper">
       <StatusBar style="light" />
-      <ScrollView ref={scrollRef} style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Ambient />
+      <ScrollView ref={scrollRef} style={{ flex: 1, backgroundColor: "transparent" }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
         <Hero id="tuhfatul-atfaal" />
         <View style={{ padding: space.xl, gap: space.xl }}>
           <Txt variant="title">{tuhfatul.description}</Txt>
@@ -180,6 +182,7 @@ function TuhfatulPage() {
           </View>
         </View>
       </ScrollView>
+      </View>
     </ToneProvider>
   );
 }
@@ -193,7 +196,9 @@ function AnnouncementPage({ id }: { id: CourseId }) {
   return (
     <ToneProvider tone="night">
       <StatusBar style="light" />
-      <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Ambient />
+      <ScrollView style={{ flex: 1, backgroundColor: "transparent" }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
         <Hero id={id} />
         <View style={{ padding: space.xl, gap: space.xl }}>
           <View style={{ borderRadius: radius.xl, borderWidth: 1, borderColor: accent.deep, padding: space.xl, gap: space.lg, backgroundColor: c.surface }}>
@@ -225,6 +230,7 @@ function AnnouncementPage({ id }: { id: CourseId }) {
           <Txt variant="small" faint center>A message will be ready for you to review and send.</Txt>
         </View>
       </ScrollView>
+      </View>
     </ToneProvider>
   );
 }
