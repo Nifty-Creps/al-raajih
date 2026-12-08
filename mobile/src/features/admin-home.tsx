@@ -20,6 +20,7 @@ import { Avatar, Button, CheckRow, Chip, EmptyState, ErrorState, Field, Gap, Loa
 import { errorMessage } from "@/lib/api";
 import { radius, space } from "@/theme";
 import { HomeGreeting } from "./space-header";
+import { GlancePanel } from "./glance";
 import { Headline } from "@/components/ui";
 
 type Filter = "all" | "student" | "teacher" | "admin" | "inactive";
@@ -132,6 +133,8 @@ export function AdminHome() {
       student: all.filter((u) => u.role === "student" && !u.deactivatedAt).length,
       teacher: all.filter((u) => u.role === "teacher" && !u.deactivatedAt).length,
       inactive: all.filter((u) => u.deactivatedAt).length,
+      unverified: all.filter((u) => !u.deactivatedAt && !u.emailVerifiedAt).length,
+      unassigned: all.filter((u) => u.role === "student" && !u.deactivatedAt && !u.courseIds.length && !u.privateTeacher).length,
     }),
     [all],
   );
@@ -148,18 +151,21 @@ export function AdminHome() {
       <Headline lead="Institute" em="accounts." variant="display" />
       <Txt muted>Manage learners, teachers, course access and private-lesson assignments.</Txt>
       <Gap size={space.xl} />
-      <View style={{ flexDirection: "row", gap: space.md }}>
-        {[
-          ["Students", counts.student, "student"],
-          ["Teachers", counts.teacher, "teacher"],
-          ["Inactive", counts.inactive, "inactive"],
-        ].map(([label, value, key]) => (
-          <Pressable key={label as string} onPress={() => { tap(); setFilter(key as Filter); }} style={{ flex: 1, padding: space.lg, borderRadius: radius.lg, backgroundColor: filter === key ? c.raised : c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: filter === key ? c.accent : c.line }}>
-            <Txt variant="title">{value as number}</Txt>
-            <Txt variant="kicker" faint>{label as string}</Txt>
-          </Pressable>
-        ))}
-      </View>
+      <GlancePanel
+        title="Institute at a glance"
+        stats={[
+          { icon: "book-open", color: c.accent, value: counts.student, label: "Students", hint: "Active learners", active: filter === "student", onPress: () => setFilter(filter === "student" ? "all" : "student") },
+          { icon: "award", color: c.success, value: counts.teacher, label: "Teachers", hint: "Teaching team", active: filter === "teacher", onPress: () => setFilter(filter === "teacher" ? "all" : "teacher") },
+          { icon: "user-x", color: "#F28B7D", value: counts.inactive, label: "Inactive", hint: counts.inactive ? "Deactivated" : "None", active: filter === "inactive", onPress: () => setFilter(filter === "inactive" ? "all" : "inactive") },
+        ]}
+        focus={
+          counts.unverified
+            ? { text: `${counts.unverified} ${counts.unverified === 1 ? "account hasn’t" : "accounts haven’t"} verified their email yet`, icon: "mail" }
+            : counts.unassigned
+              ? { text: `${counts.unassigned} ${counts.unassigned === 1 ? "student has" : "students have"} no course access yet`, icon: "alert-circle", onPress: () => setFilter("student") }
+              : { text: "Every account is verified and assigned", icon: "check-circle" }
+        }
+      />
       <Gap size={space.lg} />
       <View style={{ flexDirection: "row", gap: space.md }}>
         <Button label="Add people" icon="user-plus" onPress={() => setCreating(true)} style={{ flex: 1 }} />

@@ -105,3 +105,16 @@ export function greeting(date = new Date()) {
   const h = date.getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
+
+/** Today's Hijri date (Umm al-Qura), e.g. "18 Jumada II 1448 AH". Empty when the runtime lacks the calendar. */
+export function hijriToday(date = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).formatToParts(date);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+    const year = get("year").replace(/\D/g, "");
+    if (!year || Number(year) > 1700) return "";
+    return `${get("day")} ${get("month")} ${year} AH`;
+  } catch {
+    return "";
+  }
+}

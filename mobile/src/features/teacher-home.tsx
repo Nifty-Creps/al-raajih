@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { VerseCard } from "@/features/verse";
+import { GlancePanel } from "@/features/glance";
 import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -17,12 +18,12 @@ import {
   type LiveSession,
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
-import { Button, EmptyState, ErrorState, Field, Gap, IconTile, ListGroup, ListRow, Notice, Screen, Section, Sheet, Skeleton, StatTile, Tappable, TopBar, Txt } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Field, Gap, IconTile, ListGroup, ListRow, Notice, Screen, Section, Sheet, Skeleton, Tappable, TopBar, Txt } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { images } from "@/lib/content";
 import { countdown, formatSessionTime } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
-import { accentFor, palette, radius, space } from "@/theme";
+import { accentFor, fonts, palette, radius, space } from "@/theme";
 import { ConversationList, useInbox } from "./inbox";
 import { HomeGreeting } from "./space-header";
 
@@ -130,6 +131,7 @@ function InviteSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+
 function useTeacherOverview(courses: Course[]) {
   const live = useQueries({ queries: courses.map((course) => ({ ...getListTeacherLiveSessionsQueryOptions({ courseId: course.id }), refetchInterval: 60_000 })) });
   const lessons = useQueries({ queries: courses.map((course) => getListTeacherLessonsQueryOptions({ courseId: course.id })) });
@@ -176,10 +178,23 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
       {standalone ? null : <HomeGreeting subtitle="Teacher studio" />}
       <Gap size={space.xl} />
 
-      <Animated.View entering={FadeInDown.duration(400)} style={{ flexDirection: "row", gap: space.sm }}>
-        <StatTile icon="message-circle" value={inbox.unread} label="Unread" color={c.accent} />
-        <StatTile icon="radio" value={overview.upcoming.length} label="Upcoming live" color="#F28B7D" />
-        <StatTile icon="edit-3" value={overview.drafts} label="Drafts" color={c.info} />
+      <Animated.View entering={FadeInDown.duration(400)}>
+        <GlancePanel
+          stats={[
+            { icon: "message-circle", color: c.accent, value: inbox.unread, label: "Unread", hint: inbox.unread ? "Reply now" : "All caught up", onPress: () => router.navigate("/inbox") },
+            { icon: "radio", color: "#F28B7D", value: overview.upcoming.length, label: "Live classes", hint: next ? countdown(next.session.startsAt, next.session.durationMinutes) : "None scheduled", onPress: next ? () => openStudio(next.course.id, "live") : undefined },
+            { icon: "edit-3", color: c.info, value: overview.drafts, label: "Drafts", hint: overview.drafts ? "Ready to publish" : "Nothing pending", onPress: list[0] ? () => (list.length === 1 ? openStudio(list[0].id, "lessons") : router.navigate("/courses")) : undefined },
+          ]}
+          focus={
+            inbox.unread
+              ? { text: `${inbox.unread} ${inbox.unread === 1 ? "learner is" : "learners are"} waiting for your reply`, icon: "corner-down-right", onPress: () => router.navigate("/inbox") }
+              : next
+                ? { text: `Next class: ${next.session.title} · ${countdown(next.session.startsAt, next.session.durationMinutes).toLowerCase()}`, icon: "radio", onPress: () => openStudio(next.course.id, "live") }
+                : overview.drafts && list[0]
+                  ? { text: `${overview.drafts} ${overview.drafts === 1 ? "lesson is" : "lessons are"} ready to finish and publish`, icon: "edit-3", onPress: () => openStudio(list[0].id, "lessons") }
+                  : null
+          }
+        />
       </Animated.View>
 
       {next ? (
