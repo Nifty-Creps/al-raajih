@@ -5,6 +5,7 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { sameOriginForMutations } from "./middlewares/sameOrigin";
+import { ensureDatabase } from "./lib/setup-database";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -34,6 +35,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+app.use("/api", ensureDatabase);
 app.use("/api", router);
 
 export default app;

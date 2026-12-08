@@ -1,4 +1,6 @@
--- Al-Raajih database for Supabase. Run once in the Supabase SQL editor (or via the Supabase connector).
+-- Al-Raajih database for Supabase. The API runs this automatically on first start when the
+-- tables are missing (see artifacts/api-server/src/lib/setup-database.ts); it can also be run by hand
+-- in the Supabase SQL editor.
 -- Generated from lib/db/src/schema with drizzle-kit export; later schema changes: pnpm --filter @workspace/db run push
 
 -- 1. Tables
@@ -278,5 +280,3 @@ ALTER TABLE "public"."private_lessons" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."private_lesson_conversations" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."private_lesson_messages" ENABLE ROW LEVEL SECURITY;
 
--- 3. Private bucket for course files (lesson resources and recordings).
-INSERT INTO storage.buckets (id, name, public) VALUES ('course-files', 'course-files', false) ON CONFLICT (id) DO NOTHING;

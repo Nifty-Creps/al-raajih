@@ -26,22 +26,24 @@ The iOS/Android apps call `https://al-raajih.vercel.app` (`mobile/app.json` → 
 
 ## One-time setup
 
-1. Create a Supabase project. In the SQL editor run `lib/db/supabase/setup.sql`
-   (tables, row-level security on every table, and the `course-files` bucket).
-2. In Vercel → Project → Settings → Environment Variables add:
+Easiest: in Vercel → the al-raajih project → **Storage** → **Create Database** → **Supabase**, and connect it
+to this project. That creates the Supabase project and adds `POSTGRES_URL`, `SUPABASE_URL` and
+`SUPABASE_SECRET_KEY` for you. On its first request the API creates the tables
+(`lib/db/supabase/setup.sql`, row-level security on every table) and the private `course-files` bucket.
+
+Then add these yourself in Vercel → Settings → Environment Variables, and redeploy:
 
 | Name | Value |
 | --- | --- |
-| `DATABASE_URL` | Supabase → Connect → **Transaction pooler** URI (port 6543), with the database password filled in |
-| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
-| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → secret key (`sb_secret_…`) or the legacy `service_role` key |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | e.g. Gmail: `smtp.gmail.com` / `465` / the Gmail address / a Google **app password** |
 | `EMAIL_FROM` | optional, e.g. `Al-Raajih Institute <you@gmail.com>` |
 | `ADMIN_EMAILS`, `TEACHER_EMAILS` | comma-separated, same as on Replit |
 
-3. Redeploy on Vercel.
+Without the Vercel integration, set `DATABASE_URL` (Supabase → Connect → Transaction pooler URI, port 6543),
+`SUPABASE_URL` and `SUPABASE_SECRET_KEY` (Project Settings → API Keys) by hand.
 
-Optional: `SUPABASE_STORAGE_BUCKET` (default `course-files`), `DATABASE_POOL_MAX`, `DATABASE_SSL` (`require` default, `verify`, `disable`).
+Optional: `SUPABASE_STORAGE_BUCKET` (default `course-files`), `DATABASE_POOL_MAX`, `DATABASE_SSL`
+(`require` default, `verify`, `disable`), `AUTO_SETUP_DATABASE=false` to skip automatic table creation.
 
 ## Limits to know
 

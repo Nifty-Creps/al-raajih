@@ -4,9 +4,11 @@ import * as schema from "./schema";
 
 const { Pool } = pg;
 
-if (!process.env.DATABASE_URL) {
+// DATABASE_URL, or POSTGRES_URL as set by Vercel's Supabase integration.
+const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+if (!databaseUrl) {
   throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
+    "DATABASE_URL (or POSTGRES_URL) must be set. Did you forget to provision a database?",
   );
 }
 
@@ -20,7 +22,9 @@ function poolConfig(connectionString: string): pg.PoolConfig {
   const url = new URL(connectionString);
   const isLocal = ["localhost", "127.0.0.1", "helium"].includes(url.hostname);
   const sslSetting = process.env.DATABASE_SSL ?? (isLocal ? "disable" : "require");
-  url.searchParams.delete("sslmode");
+  // Query options like sslmode or Supabase's "supa" marker would be sent to the
+  // server as settings; TLS is configured below instead.
+  url.search = "";
   return {
     connectionString: url.toString(),
     ssl: sslSetting === "disable" ? false : { rejectUnauthorized: sslSetting === "verify" },
@@ -29,7 +33,7 @@ function poolConfig(connectionString: string): pg.PoolConfig {
   };
 }
 
-export const pool = new Pool(poolConfig(process.env.DATABASE_URL));
+export const pool = new Pool(poolConfig(databaseUrl));
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";
