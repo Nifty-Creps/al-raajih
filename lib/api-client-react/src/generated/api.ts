@@ -1379,7 +1379,7 @@ export const getUpdateAdminUserUrl = (id: string,) => {
 }
 
 /**
- * @summary Change an account's role, study plan or status
+ * @summary Change an account's role or status
  */
 export const updateAdminUser = async (id: string,
     adminUserUpdate: AdminUserUpdate, options?: RequestInit): Promise<AdminUser> => {
@@ -1429,7 +1429,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateAdminUserMutationError = ErrorType<void>
 
     /**
- * @summary Change an account's role, study plan or status
+ * @summary Change an account's role or status
  */
 export const useUpdateAdminUser = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{id: string;data: BodyType<AdminUserUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}

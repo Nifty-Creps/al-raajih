@@ -365,7 +365,7 @@ paths:
     patch:
       operationId: updateAdminUser
       tags: [admin]
-      summary: Change an account's role, study plan or status
+      summary: Change an account's role or status
       requestBody:
         required: true
         content:
@@ -1436,12 +1436,8 @@ components:
           enum: [student, teacher, admin]
     AdminUser:
       type: object
-      required: [id, email, fullName, role, plan, isProtected, emailVerifiedAt, deactivatedAt, createdAt, courseIds, teachingCourseIds, teacherAssignments, privateTeacher]
+      required: [id, email, fullName, role, isProtected, emailVerifiedAt, deactivatedAt, createdAt, courseIds, teachingCourseIds, teacherAssignments, privateTeacher]
       properties:
-        plan:
-          anyOf:
-            - $ref: "#/components/schemas/StudyPlan"
-            - type: "null"
         isProtected:
           type: boolean
           description: True for the signed-in admin and for addresses on the server's admin list; these can't be changed or removed from the dashboard.
@@ -1537,19 +1533,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminStudentTeacherAssignmentInput"
-    StudyPlan:
-      type: string
-      enum: [essential, engaged, committed]
     AdminUserUpdate:
       type: object
       properties:
         role:
           type: string
           enum: [student, teacher, admin]
-        plan:
-          anyOf:
-            - $ref: "#/components/schemas/StudyPlan"
-            - type: "null"
         isActive:
           type: boolean
       additionalProperties: false

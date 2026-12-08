@@ -262,7 +262,6 @@ export const listAdminUsersResponsePrivateTeacherOneTeacherIdRegExp = new RegExp
 
 
 export const ListAdminUsersResponseItem = zod.object({
-  "plan": zod.union([zod.enum(['essential', 'engaged', 'committed']),zod.null()]),
   "isProtected": zod.boolean().describe('True for the signed-in admin and for addresses on the server\'s admin list; these can\'t be changed or removed from the dashboard.'),
   "id": zod.string().regex(listAdminUsersResponseIdRegExp),
   "email": zod.string().max(listAdminUsersResponseEmailMax).regex(listAdminUsersResponseEmailRegExp),
@@ -371,7 +370,7 @@ export const CreateAdminTeacherResponse = zod.object({
 
 
 /**
- * @summary Change an account's role, study plan or status
+ * @summary Change an account's role or status
  */
 export const updateAdminUserPathIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 
@@ -382,7 +381,6 @@ export const UpdateAdminUserParams = zod.object({
 
 export const UpdateAdminUserBody = zod.object({
   "role": zod.enum(['student', 'teacher', 'admin']).optional(),
-  "plan": zod.union([zod.enum(['essential', 'engaged', 'committed']),zod.null()]).optional(),
   "isActive": zod.boolean().optional()
 })
 
@@ -396,7 +394,6 @@ export const updateAdminUserResponsePrivateTeacherOneTeacherIdRegExp = new RegEx
 
 
 export const UpdateAdminUserResponse = zod.object({
-  "plan": zod.union([zod.enum(['essential', 'engaged', 'committed']),zod.null()]),
   "isProtected": zod.boolean().describe('True for the signed-in admin and for addresses on the server\'s admin list; these can\'t be changed or removed from the dashboard.'),
   "id": zod.string().regex(updateAdminUserResponseIdRegExp),
   "email": zod.string().max(updateAdminUserResponseEmailMax).regex(updateAdminUserResponseEmailRegExp),

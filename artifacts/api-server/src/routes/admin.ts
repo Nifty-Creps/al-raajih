@@ -40,7 +40,6 @@ import {
   privateStudentAssignmentsTable,
   teacherInvitationsTable,
 } from "@workspace/db";
-import type { StudyPlan } from "@workspace/api-zod";
 import { and, asc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { authRateLimit } from "../middlewares/authRateLimit";
 import { getAuthenticatedUser, hashOpaqueToken, isAdminEmail, isEmailVerificationBypassed, makeOpaqueToken, normalizeEmail } from "../lib/auth";
@@ -52,12 +51,6 @@ import type { CourseId } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 const ACCOUNT_INVITATION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
-
-const STUDY_PLANS: readonly StudyPlan[] = ["essential", "engaged", "committed"];
-
-function studyPlan(value: string | null): StudyPlan | null {
-  return STUDY_PLANS.includes(value as StudyPlan) ? (value as StudyPlan) : null;
-}
 
 /** The signed-in admin and anyone on the ADMIN_EMAILS list can't be changed or removed from the dashboard. */
 function isProtectedAccount(user: { id: string; email: string }, actorId: string): boolean {
@@ -77,7 +70,6 @@ function adminUserOutput(
     email: user.email,
     fullName: user.fullName,
     role: user.role,
-    plan: studyPlan(user.plan),
     isProtected: isProtectedAccount(user, actorId),
     emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
     deactivatedAt: user.deactivatedAt?.toISOString() ?? null,
@@ -521,7 +513,7 @@ router.patch("/admin/users/:id", async (request, response): Promise<void> => {
 
   const parsedBody = UpdateAdminUserBody.safeParse(request.body);
   if (!parsedBody.success || Object.keys(parsedBody.data ?? {}).length === 0) {
-    response.status(400).json({ error: "Choose a role, study plan or account status change." });
+    response.status(400).json({ error: "Choose a role or account status change." });
     return;
   }
   const actorId = response.locals.adminId as string;
@@ -539,7 +531,6 @@ router.patch("/admin/users/:id", async (request, response): Promise<void> => {
 
     const updates: Partial<typeof authUsersTable.$inferInsert> = {};
     if (parsedBody.data.role !== undefined) updates.role = parsedBody.data.role;
-    if (parsedBody.data.plan !== undefined) updates.plan = parsedBody.data.plan;
     if (parsedBody.data.isActive === true) updates.deactivatedAt = null;
     if (parsedBody.data.isActive === false) updates.deactivatedAt = current.deactivatedAt ?? new Date();
     if (parsedBody.data.role !== undefined && parsedBody.data.role !== current.role) {

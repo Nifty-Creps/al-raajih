@@ -6,10 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AdminUserUpdateRole } from './adminUserUpdateRole';
-import type { StudyPlan } from './studyPlan';
 
 export interface AdminUserUpdate {
   role?: AdminUserUpdateRole;
-  plan?: StudyPlan | null;
   isActive?: boolean;
 }

@@ -16,20 +16,13 @@ import {
   useUpdateAdminUserTeacherAssignments,
   type AdminUser,
   type CourseId,
-  type StudyPlan,
 } from "@workspace/api-client-react";
 import { router } from "expo-router";
 import { useColors } from "@/components/theme";
 import { Avatar, Button, Card, CheckRow, Chip, EmptyState, Field, Gap, Loading, Notice, OptionList, Screen, Segmented, TopBar, Txt } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { COURSE_TITLES, plans } from "@/lib/content";
+import { COURSE_TITLES } from "@/lib/content";
 import { space } from "@/theme";
-
-const PLAN_OPTIONS: { value: StudyPlan; label: string; description: string }[] = (["essential", "engaged", "committed"] as const).map((value, i) => ({
-  value,
-  label: plans[i]?.title ?? value,
-  description: plans[i]?.pace ?? "",
-}));
 
 function Section({ title, copy, children }: { title: string; copy?: string; children: React.ReactNode }) {
   return (
@@ -61,7 +54,6 @@ export default function AdminUserScreen() {
   const [access, setAccess] = useState<CourseId[]>([]);
   const [assignments, setAssignments] = useState<Partial<Record<CourseId, string>>>({});
   const [privateTeacher, setPrivateTeacher] = useState<string>("none");
-  const [plan, setPlan] = useState<StudyPlan | "none">("none");
   const [assignCourse, setAssignCourse] = useState<CourseId | null>(null);
   const [assignStudent, setAssignStudent] = useState<string | null>(null);
   const [studentSearch, setStudentSearch] = useState("");
@@ -73,7 +65,6 @@ export default function AdminUserScreen() {
     setAccess(user.role === "teacher" ? user.teachingCourseIds : user.courseIds);
     setAssignments(Object.fromEntries(user.teacherAssignments.map((a) => [a.courseId, a.teacherId])));
     setPrivateTeacher(user.privateTeacher?.teacherId ?? "none");
-    setPlan(user.plan ?? "none");
     setAssignCourse((current) => current ?? user.teachingCourseIds[0] ?? null);
   }, [user]);
 
@@ -123,7 +114,6 @@ export default function AdminUserScreen() {
         <View style={{ flexDirection: "row", gap: 6 }}>
           <Chip label={user.role} tone="accent" />
           <Chip label={user.emailVerifiedAt ? "Verified" : "Unverified"} tone={user.emailVerifiedAt ? "success" : "neutral"} />
-          {user.plan ? <Chip label={PLAN_OPTIONS.find((p) => p.value === user.plan)?.label ?? user.plan} tone="info" icon="layers" /> : null}
           {inactive ? <Chip label="Inactive" tone="danger" /> : null}
         </View>
         <Txt variant="small" faint>Joined {new Date(user.createdAt).toLocaleDateString()}</Txt>
@@ -147,13 +137,6 @@ export default function AdminUserScreen() {
               options={[{ value: "student", label: "Student" }, { value: "teacher", label: "Teacher" }, { value: "admin", label: "Admin" }]}
             />
           </Section>
-
-          {user.role === "student" ? (
-            <Section title="Study plan" copy="Which plan this student is on. It shows on their account in this list.">
-              <OptionList options={[{ value: "none" as const, label: "No plan set", description: "" }, ...PLAN_OPTIONS]} value={plan} onChange={setPlan} />
-              <Button compact kind="secondary" label="Save study plan" loading={updateUser.isPending} onPress={() => void run("Study plan saved.", () => updateUser.mutateAsync({ id: user.id, data: { plan: plan === "none" ? null : plan } }))} />
-            </Section>
-          ) : null}
 
           {user.role === "teacher" ? (
             <Section title="Students" copy="Students this teacher looks after, by course. Assigning a student here also gives them the course if they don’t have it.">

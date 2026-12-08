@@ -94,7 +94,6 @@ export * from './quizQuestionType';
 export * from './signUpInput';
 export * from './studentLessonContent';
 export * from './studentQuizQuestion';
-export * from './studyPlan';
 export * from './teacherInvitationInput';
 export * from './teacherInvitationReceipt';
 export * from './teacherLesson';

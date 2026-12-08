@@ -11,19 +11,11 @@ import { storageBucket, supabaseAdmin } from "./supabase";
  */
 let ready: Promise<void> | null = null;
 
-/** Small additive changes for databases created before a column existed. Safe to run every start. */
-async function upgradeTables(client: { query: (sql: string) => Promise<unknown> }): Promise<void> {
-  await client.query('ALTER TABLE "auth_users" ADD COLUMN IF NOT EXISTS "plan" text');
-}
-
 async function createTablesIfMissing(): Promise<void> {
   const client = await pool.connect();
   try {
     const { rows } = await client.query<{ t: string | null }>("select to_regclass('public.auth_users')::text as t");
-    if (rows[0]?.t) {
-      await upgradeTables(client);
-      return;
-    }
+    if (rows[0]?.t) return;
     await client.query("BEGIN");
     try {
       await client.query("select pg_advisory_xact_lock(727001)");
