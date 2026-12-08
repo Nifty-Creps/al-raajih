@@ -14,15 +14,16 @@ import {
   type StudentQuizQuestion,
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
-import { Button, Card, Chip, EmptyState, ErrorState, Field, Gap, IconButton, IconTile, Loading, Notice, Screen, Sheet, TopBar, Txt, success, tap } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorState, Field, Gap, IconButton, IconTile, Loading, Notice, Screen, Segmented, TopBar, Txt, success, tap } from "@/components/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { lessonIcon } from "@/features/course-progress";
-import { YouTube } from "@/components/youtube";
+import { LessonVideo } from "@/components/lesson-video";
+import { readJson, writeJson } from "@/lib/storage";
 import { useLessonNote, useProgress } from "@/features/progress";
 import { errorMessage } from "@/lib/api";
 import { youtubeId } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
-import { accentFor, fonts, radius, space } from "@/theme";
+import { accentFor, fonts, palette, radius, space } from "@/theme";
 
 function Quiz({ lesson }: { lesson: CourseLesson }) {
   const c = useColors();
@@ -151,8 +152,83 @@ function Notes({ lessonId }: { lessonId: number }) {
   );
 }
 
+function useVideoPosition(userId: string | undefined, lessonId: number) {
+  const key = `al-raajih:videopos:${userId ?? "anon"}:${lessonId}`;
+  const [start, setStart] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    void readJson<{ t: number; d: number } | null>(key, null).then((v) => live && setStart(v && v.d && v.t < v.d - 15 ? v.t : 0));
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return {
+    start,
+    save: (t: number, d: number) => void writeJson(key, { t, d }),
+    clear: () => void writeJson(key, null),
+  };
+}
+
+type PlayerTab = "overview" | "lessons" | "notes";
+
+function UpNext({ next, onPlay, onCancel }: { next: CourseLesson; onPlay: () => void; onCancel: () => void }) {
+  const [left, setLeft] = useState(6);
+  useEffect(() => {
+    if (left <= 0) {
+      onPlay();
+      return;
+    }
+    const t = setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left]);
+  return (
+    <Animated.View entering={FadeIn.duration(250)} style={{ position: "absolute", inset: 0, backgroundColor: "rgba(7,10,18,0.88)", alignItems: "center", justifyContent: "center", padding: space.xl, gap: space.sm }}>
+      <Txt variant="kicker" accent>Up next · {left}s</Txt>
+      <Txt variant="heading" center numberOfLines={2} color={palette.ivory}>{next.title}</Txt>
+      <View style={{ flexDirection: "row", gap: space.sm, marginTop: space.sm }}>
+        <Button label="Cancel" kind="secondary" compact onPress={onCancel} />
+        <Button label="Play now" icon="play" compact onPress={onPlay} />
+      </View>
+    </Animated.View>
+  );
+}
+
+function LessonList({ lessons, currentId, completed, onOpen }: { lessons: CourseLesson[]; currentId: number; completed: number[]; onOpen: (l: CourseLesson) => void }) {
+  const c = useColors();
+  return (
+    <View style={{ gap: 2 }}>
+      {lessons.map((l, i) => {
+        const current = l.id === currentId;
+        const done = completed.includes(l.id);
+        const newUnit = i === 0 || lessons[i - 1].unit !== l.unit;
+        return (
+          <View key={l.id}>
+            {newUnit ? <Txt variant="kicker" faint style={{ marginTop: i ? space.lg : 0, marginBottom: space.sm }}>{l.unit || "Lessons"}</Txt> : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: current }}
+              accessibilityLabel={`Lesson ${i + 1}: ${l.title}${done ? ", completed" : ""}`}
+              onPress={() => { if (!current) { tap(); onOpen(l); } }}
+              style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 12, paddingHorizontal: space.md, borderRadius: radius.lg, backgroundColor: current ? c.accentSoft : pressed ? c.raised : "transparent", borderWidth: 1, borderColor: current ? "rgba(227,194,125,0.35)" : "transparent" }]}
+            >
+              <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: done ? c.success : current ? c.accent : "transparent", borderWidth: done || current ? 0 : 1, borderColor: c.lineStrong }}>
+                {done ? <Feather name="check" size={15} color={palette.goldInk} /> : current ? <Feather name="play" size={13} color={palette.goldInk} style={{ marginLeft: 2 }} /> : <Txt variant="caption" muted style={{ fontFamily: fonts.bodyBold }}>{i + 1}</Txt>}
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt variant="bodyStrong" numberOfLines={2} color={current ? c.text : done ? c.muted : c.text}>{l.title}</Txt>
+                <Txt variant="caption" faint>{[l.type.charAt(0).toUpperCase() + l.type.slice(1), l.duration].filter(Boolean).join(" · ")}</Txt>
+              </View>
+            </Pressable>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export default function LessonScreen() {
-  const { courseId, lessonId } = useLocalSearchParams<{ courseId: CourseId; lessonId: string }>();
+  const { courseId, lessonId, autoplay } = useLocalSearchParams<{ courseId: CourseId; lessonId: string; autoplay?: string }>();
   const c = useColors();
   const insets = useSafeAreaInsets();
   const params = { courseId };
@@ -162,10 +238,13 @@ export default function LessonScreen() {
   const position = lessons.findIndex((l) => String(l.id) === lessonId);
   const lesson = lessons[position];
   const { completed, toggle } = useProgress(user?.id, courseId);
-  const [notesOpen, setNotesOpen] = useState(false);
+  const [tab, setTab] = useState<PlayerTab>("overview");
+  const [ended, setEnded] = useState(false);
   const accent = accentFor(courseId);
+  const video = useVideoPosition(user?.id, Number(lessonId));
 
-  const go = (target: CourseLesson) => router.replace({ pathname: "/learn/[courseId]/[lessonId]", params: { courseId, lessonId: String(target.id) } });
+  const go = (target: CourseLesson, play = false) =>
+    router.replace({ pathname: "/learn/[courseId]/[lessonId]", params: { courseId, lessonId: String(target.id), ...(play ? { autoplay: "1" } : {}) } });
   const close = () => (router.canGoBack() ? router.back() : router.replace({ pathname: "/learn/[courseId]", params: { courseId } }));
 
   if (query.isLoading) return <Screen header={<TopBar title="Lesson" />}><Loading label="Opening lesson…" /></Screen>;
@@ -177,14 +256,18 @@ export default function LessonScreen() {
   const prev = lessons[position - 1];
   const next = lessons[position + 1];
 
-  const completeAndContinue = () => {
-    if (!done) {
+  const markDone = () => {
+    if (!completed.includes(lesson.id)) {
       toggle(lesson.id);
       success();
     }
-    if (next) go(next);
+  };
+  const completeAndContinue = () => {
+    markDone();
+    if (next) go(next, true);
     else close();
   };
+  const meta = [lesson.type.charAt(0).toUpperCase() + lesson.type.slice(1), lesson.duration].filter(Boolean).join(" · ");
 
   return (
     <Screen
@@ -192,19 +275,30 @@ export default function LessonScreen() {
       edges={["top"]}
       header={
         <View>
-          <TopBar
-            backIcon="x"
-            onBack={close}
-            title={lesson.unit}
-            subtitle={`Lesson ${position + 1} of ${lessons.length}`}
-            transparent
-            right={<IconButton name="edit-3" label="Private notes" onPress={() => setNotesOpen(true)} color={c.accent} />}
-          />
-          <View style={{ flexDirection: "row", gap: 3, paddingHorizontal: space.xl, paddingBottom: space.sm }}>
+          <TopBar backIcon="x" onBack={close} title={lesson.unit} subtitle={`Lesson ${position + 1} of ${lessons.length}`} transparent />
+          <View style={{ flexDirection: "row", gap: 3, paddingHorizontal: space.xl, paddingBottom: space.md }}>
             {lessons.map((l, i) => (
               <View key={l.id} style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: i === position ? c.text : completed.includes(l.id) ? accent.accent : "rgba(255,255,255,0.1)" }} />
             ))}
           </View>
+          {videoId && video.start !== null ? (
+            <View>
+              <LessonVideo
+                key={lesson.id}
+                id={videoId}
+                title={lesson.title}
+                autoplay={autoplay === "1"}
+                start={video.start}
+                onProgress={(t, d) => video.save(t, d)}
+                onEnded={() => {
+                  video.clear();
+                  markDone();
+                  if (next) setEnded(true);
+                }}
+              />
+              {ended && next ? <UpNext next={next} onPlay={() => go(next, true)} onCancel={() => setEnded(false)} /> : null}
+            </View>
+          ) : null}
         </View>
       }
       footer={
@@ -222,58 +316,54 @@ export default function LessonScreen() {
         </View>
       }
     >
-      <Animated.View key={lesson.id} entering={FadeIn.duration(300)} style={{ paddingTop: space.lg, gap: space.md }}>
-        <View style={{ flexDirection: "row", gap: space.sm, alignItems: "center", flexWrap: "wrap" }}>
-          <Chip label={lesson.type} color={accent.accent} icon={lessonIcon[lesson.type]} />
-          {lesson.duration ? <Chip label={lesson.duration} icon="clock" /> : null}
-          {done ? <Chip label="Completed" tone="success" icon="check" /> : null}
+      <Animated.View key={lesson.id} entering={FadeIn.duration(300)} style={{ paddingTop: videoId ? space.lg : space.sm, gap: 6 }}>
+        <Txt variant="title" style={{ fontSize: 24, lineHeight: 30 }}>{lesson.title}</Txt>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Feather name={lessonIcon[lesson.type]} size={13} color={accent.accent} />
+          <Txt variant="small" faint>{meta}</Txt>
+          {done ? <Txt variant="small" color={c.success}>· Completed</Txt> : null}
         </View>
-        <Txt variant="display">{lesson.title}</Txt>
       </Animated.View>
+      <Gap size={space.lg} />
+      <Segmented
+        scroll={false}
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: "overview", label: "Overview" },
+          { value: "lessons", label: `Lessons · ${lessons.length}` },
+          { value: "notes", label: "Notes" },
+        ]}
+      />
       <Gap size={space.xl} />
-      {videoId ? (
-        <View style={{ borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: c.line }}>
-          <YouTube id={videoId} title={lesson.title} />
-        </View>
-      ) : null}
-      {videoId ? <Gap size={space.xl} /> : null}
-      <View style={{ gap: space.xl }}>
-        {lesson.content.body ? (
-          <Txt style={{ fontSize: 17.5, lineHeight: 30, color: "#E4E0D6" }} selectable>{lesson.content.body}</Txt>
-        ) : lesson.type !== "quiz" ? (
-          <Txt muted>Your teacher hasn’t added lesson notes yet. Return here soon for more guidance.</Txt>
-        ) : null}
-        {lesson.type === "quiz" ? <Quiz key={lesson.id} lesson={lesson} /> : null}
-        {lesson.url && (lesson.type === "resource" || (lesson.type === "video" && !videoId) || lesson.type === "practice" || lesson.type === "reading") ? (
-          <Card onPress={() => void WebBrowser.openBrowserAsync(lesson.url)} accessibilityLabel={lesson.content.linkLabel || "Open course resource"}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-              <IconTile name={lesson.type === "video" ? "play" : "external-link"} color={accent.accent} />
-              <View style={{ flex: 1 }}>
-                <Txt variant="bodyStrong">{lesson.content.linkLabel || (lesson.type === "video" ? "Watch video" : "Open course resource")}</Txt>
-                <Txt variant="caption" faint numberOfLines={1}>{lesson.url}</Txt>
+      {tab === "overview" ? (
+        <View style={{ gap: space.xl }}>
+          {lesson.content.body ? (
+            <Txt style={{ fontSize: 17, lineHeight: 29, color: "#E4E0D6" }} selectable>{lesson.content.body}</Txt>
+          ) : lesson.type !== "quiz" ? (
+            <Txt muted>Your teacher hasn’t added lesson notes yet.</Txt>
+          ) : null}
+          {lesson.type === "quiz" ? <Quiz key={lesson.id} lesson={lesson} /> : null}
+          {lesson.url && (lesson.type === "resource" || (lesson.type === "video" && !videoId) || lesson.type === "practice" || lesson.type === "reading") ? (
+            <Card onPress={() => void WebBrowser.openBrowserAsync(lesson.url)} accessibilityLabel={lesson.content.linkLabel || "Open course resource"}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+                <IconTile name={lesson.type === "video" ? "play" : "book-open"} color={accent.accent} />
+                <View style={{ flex: 1 }}>
+                  <Txt variant="bodyStrong">{lesson.content.linkLabel || (lesson.type === "video" ? "Watch video" : "Open lesson material")}</Txt>
+                  <Txt variant="caption" faint numberOfLines={1}>Opens inside the app</Txt>
+                </View>
+                <Feather name="chevron-right" size={18} color={c.faint} />
               </View>
-              <Feather name="arrow-up-right" size={18} color={c.faint} />
-            </View>
-          </Card>
-        ) : null}
-        <Card onPress={() => setNotesOpen(true)} accessibilityLabel="Open private notes">
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-            <IconTile name="edit-3" />
-            <View style={{ flex: 1 }}>
-              <Txt variant="bodyStrong">Private notes</Txt>
-              <Txt variant="small" muted>Reflections and questions, saved on this device.</Txt>
-            </View>
-            <Feather name="chevron-right" size={18} color={c.faint} />
-          </View>
-        </Card>
-        {done ? <Button label="Mark as not done" kind="ghost" compact icon="rotate-ccw" color={c.muted} onPress={() => toggle(lesson.id)} /> : null}
-      </View>
+            </Card>
+          ) : null}
+          {done ? <Button label="Mark as not done" kind="ghost" compact icon="rotate-ccw" color={c.muted} onPress={() => toggle(lesson.id)} /> : null}
+        </View>
+      ) : tab === "lessons" ? (
+        <LessonList lessons={lessons} currentId={lesson.id} completed={completed} onOpen={(l) => go(l)} />
+      ) : (
+        <Notes lessonId={lesson.id} />
+      )}
       <Gap size={insets.bottom} />
-      {notesOpen ? (
-        <Sheet visible onClose={() => setNotesOpen(false)} kicker={lesson.title} title="Private notes">
-          <Notes lessonId={lesson.id} />
-        </Sheet>
-      ) : null}
     </Screen>
   );
 }
