@@ -200,7 +200,6 @@ export function HeroCard() {
   const p = useSite();
   return (
     <View style={{ paddingHorizontal: PAD + 4, paddingTop: 34, paddingBottom: 6 }}>
-      <Image source={images.emblem} tintColor={p.accent} style={{ position: "absolute", right: -30, top: 0, width: 210, height: 236, opacity: p.light ? 0.07 : 0.06 }} contentFit="contain" />
       <Animated.View entering={FadeInDown.duration(600).delay(60)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <View style={{ width: 22, height: 1, backgroundColor: p.accent }} />
         <Text style={mono(p.muted, 9)}>Explore the study roadmap</Text>
