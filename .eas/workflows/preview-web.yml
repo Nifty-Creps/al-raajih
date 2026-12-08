@@ -1,0 +1,16 @@
+name: Web preview
+
+# Builds the Expo app in mobile/ for the web and publishes it to Expo Hosting
+# at the "preview" alias. Start it from expo.dev or with `eas workflow:run preview-web.yml`.
+jobs:
+  deploy_web:
+    name: Deploy web preview
+    runs_on: linux-medium
+    steps:
+      - uses: eas/checkout
+      - name: Install
+        run: cd mobile && npm ci
+      - name: Export web
+        run: cd mobile && npx expo export --platform web
+      - name: Deploy
+        run: cd mobile && npx eas-cli@latest deploy --alias preview --non-interactive

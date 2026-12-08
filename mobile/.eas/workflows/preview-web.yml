@@ -1,8 +1,0 @@
-name: Web preview
-
-jobs:
-  deploy_web:
-    name: Deploy web preview
-    type: deploy
-    params:
-      alias: preview
