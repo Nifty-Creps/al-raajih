@@ -15,7 +15,8 @@ export const authUsersTable = pgTable("auth_users", {
   id: uuid("id").defaultRandom().primaryKey(),
   email: text("email").notNull().unique(),
   fullName: text("full_name").notNull(),
-  passwordHash: text("password_hash").notNull(),
+  /** Pre-Supabase password hash. Cleared once the account moves to Supabase Auth. */
+  passwordHash: text("password_hash"),
   role: courseUserRole("role").notNull().default("student"),
   emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
   deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
