@@ -184,7 +184,7 @@ export function Marquee() {
 
 /* ------------------------------------------------------------- Paths */
 
-function PathTile({ title, arabic, stages, onPress, tint }: { title: string; arabic: string; stages: string; onPress: () => void; tint: readonly [string, string] }) {
+function PathTile({ title, stages, onPress, tint }: { title: string; stages: string; onPress: () => void; tint: readonly [string, string] }) {
   const c = useColors();
   return (
     <Pressable
@@ -199,11 +199,13 @@ function PathTile({ title, arabic, stages, onPress, tint }: { title: string; ara
       <LinearGradient colors={tint} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={{ flex: 1, padding: space.lg, justifyContent: "space-between" }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.4, color: c.muted }}>{stages}</Text>
+          <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.4, color: c.muted }}>STAGES</Text>
           <Feather name="arrow-up-right" size={18} color={c.text} />
         </View>
-        <Text style={{ fontFamily: fonts.arabic, fontSize: 40, lineHeight: 64, color: c.accent, textAlign: "right" }}>{arabic}</Text>
-        <Txt variant="title">{title}</Txt>
+        <View style={{ flex: 1, justifyContent: "flex-end", gap: 6 }}>
+          <Text style={{ fontFamily: fonts.displayItalic, fontSize: 56, lineHeight: 60, letterSpacing: -1.5, color: c.accent }}>{stages.slice(0, 2)}</Text>
+          <Txt variant="title">{title}</Txt>
+        </View>
       </View>
     </Pressable>
   );
@@ -216,8 +218,8 @@ export function Paths() {
   const b = light ? (["#FFFFFF", "#E6EDE6"] as const) : (["rgba(130,214,178,0.12)", "rgba(130,214,178,0.02)"] as const);
   return (
     <View style={{ flexDirection: "row", gap: space.md }}>
-      <PathTile title="Qur’an" arabic="القرآن" stages="07 STAGES" tint={a} onPress={() => router.navigate({ pathname: "/roadmap", params: { path: "quran" } })} />
-      <PathTile title="Arabic" arabic="العربية" stages="03 STAGES" tint={b} onPress={() => router.navigate({ pathname: "/roadmap", params: { path: "arabic" } })} />
+      <PathTile title="Qur’an" stages="07 STAGES" tint={a} onPress={() => router.navigate({ pathname: "/roadmap", params: { path: "quran" } })} />
+      <PathTile title="Arabic" stages="03 STAGES" tint={b} onPress={() => router.navigate({ pathname: "/roadmap", params: { path: "arabic" } })} />
     </View>
   );
 }
