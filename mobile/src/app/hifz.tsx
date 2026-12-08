@@ -50,9 +50,9 @@ function SurahSheet({ surah, onClose }: { surah: Surah; onClose: () => void }) {
       </View>
       <Button label="Read & listen" icon="headphones" kind="soft" onPress={() => setReading(true)} />
       {isCurrent ? (
-        <Notice tone="success">This is your current sabaq sūrah.</Notice>
+        <Notice tone="success">This is the sūrah for your current lesson.</Notice>
       ) : (
-        <Button label="Make this my sabaq sūrah" icon="bookmark" onPress={() => { h.setCurrent(surah.number); onClose(); }} />
+        <Button label="Make this my lesson sūrah" icon="bookmark" onPress={() => { h.setCurrent(surah.number); onClose(); }} />
       )}
       {reading ? <PortionSheet surah={surah.number} from={1} to={surah.ayahs} title="Read & listen" onClose={() => setReading(false)} /> : null}
     </Sheet>
@@ -75,7 +75,7 @@ function SurahRow({ surah, first, onPress }: { surah: Surah; first: boolean; onP
       <View style={{ flex: 1, gap: 4 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Txt variant="bodyStrong" numberOfLines={1}>{surah.name}</Txt>
-          {current ? <View style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, backgroundColor: c.accentSoft }}><Txt variant="caption" accent style={{ fontSize: 10.5 }}>Sabaq</Txt></View> : null}
+          {current ? <View style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, backgroundColor: c.accentSoft }}><Txt variant="caption" accent style={{ fontSize: 10.5 }}>Lesson</Txt></View> : null}
         </View>
         {done && !complete ? <ProgressBar value={(done / surah.ayahs) * 100} height={3} /> : <Txt variant="caption" faint>{complete ? "Memorised" : `${surah.ayahs} āyāt`}</Txt>}
       </View>
@@ -137,7 +137,7 @@ export default function HifzScreen() {
         {span.surahs.map((n, i) => <SurahRow key={n} surah={SURAHS[n - 1]} first={i === 0} onPress={() => setOpen(SURAHS[n - 1])} />)}
       </Glass>
       <Txt variant="caption" faint style={{ marginTop: space.md }}>
-        Progress is saved on this device. Tap a sūrah to update it, or tick today’s sabaq to add your new āyāt automatically.
+        Progress is saved on this device. Tap a sūrah to update it, or tick today’s lesson to add your new āyāt automatically.
       </Txt>
       {open ? <SurahSheet surah={open} onClose={() => setOpen(null)} /> : null}
     </Screen>

@@ -112,12 +112,11 @@ export function MilestoneTrack() {
   );
 }
 
-const PARTS: { part: Part; title: string; arabic: string; hint: string; icon: React.ComponentProps<typeof Feather>["name"]; color: string }[] = [
-  { part: "sabaq", title: "Sabaq", arabic: "سبق", hint: "New memorisation", icon: "plus-circle", color: GOLD },
-  { part: "sabqi", title: "Sabqī", arabic: "سبقي", hint: "Recent revision", icon: "rotate-ccw", color: TEAL },
-  { part: "manzil", title: "Manzil", arabic: "منزل", hint: "Older revision", icon: "repeat", color: "#8FB7EA" },
+const PARTS: { part: Part; title: string; hint: string; icon: React.ComponentProps<typeof Feather>["name"]; color: string }[] = [
+  { part: "sabaq", title: "Lesson", hint: "New memorisation", icon: "plus-circle", color: GOLD },
+  { part: "sabqi", title: "Close lesson", hint: "Recent lessons", icon: "rotate-ccw", color: TEAL },
+  { part: "manzil", title: "Revision", hint: "Older portions", icon: "repeat", color: "#8FB7EA" },
 ];
-
 /** Today's three-part plan as a checklist. Ticking the sabaq adds the new āyāt to your progress. */
 export function TodayPlan({ compact }: { compact?: boolean }) {
   const c = useColors();
@@ -164,13 +163,11 @@ export function TodayPlan({ compact }: { compact?: boolean }) {
               <Pressable accessibilityRole="button" accessibilityLabel={`Read and listen to ${p.title}`} hitSlop={8} onPress={() => { tap(); setReading(p.part); }} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? c.raised : c.surface, borderWidth: 1, borderColor: c.line }]}>
                 <Feather name="headphones" size={15} color={p.color} />
               </Pressable>
-            ) : !compact ? (
-              <Txt variant="arabic" color={`${p.color}AA`} style={{ fontSize: 18, lineHeight: 28 }}>{p.arabic}</Txt>
             ) : null}
           </Pressable>
         );
       })}
-      {range && reading ? <PortionSheet surah={range.surah} from={range.from} to={range.to} title={reading === "sabaq" ? "Today’s sabaq" : "Today’s sabqī"} onClose={() => setReading(null)} /> : null}
+      {range && reading ? <PortionSheet surah={range.surah} from={range.from} to={range.to} title={reading === "sabaq" ? "Today’s lesson" : "Today’s close lesson"} onClose={() => setReading(null)} /> : null}
     </Glass>
   );
 }
@@ -250,7 +247,7 @@ export function HifzTodayCard() {
             <Txt variant="kicker" accent>Hifz</Txt>
             {h.streak ? <Txt variant="caption" color="#F2A65A">· {h.streak}-day streak</Txt> : null}
           </View>
-          <Txt variant="heading" numberOfLines={1} style={{ fontSize: 17 }}>{done === 3 ? "Today’s portion is done" : `Sabaq: ${h.plan.sabaq}`}</Txt>
+          <Txt variant="heading" numberOfLines={1} style={{ fontSize: 17 }}>{done === 3 ? "Today’s portion is done" : `Lesson: ${h.plan.sabaq}`}</Txt>
           <Txt variant="small" faint numberOfLines={1}>{h.percent < 1 ? h.memorisedAyahs : h.percent.toFixed(1) + "%"}{h.percent < 1 ? " āyāt memorised" : " of the Qur’an memorised"}</Txt>
         </View>
         <Feather name="chevron-right" size={18} color={c.faint} />

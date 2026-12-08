@@ -5,7 +5,8 @@ import { JUZ, juzMemorised, SURAHS, TOTAL_AYAHS } from "@/lib/quran";
 
 /**
  * Hifz progress, kept on this device per signed-in learner. The three daily parts follow the
- * classical system: sabaq (new memorisation), sabqī (recent revision), manzil (older revision).
+ * classical system, named in the app as Lesson (sabaq, new memorisation), Close lesson (sabqī,
+ * recent lessons) and Revision (manzil, older portions).
  */
 export type Part = "sabaq" | "sabqi" | "manzil";
 export type DayLog = { sabaq?: boolean; sabqi?: boolean; manzil?: boolean; added?: number; addedTo?: number };
@@ -95,7 +96,7 @@ export function useHifz() {
   const sabaqFrom = Math.min(curDone + 1, cur.ayahs);
   const sabaqTo = Math.min(curDone + s.dailyNew, cur.ayahs);
   const sabqiFrom = Math.max(1, curDone - 19);
-  // Manzil rotates daily through the juz you have started, a different one each day.
+  // Revision (manzil) rotates daily through the juz you have started, a different one each day.
   const started = juzProgress.filter((j) => j.done > 0);
   const dayNumber = Math.floor(Date.now() / 86_400_000);
   const manzilJuz = started.length ? started[dayNumber % started.length].juz : null;
