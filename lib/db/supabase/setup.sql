@@ -45,6 +45,7 @@ CREATE TABLE "auth_users" (
 	"email_verified_at" timestamp with time zone,
 	"deactivated_at" timestamp with time zone,
 	"course_access_configured_at" timestamp with time zone,
+	"plan" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "auth_users_email_unique" UNIQUE("email")
 );

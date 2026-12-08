@@ -5,6 +5,9 @@ import { Alert, Platform, StyleSheet, View } from "react-native";
 import {
   getListAdminUsersQueryKey,
   getListCoursesQueryKey,
+  useCreateAdminAssignment,
+  useDeleteAdminAssignment,
+  useDeleteAdminUser,
   useListAdminUsers,
   useListCourses,
   useUpdateAdminUser,
@@ -13,12 +16,20 @@ import {
   useUpdateAdminUserTeacherAssignments,
   type AdminUser,
   type CourseId,
+  type StudyPlan,
 } from "@workspace/api-client-react";
+import { router } from "expo-router";
 import { useColors } from "@/components/theme";
-import { Avatar, Button, Card, CheckRow, Chip, EmptyState, Gap, Loading, Notice, OptionList, Screen, Segmented, TopBar, Txt } from "@/components/ui";
+import { Avatar, Button, Card, CheckRow, Chip, EmptyState, Field, Gap, Loading, Notice, OptionList, Screen, Segmented, TopBar, Txt } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { COURSE_TITLES } from "@/lib/content";
+import { COURSE_TITLES, plans } from "@/lib/content";
 import { space } from "@/theme";
+
+const PLAN_OPTIONS: { value: StudyPlan; label: string; description: string }[] = (["essential", "engaged", "committed"] as const).map((value, i) => ({
+  value,
+  label: plans[i]?.title ?? value,
+  description: plans[i]?.pace ?? "",
+}));
 
 function Section({ title, copy, children }: { title: string; copy?: string; children: React.ReactNode }) {
   return (
@@ -41,12 +52,19 @@ export default function AdminUserScreen() {
   const updateAccess = useUpdateAdminUserCourseAccess();
   const updateAssignments = useUpdateAdminUserTeacherAssignments();
   const updatePrivate = useUpdateAdminUserPrivateTeacher();
+  const assign = useCreateAdminAssignment();
+  const unassign = useDeleteAdminAssignment();
+  const removeUser = useDeleteAdminUser();
   const user = users.data?.find((u) => u.id === id);
   const teachers = (users.data ?? []).filter((u) => u.role === "teacher" && !u.deactivatedAt);
 
   const [access, setAccess] = useState<CourseId[]>([]);
   const [assignments, setAssignments] = useState<Partial<Record<CourseId, string>>>({});
   const [privateTeacher, setPrivateTeacher] = useState<string>("none");
+  const [plan, setPlan] = useState<StudyPlan | "none">("none");
+  const [assignCourse, setAssignCourse] = useState<CourseId | null>(null);
+  const [assignStudent, setAssignStudent] = useState<string | null>(null);
+  const [studentSearch, setStudentSearch] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
 
@@ -55,6 +73,8 @@ export default function AdminUserScreen() {
     setAccess(user.role === "teacher" ? user.teachingCourseIds : user.courseIds);
     setAssignments(Object.fromEntries(user.teacherAssignments.map((a) => [a.courseId, a.teacherId])));
     setPrivateTeacher(user.privateTeacher?.teacherId ?? "none");
+    setPlan(user.plan ?? "none");
+    setAssignCourse((current) => current ?? user.teachingCourseIds[0] ?? null);
   }, [user]);
 
   const run = async (label: string, action: () => Promise<unknown>) => {
@@ -70,14 +90,27 @@ export default function AdminUserScreen() {
   };
 
   const confirm = (title: string, message: string, onYes: () => void) => {
-    if (Platform.OS === "web") return onYes();
+    if (Platform.OS === "web") {
+      if (typeof window === "undefined" || window.confirm(`${title}\n\n${message}`)) onYes();
+      return;
+    }
     Alert.alert(title, message, [{ text: "Cancel", style: "cancel" }, { text: "Continue", style: "destructive", onPress: onYes }]);
   };
 
   if (users.isLoading) return <Screen tone="night" header={<TopBar title="Account" />}><Loading /></Screen>;
   if (!user) return <Screen tone="night" header={<TopBar title="Account" />}><Gap /><EmptyState icon="user-x" title="Account not found" /></Screen>;
 
-  const isAdmin = user.role === "admin";
+  const isProtected = user.isProtected;
+  const name = user.fullName || user.email;
+  const students = (users.data ?? []).filter((u) => u.role === "student" && !u.deactivatedAt);
+  const myStudents = students.flatMap((s) => s.teacherAssignments.filter((a) => a.teacherId === user.id).map((a) => ({ student: s, courseId: a.courseId })));
+  const studentMatches = students
+    .filter((s) => !assignCourse || !s.teacherAssignments.some((a) => a.teacherId === user.id && a.courseId === assignCourse))
+    .filter((s) => {
+      const q = studentSearch.trim().toLowerCase();
+      return !q || `${s.fullName} ${s.email}`.toLowerCase().includes(q);
+    })
+    .slice(0, 8);
   const inactive = !!user.deactivatedAt;
   const teachersFor = (courseId: CourseId) => teachers.filter((t) => t.teachingCourseIds.includes(courseId));
 
@@ -90,6 +123,7 @@ export default function AdminUserScreen() {
         <View style={{ flexDirection: "row", gap: 6 }}>
           <Chip label={user.role} tone="accent" />
           <Chip label={user.emailVerifiedAt ? "Verified" : "Unverified"} tone={user.emailVerifiedAt ? "success" : "neutral"} />
+          {user.plan ? <Chip label={PLAN_OPTIONS.find((p) => p.value === user.plan)?.label ?? user.plan} tone="info" icon="layers" /> : null}
           {inactive ? <Chip label="Inactive" tone="danger" /> : null}
         </View>
         <Txt variant="small" faint>Joined {new Date(user.createdAt).toLocaleDateString()}</Txt>
@@ -97,25 +131,83 @@ export default function AdminUserScreen() {
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {saved ? <Notice tone="success">{saved}</Notice> : null}
       <Gap />
-      {isAdmin ? (
-        <Notice>Administrator accounts are managed through the server’s admin allowlist and can’t be edited here.</Notice>
+      {isProtected ? (
+        <Notice>This is your own account or an address on the server’s admin list, so it can’t be changed or removed here.</Notice>
       ) : (
         <View style={{ gap: space.lg }}>
-          <Section title="Role" copy="Teachers can manage lessons, live classes and resources for their courses.">
+          <Section title="Role" copy="Students learn. Teachers run lessons, live classes and resources for their courses. Admins get this dashboard and full control.">
             <Segmented
               scroll={false}
-              value={user.role as "student" | "teacher"}
-              onChange={(role) => confirm("Change role?", `${user.fullName || user.email} will become a ${role}.`, () => void run("Role updated.", () => updateUser.mutateAsync({ id: user.id, data: { role } })))}
-              options={[{ value: "student", label: "Student" }, { value: "teacher", label: "Teacher" }]}
+              value={user.role}
+              onChange={(role) => {
+                if (role === user.role) return;
+                const note = role === "admin" ? " They will be able to add, change and remove every account." : " Their current course access and teacher links will be cleared.";
+                confirm("Change role?", `${name} will become ${role === "admin" ? "an admin" : `a ${role}`}.${note}`, () => void run("Role updated.", () => updateUser.mutateAsync({ id: user.id, data: { role } })));
+              }}
+              options={[{ value: "student", label: "Student" }, { value: "teacher", label: "Teacher" }, { value: "admin", label: "Admin" }]}
             />
           </Section>
 
-          <Section title={user.role === "teacher" ? "Teaching courses" : "Course access"} copy={user.role === "student" ? "Grant access once the institute has verified payment." : undefined}>
+          {user.role === "student" ? (
+            <Section title="Study plan" copy="Which plan this student is on. It shows on their account in this list.">
+              <OptionList options={[{ value: "none" as const, label: "No plan set", description: "" }, ...PLAN_OPTIONS]} value={plan} onChange={setPlan} />
+              <Button compact kind="secondary" label="Save study plan" loading={updateUser.isPending} onPress={() => void run("Study plan saved.", () => updateUser.mutateAsync({ id: user.id, data: { plan: plan === "none" ? null : plan } }))} />
+            </Section>
+          ) : null}
+
+          {user.role === "teacher" ? (
+            <Section title="Students" copy="Students this teacher looks after, by course. Assigning a student here also gives them the course if they don’t have it.">
+              {myStudents.length ? (
+                myStudents.map(({ student, courseId }) => (
+                  <View key={`${student.id}-${courseId}`} style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.xs }}>
+                    <Avatar name={student.fullName || student.email} size={32} />
+                    <View style={{ flex: 1 }}>
+                      <Txt variant="bodyStrong" numberOfLines={1} onPress={() => router.push({ pathname: "/admin/[id]", params: { id: student.id } })}>{student.fullName || student.email}</Txt>
+                      <Txt variant="small" faint>{COURSE_TITLES[courseId]}</Txt>
+                    </View>
+                    <Button compact kind="ghost" icon="x" label="Remove" onPress={() => confirm("Remove this student?", `${student.fullName || student.email} will no longer be with ${name} for ${COURSE_TITLES[courseId]}. They keep the course.`, () => void run("Student removed from this teacher.", () => unassign.mutateAsync({ data: { studentId: student.id, courseId } })))} />
+                  </View>
+                ))
+              ) : (
+                <Txt variant="small" faint>No students assigned yet.</Txt>
+              )}
+              <View style={{ gap: space.sm, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }}>
+                <Txt variant="kicker" accent>Assign a student</Txt>
+                <Txt variant="small" muted>1. Choose the course</Txt>
+                <Segmented value={assignCourse ?? ("" as CourseId)} onChange={setAssignCourse} options={(courses.data ?? []).map((course) => ({ value: course.id, label: course.title }))} />
+                <Txt variant="small" muted>2. Choose the student</Txt>
+                <Field label="Find a student" value={studentSearch} onChangeText={setStudentSearch} placeholder="Name or email" autoCapitalize="none" />
+                {studentMatches.length ? (
+                  <OptionList options={studentMatches.map((s) => ({ value: s.id, label: s.fullName || s.email, description: s.teacherAssignments.find((a) => a.courseId === assignCourse) ? `Currently with ${s.teacherAssignments.find((a) => a.courseId === assignCourse)?.teacherName}` : s.email }))} value={assignStudent} onChange={setAssignStudent} />
+                ) : (
+                  <Txt variant="small" faint>No matching students.</Txt>
+                )}
+                <Button
+                  compact
+                  label="Assign student"
+                  icon="user-plus"
+                  disabled={!assignCourse || !assignStudent}
+                  loading={assign.isPending}
+                  onPress={() => {
+                    if (!assignCourse || !assignStudent) return;
+                    void run("Student assigned.", async () => {
+                      const r = await assign.mutateAsync({ data: { studentId: assignStudent, teacherId: user.id, courseId: assignCourse } });
+                      setAssignStudent(null);
+                      setStudentSearch("");
+                      return r;
+                    });
+                  }}
+                />
+              </View>
+            </Section>
+          ) : null}
+
+          {user.role !== "admin" ? <Section title={user.role === "teacher" ? "Teaching courses" : "Course access"} copy={user.role === "student" ? "Grant access once the institute has verified payment." : undefined}>
             {(courses.data ?? []).map((course) => (
               <CheckRow key={course.id} checked={access.includes(course.id)} onToggle={() => setAccess((a) => (a.includes(course.id) ? a.filter((x) => x !== course.id) : [...a, course.id]))} label={course.title} description={course.instructorName} />
             ))}
             <Button compact kind="secondary" label="Save course access" loading={updateAccess.isPending} onPress={() => void run("Course access saved.", () => updateAccess.mutateAsync({ id: user.id, data: { courseIds: access } }))} />
-          </Section>
+          </Section> : null}
 
           {user.role === "student" && user.courseIds.length ? (
             <Section title="Course teachers" copy="One teacher per course. Each teacher may support many students.">
@@ -170,6 +262,30 @@ export default function AdminUserScreen() {
                 inactive
                   ? void run("Account restored.", () => updateUser.mutateAsync({ id: user.id, data: { isActive: true } }))
                   : confirm("Deactivate this account?", "They will be signed out and unable to sign in.", () => void run("Account deactivated.", () => updateUser.mutateAsync({ id: user.id, data: { isActive: false } })))
+              }
+            />
+          </Section>
+
+          <Section title="Remove permanently" copy="Deletes the account, their messages and progress. This can’t be undone. To pause someone instead, deactivate them above.">
+            <Button
+              kind="danger"
+              icon="trash-2"
+              label="Remove this person"
+              loading={removeUser.isPending}
+              onPress={() =>
+                confirm("Remove permanently?", `${name} and everything in their account will be deleted. This can’t be undone.`, () =>
+                  void (async () => {
+                    setError("");
+                    try {
+                      await removeUser.mutateAsync({ id: user.id });
+                      await queryClient.invalidateQueries({ queryKey: usersKey });
+                      if (router.canGoBack()) router.back();
+                      else router.replace("/");
+                    } catch (e) {
+                      setError(errorMessage(e));
+                    }
+                  })(),
+                )
               }
             />
           </Section>

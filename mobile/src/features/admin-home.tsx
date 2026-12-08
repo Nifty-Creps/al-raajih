@@ -47,6 +47,8 @@ function UserRow({ user, first }: { user: AdminUser; first: boolean }) {
           <Chip label={user.role} tone={user.role === "admin" ? "accent" : "neutral"} />
           {inactive ? <Chip label="Inactive" tone="danger" /> : !user.emailVerifiedAt ? <Chip label="Unverified" /> : null}
           {courses.length ? <Chip label={`${courses.length} course${courses.length === 1 ? "" : "s"}`} tone="success" /> : null}
+          {user.plan ? <Chip label={user.plan} tone="info" icon="layers" /> : null}
+          {user.role === "student" && user.courseIds.length && !user.teacherAssignments.length && !user.privateTeacher ? <Chip label="No teacher" icon="alert-circle" /> : null}
           {user.privateTeacher ? <Chip label="Private" icon="user-check" /> : null}
         </View>
       </View>
@@ -135,6 +137,7 @@ export function AdminHome() {
       inactive: all.filter((u) => u.deactivatedAt).length,
       unverified: all.filter((u) => !u.deactivatedAt && !u.emailVerifiedAt).length,
       unassigned: all.filter((u) => u.role === "student" && !u.deactivatedAt && !u.courseIds.length && !u.privateTeacher).length,
+      noTeacher: all.filter((u) => u.role === "student" && !u.deactivatedAt && u.courseIds.length && !u.teacherAssignments.length && !u.privateTeacher).length,
     }),
     [all],
   );
@@ -149,7 +152,7 @@ export function AdminHome() {
       <HomeGreeting subtitle="Administration" inbox={false} />
       <Gap size={space.xl} />
       <Headline lead="Institute" em="accounts." variant="display" />
-      <Txt muted>Manage learners, teachers, course access and private-lesson assignments.</Txt>
+      <Txt muted>Add and remove people, set roles and study plans, and put students with their teachers. Tap anyone to manage them.</Txt>
       <Gap size={space.xl} />
       <GlancePanel
         title="Institute at a glance"
@@ -163,7 +166,9 @@ export function AdminHome() {
             ? { text: `${counts.unverified} ${counts.unverified === 1 ? "account hasn’t" : "accounts haven’t"} verified their email yet`, icon: "mail" }
             : counts.unassigned
               ? { text: `${counts.unassigned} ${counts.unassigned === 1 ? "student has" : "students have"} no course access yet`, icon: "alert-circle", onPress: () => setFilter("student") }
-              : { text: "Every account is verified and assigned", icon: "check-circle" }
+              : counts.noTeacher
+                ? { text: `${counts.noTeacher} ${counts.noTeacher === 1 ? "student has" : "students have"} a course but no teacher yet`, icon: "user-plus", onPress: () => setFilter("student") }
+                : { text: "Every account is verified and assigned", icon: "check-circle" }
         }
       />
       <Gap size={space.lg} />

@@ -68,7 +68,7 @@ function publicUser(user: LocalUser) {
 }
 
 function roleForAccount(email: string, invited = false, currentRole?: "student" | "teacher" | "admin") {
-  if (isAdminEmail(email)) return "admin";
+  if (isAdminEmail(email) || currentRole === "admin") return "admin";
   if (invited || isTeacherEmail(email) || currentRole === "teacher") return "teacher";
   return "student";
 }

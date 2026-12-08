@@ -35,6 +35,15 @@ export const AdminUserRole = {
   admin: 'admin',
 } as const;
 
+export type StudyPlan = typeof StudyPlan[keyof typeof StudyPlan];
+
+
+export const StudyPlan = {
+  essential: 'essential',
+  engaged: 'engaged',
+  committed: 'committed',
+} as const;
+
 export type CourseId = typeof CourseId[keyof typeof CourseId];
 
 
@@ -58,6 +67,9 @@ export interface AdminPrivateTeacherAssignment {
 }
 
 export interface AdminUser {
+  plan: StudyPlan | null;
+  /** True for the signed-in admin and for addresses on the server's admin list; these can't be changed or removed from the dashboard. */
+  isProtected: boolean;
   /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
   id: string;
   /**
@@ -107,11 +119,27 @@ export type AdminUserUpdateRole = typeof AdminUserUpdateRole[keyof typeof AdminU
 export const AdminUserUpdateRole = {
   student: 'student',
   teacher: 'teacher',
+  admin: 'admin',
 } as const;
 
 export interface AdminUserUpdate {
   role?: AdminUserUpdateRole;
+  plan?: StudyPlan | null;
   isActive?: boolean;
+}
+
+export interface AdminAssignmentInput {
+  /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
+  studentId: string;
+  /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
+  teacherId: string;
+  courseId: CourseId;
+}
+
+export interface AdminAssignmentRemoval {
+  /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
+  studentId: string;
+  courseId: CourseId;
 }
 
 export interface AuthNotice {

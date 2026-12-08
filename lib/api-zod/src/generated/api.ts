@@ -262,6 +262,8 @@ export const listAdminUsersResponsePrivateTeacherOneTeacherIdRegExp = new RegExp
 
 
 export const ListAdminUsersResponseItem = zod.object({
+  "plan": zod.union([zod.enum(['essential', 'engaged', 'committed']),zod.null()]),
+  "isProtected": zod.boolean().describe('True for the signed-in admin and for addresses on the server\'s admin list; these can\'t be changed or removed from the dashboard.'),
   "id": zod.string().regex(listAdminUsersResponseIdRegExp),
   "email": zod.string().max(listAdminUsersResponseEmailMax).regex(listAdminUsersResponseEmailRegExp),
   "fullName": zod.string(),
@@ -369,7 +371,7 @@ export const CreateAdminTeacherResponse = zod.object({
 
 
 /**
- * @summary Change a student or teacher role or account status
+ * @summary Change an account's role, study plan or status
  */
 export const updateAdminUserPathIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 
@@ -379,7 +381,8 @@ export const UpdateAdminUserParams = zod.object({
 })
 
 export const UpdateAdminUserBody = zod.object({
-  "role": zod.enum(['student', 'teacher']).optional(),
+  "role": zod.enum(['student', 'teacher', 'admin']).optional(),
+  "plan": zod.union([zod.enum(['essential', 'engaged', 'committed']),zod.null()]).optional(),
   "isActive": zod.boolean().optional()
 })
 
@@ -393,6 +396,8 @@ export const updateAdminUserResponsePrivateTeacherOneTeacherIdRegExp = new RegEx
 
 
 export const UpdateAdminUserResponse = zod.object({
+  "plan": zod.union([zod.enum(['essential', 'engaged', 'committed']),zod.null()]),
+  "isProtected": zod.boolean().describe('True for the signed-in admin and for addresses on the server\'s admin list; these can\'t be changed or removed from the dashboard.'),
   "id": zod.string().regex(updateAdminUserResponseIdRegExp),
   "email": zod.string().max(updateAdminUserResponseEmailMax).regex(updateAdminUserResponseEmailRegExp),
   "fullName": zod.string(),
@@ -411,6 +416,55 @@ export const UpdateAdminUserResponse = zod.object({
   "teacherId": zod.string().regex(updateAdminUserResponsePrivateTeacherOneTeacherIdRegExp),
   "teacherName": zod.string()
 }),zod.null()])
+})
+
+
+/**
+ * @summary Permanently remove an account and everything it owns
+ */
+export const deleteAdminUserPathIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+
+
+export const DeleteAdminUserParams = zod.object({
+  "id": zod.coerce.string().regex(deleteAdminUserPathIdRegExp)
+})
+
+export const DeleteAdminUserResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Put a student with a teacher for a course, granting both access to it if needed
+ */
+export const createAdminAssignmentBodyStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+export const createAdminAssignmentBodyTeacherIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+
+
+export const CreateAdminAssignmentBody = zod.object({
+  "studentId": zod.string().regex(createAdminAssignmentBodyStudentIdRegExp),
+  "teacherId": zod.string().regex(createAdminAssignmentBodyTeacherIdRegExp),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+})
+
+export const CreateAdminAssignmentResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Take a student away from their teacher for a course
+ */
+export const deleteAdminAssignmentBodyStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+
+
+export const DeleteAdminAssignmentBody = zod.object({
+  "studentId": zod.string().regex(deleteAdminAssignmentBodyStudentIdRegExp),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+})
+
+export const DeleteAdminAssignmentResponse = zod.object({
+  "message": zod.string()
 })
 
 

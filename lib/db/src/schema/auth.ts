@@ -21,6 +21,8 @@ export const authUsersTable = pgTable("auth_users", {
   emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
   deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
   courseAccessConfiguredAt: timestamp("course_access_configured_at", { withTimezone: true }),
+  /** Study plan an admin puts a student on: essential, engaged or committed. */
+  plan: text("plan"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

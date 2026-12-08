@@ -365,7 +365,7 @@ paths:
     patch:
       operationId: updateAdminUser
       tags: [admin]
-      summary: Change a student or teacher role or account status
+      summary: Change an account's role, study plan or status
       requestBody:
         required: true
         content:
@@ -389,6 +389,74 @@ paths:
           description: Account not found
         "409":
           description: The requested change is not allowed
+    delete:
+      operationId: deleteAdminUser
+      tags: [admin]
+      summary: Permanently remove an account and everything it owns
+      responses:
+        "200":
+          description: Account removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "404":
+          description: Account not found
+        "409":
+          description: This account cannot be removed
+  /admin/assignments:
+    post:
+      operationId: createAdminAssignment
+      tags: [admin]
+      summary: Put a student with a teacher for a course, granting both access to it if needed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminAssignmentInput"
+      responses:
+        "200":
+          description: Assignment saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Invalid assignment
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "404":
+          description: Student or teacher not found
+    delete:
+      operationId: deleteAdminAssignment
+      tags: [admin]
+      summary: Take a student away from their teacher for a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminAssignmentRemoval"
+      responses:
+        "200":
+          description: Assignment removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Invalid request
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
   /admin/users/{id}/course-access:
     parameters:
       - name: id
@@ -1368,8 +1436,15 @@ components:
           enum: [student, teacher, admin]
     AdminUser:
       type: object
-      required: [id, email, fullName, role, emailVerifiedAt, deactivatedAt, createdAt, courseIds, teachingCourseIds, teacherAssignments, privateTeacher]
+      required: [id, email, fullName, role, plan, isProtected, emailVerifiedAt, deactivatedAt, createdAt, courseIds, teachingCourseIds, teacherAssignments, privateTeacher]
       properties:
+        plan:
+          anyOf:
+            - $ref: "#/components/schemas/StudyPlan"
+            - type: "null"
+        isProtected:
+          type: boolean
+          description: True for the signed-in admin and for addresses on the server's admin list; these can't be changed or removed from the dashboard.
         id:
           type: string
           pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
@@ -1462,14 +1537,44 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminStudentTeacherAssignmentInput"
+    StudyPlan:
+      type: string
+      enum: [essential, engaged, committed]
     AdminUserUpdate:
       type: object
       properties:
         role:
           type: string
-          enum: [student, teacher]
+          enum: [student, teacher, admin]
+        plan:
+          anyOf:
+            - $ref: "#/components/schemas/StudyPlan"
+            - type: "null"
         isActive:
           type: boolean
+      additionalProperties: false
+    AdminAssignmentInput:
+      type: object
+      required: [studentId, teacherId, courseId]
+      properties:
+        studentId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        teacherId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        courseId:
+          $ref: "#/components/schemas/CourseId"
+      additionalProperties: false
+    AdminAssignmentRemoval:
+      type: object
+      required: [studentId, courseId]
+      properties:
+        studentId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        courseId:
+          $ref: "#/components/schemas/CourseId"
       additionalProperties: false
     AuthNotice:
       type: object
