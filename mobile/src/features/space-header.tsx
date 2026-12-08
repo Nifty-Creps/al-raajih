@@ -32,7 +32,12 @@ export function HomeGreeting({ subtitle, inbox = true }: { subtitle?: string; in
         <Txt variant="title" numberOfLines={1}>{firstName ? `${firstName}` : "Welcome"}</Txt>
         {subtitle ? <Txt variant="small" faint numberOfLines={1}>{subtitle}</Txt> : null}
       </View>
-      {inbox ? <IconButton name="message-circle" label="Open inbox" badge={unread} onPress={() => router.navigate("/inbox")} color={c.text} /> : null}
+      {inbox ? (
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <IconButton name="calendar" label="Open timetable" onPress={() => router.push("/timetable")} color={c.text} />
+          <IconButton name="message-circle" label="Open inbox" badge={unread} onPress={() => router.navigate("/inbox")} color={c.text} />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }

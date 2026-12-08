@@ -182,7 +182,7 @@ function StudentGlance({ primary, courseCount, nextLive }: { primary: Course; co
       stats={[
         { icon: "trending-up", color: c.accent, value: `${progress.percent}%`, label: "Progress", hint: `${progress.done} of ${progress.total} lessons`, onPress: () => openCourse(primary.id) },
         { icon: "message-circle", color: c.info, value: unread, label: "Unread", hint: unread ? "From your teachers" : "All caught up", onPress: () => router.navigate("/inbox") },
-        { icon: "radio", color: "#F28B7D", value: nextLive ? time(nextLive.session) : "–", label: "Next live", hint: nextLive ? when : "None scheduled", onPress: nextLive ? () => openCourse(nextLive.course.id, "live") : undefined },
+        { icon: "radio", color: "#F28B7D", value: nextLive ? time(nextLive.session) : "–", label: "Next live", hint: nextLive ? when : "None scheduled", onPress: () => router.push("/timetable") },
       ]}
       focus={soon && nextLive ? { text: `${nextLive.session.title} · ${when.toLowerCase()}`, icon: "video", onPress: () => openCourse(nextLive.course.id, "live") } : unread ? { text: `${unread} new ${unread === 1 ? "message" : "messages"} from your teachers`, icon: "corner-down-right", onPress: () => router.navigate("/inbox") } : null}
     />
@@ -233,7 +233,7 @@ export function StudentHome() {
           </Animated.View>
           {nextLive ? (
             <Animated.View entering={FadeInDown.duration(450).delay(80)}>
-              <Section title="Next live class">
+              <Section title="Next live class" action="Timetable" onAction={() => router.push("/timetable")}>
                 <NextLiveCard session={nextLive.session} course={nextLive.course} />
               </Section>
             </Animated.View>

@@ -182,7 +182,7 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
         <GlancePanel
           stats={[
             { icon: "message-circle", color: c.accent, value: inbox.unread, label: "Unread", hint: inbox.unread ? "Reply now" : "All caught up", onPress: () => router.navigate("/inbox") },
-            { icon: "radio", color: "#F28B7D", value: overview.upcoming.length, label: "Live classes", hint: next ? countdown(next.session.startsAt, next.session.durationMinutes) : "None scheduled", onPress: next ? () => openStudio(next.course.id, "live") : undefined },
+            { icon: "radio", color: "#F28B7D", value: overview.upcoming.length, label: "Live classes", hint: next ? countdown(next.session.startsAt, next.session.durationMinutes) : "None scheduled", onPress: () => router.push("/timetable") },
             { icon: "edit-3", color: c.info, value: overview.drafts, label: "Drafts", hint: overview.drafts ? "Ready to publish" : "Nothing pending", onPress: list[0] ? () => (list.length === 1 ? openStudio(list[0].id, "lessons") : router.navigate("/courses")) : undefined },
           ]}
           focus={
@@ -199,7 +199,7 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
 
       {next ? (
         <Animated.View entering={FadeInDown.duration(400).delay(60)} style={{ marginTop: space.xl }}>
-          <Section title="Next class">
+          <Section title="Next class" action="Timetable" onAction={() => router.push("/timetable")}>
             <Tappable accessibilityLabel={`Next class: ${next.session.title}`} onPress={() => openStudio(next.course.id, "live")} scaleTo={0.985} style={{ borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: c.line }}>
               <LinearGradient colors={[accentFor(next.course.id).glow, "rgba(14,17,23,0.2)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               <View style={{ padding: space.lg, gap: space.sm, backgroundColor: "rgba(14,17,23,0.55)" }}>
