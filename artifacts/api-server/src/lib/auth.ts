@@ -69,13 +69,8 @@ export function makeOpaqueToken(): string {
   return randomBytes(32).toString("base64url");
 }
 
-export async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16).toString("hex");
-  const key = await derivePasswordKey(password, salt);
-  return `${salt}:${key.toString("hex")}`;
-}
-
-export async function verifyPassword(password: string, storedHash: string | undefined): Promise<boolean> {
+/** Checks a password against a pre-Supabase (legacy) hash from auth_users.password_hash. */
+export async function verifyPassword(password: string, storedHash: string | null | undefined): Promise<boolean> {
   if (!storedHash) {
     await derivePasswordKey(password, "account-does-not-exist");
     return false;

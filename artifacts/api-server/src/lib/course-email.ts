@@ -1,5 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { ReplitConnectors } from "@replit/connectors-sdk";
+import nodemailer, { type Transporter } from "nodemailer";
 import { logger } from "./logger";
 
 type CourseEmail = {
@@ -9,53 +8,50 @@ type CourseEmail = {
   html: string;
 };
 
-const connectors = new ReplitConnectors();
+/**
+ * Sends the app's emails (confirm address, reset password, invitations,
+ * lesson notices) over SMTP. Works with a Gmail account (app password),
+ * Resend, Brevo or any other SMTP service.
+ *
+ * Env: SMTP_HOST, SMTP_PORT (default 465), SMTP_USER, SMTP_PASS,
+ *      EMAIL_FROM (e.g. "Al-Raajih Institute <hello@example.com>"; defaults to SMTP_USER)
+ */
+let transporter: Transporter | null = null;
+
+function mailer(): Transporter {
+  if (transporter) return transporter;
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
+  if (!host || !user || !pass) {
+    throw new Error("Email is not set up: SMTP_HOST, SMTP_USER and SMTP_PASS are required.");
+  }
+  const port = Number(process.env.SMTP_PORT || 465);
+  transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
+  });
+  return transporter;
+}
 
 function safeMimeHeader(value: string): string {
   return value.replace(/[\r\n]+/g, " ").trim();
 }
 
-function base64MimeBody(value: string): string {
-  return Buffer.from(value, "utf8")
-    .toString("base64")
-    .replace(/.{1,76}/g, "$&\r\n")
-    .trimEnd();
-}
-
 export async function sendCourseEmail(message: CourseEmail): Promise<void> {
-  const boundary = `al-raajih-${randomUUID()}`;
-  const rawMessage = [
-    `To: ${safeMimeHeader(message.to)}`,
-    `Subject: ${safeMimeHeader(message.subject)}`,
-    "MIME-Version: 1.0",
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    "",
-    `--${boundary}`,
-    'Content-Type: text/plain; charset="UTF-8"',
-    "Content-Transfer-Encoding: base64",
-    "",
-    base64MimeBody(message.text),
-    `--${boundary}`,
-    'Content-Type: text/html; charset="UTF-8"',
-    "Content-Transfer-Encoding: base64",
-    "",
-    base64MimeBody(message.html),
-    `--${boundary}--`,
-    "",
-  ].join("\r\n");
-
-  const response = await connectors.proxy("google-mail", "/gmail/v1/users/me/messages/send", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      raw: Buffer.from(rawMessage, "utf8").toString("base64url"),
-    }),
-  });
-
-  if (!response.ok) {
-    logger.warn({
-      statusCode: response.status,
-    }, "Course email delivery failed");
+  const from = process.env.EMAIL_FROM?.trim() || `Al-Raajih Institute <${process.env.SMTP_USER?.trim()}>`;
+  try {
+    await mailer().sendMail({
+      from,
+      to: safeMimeHeader(message.to),
+      subject: safeMimeHeader(message.subject),
+      text: message.text,
+      html: message.html,
+    });
+  } catch (error) {
+    logger.warn({ err: error }, "Course email delivery failed");
     throw new Error("Email delivery failed.");
   }
 }

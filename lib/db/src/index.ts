@@ -10,7 +10,26 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+/**
+ * Supabase: use the connection pooler URL (port 6543, "Transaction" mode) when
+ * the API runs as serverless functions on Vercel. Supabase requires TLS, and
+ * its certificates are signed by Supabase's own CA, so we encrypt without
+ * checking the chain unless DATABASE_SSL=verify is set.
+ */
+function poolConfig(connectionString: string): pg.PoolConfig {
+  const url = new URL(connectionString);
+  const isLocal = ["localhost", "127.0.0.1", "helium"].includes(url.hostname);
+  const sslSetting = process.env.DATABASE_SSL ?? (isLocal ? "disable" : "require");
+  url.searchParams.delete("sslmode");
+  return {
+    connectionString: url.toString(),
+    ssl: sslSetting === "disable" ? false : { rejectUnauthorized: sslSetting === "verify" },
+    max: Number(process.env.DATABASE_POOL_MAX || (process.env.VERCEL ? 3 : 10)),
+    idleTimeoutMillis: 10_000,
+  };
+}
+
+export const pool = new Pool(poolConfig(process.env.DATABASE_URL));
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";

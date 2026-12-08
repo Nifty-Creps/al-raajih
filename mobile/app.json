@@ -48,7 +48,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "apiUrl": "",
+      "apiUrl": "https://al-raajih.vercel.app",
       "eas": {
         "projectId": "45afa1ea-b68d-4310-8627-2def74fc2454"
       }
