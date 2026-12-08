@@ -25,7 +25,6 @@ import { useCourseProgress } from "./course-progress";
 import { SessionCard } from "./live";
 import { PrivateMessages } from "./messages";
 import { HomeGreeting } from "./space-header";
-import { GlancePanel } from "./glance";
 import { HifzTodayCard } from "./hifz";
 import { useInboxSummary } from "./inbox";
 
@@ -172,25 +171,6 @@ function QuickActions({ courseId }: { courseId: string }) {
   );
 }
 
-function StudentGlance({ primary, courseCount, nextLive }: { primary: Course; courseCount: number; nextLive: { session: LiveSession; course: Course } | null }) {
-  const c = useColors();
-  const progress = useCourseProgress(primary.id);
-  const { unread } = useInboxSummary();
-  const when = nextLive ? countdown(nextLive.session.startsAt, nextLive.session.durationMinutes) : "";
-  const soon = nextLive && (when === "Live now" || Date.parse(nextLive.session.startsAt) - Date.now() < 3 * 3600_000);
-  const next = progress.next;
-  return (
-    <GlancePanel
-      stats={[
-        { icon: "trending-up", color: c.accent, value: `${progress.percent}%`, label: "Progress", hint: `${progress.done} of ${progress.total} lessons`, onPress: () => openCourse(primary.id) },
-        { icon: "message-circle", color: c.info, value: unread, label: "Unread", hint: unread ? "From your teachers" : "All caught up", onPress: () => router.navigate("/inbox") },
-        { icon: "radio", color: "#F28B7D", value: nextLive ? time(nextLive.session) : "–", label: "Next live", hint: nextLive ? when : "None scheduled", onPress: () => router.push("/timetable") },
-      ]}
-      focus={soon && nextLive ? { text: `${nextLive.session.title} · ${when.toLowerCase()}`, icon: "video", onPress: () => openCourse(nextLive.course.id, "live") } : unread ? { text: `${unread} new ${unread === 1 ? "message" : "messages"} from your teachers`, icon: "corner-down-right", onPress: () => router.navigate("/inbox") } : null}
-    />
-  );
-}
-
 function time(session: LiveSession) {
   const w = formatSessionTime(session.startsAt, session.timeZone).weekday;
   return w.charAt(0) + w.slice(1).toLowerCase();
@@ -227,9 +207,6 @@ export function StudentHome() {
         <ErrorState message={errorMessage(courses.error)} onRetry={() => void courses.refetch()} />
       ) : primary ? (
         <View style={{ gap: space.xl }}>
-          <Animated.View entering={FadeInDown.duration(450)}>
-            <StudentGlance primary={primary} courseCount={list.length} nextLive={nextLive} />
-          </Animated.View>
           <Animated.View entering={FadeInDown.duration(450).delay(40)}>
             <ContinueCard course={primary} />
           </Animated.View>
@@ -242,9 +219,6 @@ export function StudentHome() {
           ) : null}
           <Animated.View entering={FadeInDown.duration(450).delay(90)}>
             <HifzTodayCard />
-          </Animated.View>
-          <Animated.View entering={FadeInDown.duration(450).delay(110)}>
-            <VerseCard />
           </Animated.View>
           <Animated.View entering={FadeInDown.duration(450).delay(140)}>
             <Section title={list.length > 1 ? `Jump into ${primary.title}` : "Jump back in"}>
@@ -260,6 +234,9 @@ export function StudentHome() {
               </Section>
             </Animated.View>
           ) : null}
+          <Animated.View entering={FadeInDown.duration(450).delay(240)}>
+            <VerseCard />
+          </Animated.View>
         </View>
       ) : privateHome.isLoading ? (
         <Skeleton height={200} />
