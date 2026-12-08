@@ -182,7 +182,7 @@ export function ActionButton({ label, onPress, kind = "solid", icon = "arrow-up-
 export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   const p = useSite();
   return (
-    <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: PAD, marginBottom: 12 }}>
+    <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: PAD, marginBottom: 16 }}>
       <Text style={{ fontFamily: fonts.display, fontSize: 23, letterSpacing: -0.6, color: p.text }}>{title}</Text>
       {action && onAction ? (
         <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -199,24 +199,22 @@ export function SectionHead({ title, action, onAction }: { title: string; action
 export function HeroCard() {
   const p = useSite();
   return (
-    <View style={{ marginHorizontal: PAD, borderRadius: 26, overflow: "hidden", backgroundColor: p.card, borderWidth: 1, borderColor: p.line, padding: 22, paddingTop: 26 }}>
-      <GlassFill />
-      <LinearGradient pointerEvents="none" colors={p.light ? ["rgba(173,191,202,0.32)", "rgba(173,191,202,0)"] : ["rgba(173,191,202,0.12)", "rgba(173,191,202,0)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 260 }} />
-      <Image source={images.emblem} tintColor={p.accent} style={{ position: "absolute", right: -26, top: -6, width: 150, height: 168, opacity: p.light ? 0.08 : 0.07 }} contentFit="contain" />
+    <View style={{ paddingHorizontal: PAD + 4, paddingTop: 34, paddingBottom: 6 }}>
+      <Image source={images.emblem} tintColor={p.accent} style={{ position: "absolute", right: -30, top: 0, width: 210, height: 236, opacity: p.light ? 0.07 : 0.06 }} contentFit="contain" />
       <Animated.View entering={FadeInDown.duration(600).delay(60)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <View style={{ width: 22, height: 1, backgroundColor: p.accent }} />
         <Text style={mono(p.muted, 9)}>Explore the study roadmap</Text>
       </Animated.View>
-      <Animated.Text entering={FadeInDown.duration(700).delay(160)} style={[styles.hero, { color: p.text, marginTop: 18 }]}>
+      <Animated.Text entering={FadeInDown.duration(700).delay(160)} style={[styles.hero, { color: p.text, marginTop: 22 }]}>
         Nurturing
       </Animated.Text>
       <Animated.Text entering={FadeInDown.duration(700).delay(260)} style={[styles.hero, { color: p.accent }]}>
         Quranic Heritage
       </Animated.Text>
-      <Animated.Text entering={FadeInDown.duration(700).delay(360)} style={{ fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, color: p.muted, marginTop: 14, maxWidth: 300 }}>
+      <Animated.Text entering={FadeInDown.duration(700).delay(360)} style={{ fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, color: p.muted, marginTop: 16, maxWidth: 310 }}>
         Authentic Quranic education, where traditional systems meet modern learning methods.
       </Animated.Text>
-      <Animated.View entering={FadeInDown.duration(700).delay(460)} style={{ flexDirection: "row", gap: 10, marginTop: 20 }}>
+      <Animated.View entering={FadeInDown.duration(700).delay(460)} style={{ flexDirection: "row", gap: 10, marginTop: 26 }}>
         <ActionButton label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.9, paddingHorizontal: 14 }} />
         <ActionButton label="Roadmap" kind="outline" icon={null} onPress={() => router.navigate("/roadmap")} style={{ flex: 1 }} />
       </Animated.View>
@@ -417,5 +415,5 @@ export function bookPrivateLesson() {
 }
 
 const styles = StyleSheet.create({
-  hero: { fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.8 },
+  hero: { fontFamily: fonts.display, fontSize: 44, lineHeight: 46, letterSpacing: -2 },
 });
