@@ -16,6 +16,8 @@ import {
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
 import { Button, Card, CheckRow, Field, Gap, IconButton, Loading, Notice, Screen, TopBar, Txt, tap } from "@/components/ui";
+import { Image } from "expo-image";
+import { youtubeId } from "@/lib/format";
 import { errorMessage } from "@/lib/api";
 import { radius, space } from "@/theme";
 
@@ -86,6 +88,7 @@ function QuestionEditor({ question, index, onChange, onRemove }: { question: Tea
 }
 
 export default function LessonEditorScreen() {
+  const c = useColors();
   const { courseId, id } = useLocalSearchParams<{ courseId: CourseId; id?: string }>();
   const queryClient = useQueryClient();
   const params = { courseId };
@@ -128,6 +131,7 @@ export default function LessonEditorScreen() {
     setError("");
     if (!title.trim() || !unit.trim()) return setError("Add a lesson title and course unit.");
     if ((type === "video" || type === "resource") && url.trim() && !/^https:\/\//i.test(url.trim())) return setError("Links must start with https://");
+    if (type === "video" && url.trim() && !youtubeId(url.trim())) return setError("That doesn’t look like a YouTube video link. Copy it from YouTube’s Share button.");
     if (type === "quiz") {
       if (!questions.length) return setError("Add at least one question.");
       const bad = questions.findIndex((q) => !q.prompt.trim() || (q.type === "multiple_choice" ? (q.options ?? []).some((o) => !o.trim()) : !(q.acceptedAnswers ?? []).length));
@@ -207,7 +211,20 @@ export default function LessonEditorScreen() {
         </View>
         <Field label="Duration" value={duration} onChangeText={setDuration} placeholder="Optional, e.g. 12 min" />
         {type === "video" || type === "resource" ? (
-          <Field label={type === "video" ? "YouTube link" : "Resource link"} value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder="https://" />
+          <Field label={type === "video" ? "YouTube link" : "Resource link"} value={url} onChangeText={setUrl} autoCapitalize="none" keyboardType="url" placeholder={type === "video" ? "Paste a YouTube link, e.g. https://youtu.be/…" : "https://"} />
+        ) : null}
+        {type === "video" && url.trim() ? (
+          youtubeId(url.trim()) ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.sm, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
+              <Image source={{ uri: `https://i.ytimg.com/vi/${youtubeId(url.trim())}/mqdefault.jpg` }} style={{ width: 112, height: 63, borderRadius: radius.sm }} contentFit="cover" />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt variant="bodyStrong" color={c.success}>Video found</Txt>
+                <Txt variant="caption" faint>It will play inside the app, with resume and up-next.</Txt>
+              </View>
+            </View>
+          ) : (
+            <Notice tone="danger">That doesn’t look like a YouTube video link. Copy it from YouTube’s Share button.</Notice>
+          )
         ) : null}
         {type === "resource" ? <Field label="Button label" value={linkLabel} onChangeText={setLinkLabel} placeholder="Optional, e.g. Open the handout" /> : null}
         <Field label={type === "quiz" ? "Introduction" : "Lesson text"} value={body} onChangeText={setBody} multiline maxLength={30000} placeholder="Write the explanation, reading, or practice instructions for this lesson." />
