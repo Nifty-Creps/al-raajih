@@ -176,6 +176,7 @@ export const plans = [
 export const studyAreas = [
   "Qur’an studies",
   "Arabic studies",
+  "Private lessons",
   "Tuhfatul Atfaal",
   "Jazariyyah",
   "Shatibiyya + Durrah",
