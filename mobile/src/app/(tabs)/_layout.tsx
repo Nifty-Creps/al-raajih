@@ -1,13 +1,17 @@
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { tap } from "@/components/ui";
 import { useInboxSummary } from "@/features/inbox";
 import { useAuth } from "@/providers/auth";
 import { useColors } from "@/components/theme";
 import { fonts, palette } from "@/theme";
+
+/** Column width used by the root layout on wide screens; the side rail sits just left of it. */
+const COLUMN = 820;
+const RAIL = 210;
 
 type IconName = React.ComponentProps<typeof Feather>["name"];
 
@@ -37,11 +41,11 @@ function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label:
       style={[styles.item, { flex: focused ? 1.9 : 1 }]}
     >
       <View style={[styles.iconWrap, focused ? styles.iconWrapActive : null]}>
-        <Animated.View style={[styles.pill, light && { backgroundColor: c.accentSoft, borderColor: "rgba(154,113,43,0.22)" }, pill]} />
+        <Animated.View style={[styles.pill, light && { backgroundColor: c.accentSoft, borderColor: "rgba(69,93,107,0.22)" }, pill]} />
         <View>
           <Feather name={icon} size={19} color={focused ? c.accent : c.muted} />
           {badge ? (
-            <View style={[styles.badge, { borderColor: light ? "#FFFCF6" : "#10131B" }]}>
+            <View style={[styles.badge, { borderColor: light ? "#F6F8F9" : "#14191C" }]}>
               <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
             </View>
           ) : null}
@@ -57,20 +61,76 @@ function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label:
 }
 
 /** Floating glass tab bar. Only shows the tabs that make sense for the signed-in role. */
-function FloatingTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+function FloatingTabBar(props: BottomTabBarProps) {
+  const { width } = useWindowDimensions();
+  if (Platform.OS === "web" && width >= COLUMN + 2 * (RAIL + 40)) return <SideRail {...props} />;
+  return <BottomBar {...props} />;
+}
+
+/** Desktop navigation: a quiet vertical rail to the left of the app column. */
+function SideRail({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
+  const c = useColors();
+  const light = c.scheme === "light";
+  const { width } = useWindowDimensions();
+  const routes = state.routes.filter((route) => !(descriptors[route.key].options as { hidden?: boolean }).hidden);
+  const left = (width - COLUMN) / 2 - RAIL - 28;
+  return (
+    <View style={{ position: "fixed" as "absolute", top: 96, left, width: RAIL, gap: 6 }}>
+      {routes.map((route) => {
+        const focused = state.routes[state.index]?.key === route.key;
+        const { options } = descriptors[route.key];
+        const label = typeof options.title === "string" ? options.title : route.name;
+        const badge = typeof options.tabBarBadge === "number" ? options.tabBarBadge : undefined;
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={badge ? `${label}, ${badge} unread` : label}
+            onPress={() => {
+              const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+              if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+            }}
+            style={(st) => ({
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              height: 44,
+              paddingHorizontal: 14,
+              borderRadius: 22,
+              borderWidth: 1,
+              borderColor: focused ? (light ? "rgba(69,93,107,0.22)" : "rgba(173,191,202,0.28)") : "transparent",
+              backgroundColor: focused ? (light ? c.accentSoft : "rgba(173,191,202,0.15)") : (st as { hovered?: boolean }).hovered ? c.surface : "transparent",
+            })}
+          >
+            <Feather name={icons[route.name] ?? "circle"} size={18} color={focused ? c.accent : c.muted} />
+            <Text style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14.5, color: focused ? c.text : c.muted }}>{label}</Text>
+            {badge ? (
+              <View style={[styles.badge, { position: "relative", top: 0, right: 0, marginLeft: "auto", borderColor: "transparent" }]}>
+                <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function BottomBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const c = useColors();
   const light = c.scheme === "light";
   const routes = state.routes.filter((route) => !(descriptors[route.key].options as { hidden?: boolean }).hidden);
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={[styles.bar, light && { borderColor: c.line, ...Platform.select({ ios: { shadowOpacity: 0.12 }, android: {}, default: { boxShadow: "0 10px 30px rgba(60,45,20,0.14)" } as object }) }]}>
+      <View style={[styles.bar, light && { borderColor: c.line, ...Platform.select({ ios: { shadowOpacity: 0.12 }, android: {}, default: { boxShadow: "0 10px 30px rgba(27,34,38,0.14)" } as object }) }]}>
         {Platform.OS !== "android" ? (
           <>
             <BlurView tint={Platform.OS === "ios" ? (light ? "systemChromeMaterialLight" : "systemChromeMaterialDark") : c.blur} intensity={Platform.OS === "ios" ? 80 : 45} style={StyleSheet.absoluteFill} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(255,252,246,0.7)" : "rgba(12,16,26,0.55)" }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(246,248,249,0.7)" : "rgba(14,18,21,0.55)" }]} />
           </>
         ) : (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(255,252,246,0.98)" : "rgba(16,19,27,0.97)" }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(246,248,249,0.98)" : "rgba(20,25,28,0.97)" }]} />
         )}
         {routes.map((route) => {
           const focused = state.routes[state.index]?.key === route.key;
