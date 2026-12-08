@@ -26,6 +26,7 @@ import { SessionCard } from "./live";
 import { PrivateMessages } from "./messages";
 import { HomeGreeting } from "./space-header";
 import { GlancePanel } from "./glance";
+import { HifzTodayCard } from "./hifz";
 import { useInboxSummary } from "./inbox";
 
 const { width } = Dimensions.get("window");
@@ -238,6 +239,9 @@ export function StudentHome() {
               </Section>
             </Animated.View>
           ) : null}
+          <Animated.View entering={FadeInDown.duration(450).delay(90)}>
+            <HifzTodayCard />
+          </Animated.View>
           <Animated.View entering={FadeInDown.duration(450).delay(110)}>
             <VerseCard />
           </Animated.View>
@@ -260,6 +264,7 @@ export function StudentHome() {
         <Skeleton height={200} />
       ) : isPrivate && privateHome.data ? (
         <View style={{ gap: space.xl }}>
+          <HifzTodayCard />
           <VerseCard />
           <Section title="Upcoming sessions">
             {privateHome.data.sessions.length ? privateHome.data.sessions.map((s) => <SessionCard key={s.id} session={s} />) : <EmptyState icon="calendar" title="No sessions scheduled" copy="Your teacher will add your next private lesson here." />}
