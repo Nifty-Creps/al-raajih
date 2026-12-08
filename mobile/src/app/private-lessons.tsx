@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ActionButton, bookPrivateLesson, mono, PAD, PRIVATE_LESSON_PRICE, useSite } from "@/features/visitor";
+import { ActionButton, bookPrivateLesson, GlassFill, SiteBackdrop, mono, PAD, PRIVATE_LESSON_PRICE, useSite } from "@/features/visitor";
 import { IconButton } from "@/components/ui";
 import { arabicTeachers } from "@/lib/content";
 import { fonts } from "@/theme";
@@ -27,9 +27,10 @@ const FOCUS = ["Qur’an reading", "Tajwid", "Hifz & revision", "Arabic"];
 export default function PrivateLessonsScreen() {
   const p = useSite();
   const insets = useSafeAreaInsets();
-  const card = { backgroundColor: p.card, borderRadius: 22, borderWidth: 1, borderColor: p.line } as const;
+  const card = { backgroundColor: p.card, borderRadius: 22, borderWidth: 1, borderColor: p.line, overflow: "hidden" } as const;
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
+      <SiteBackdrop />
       <StatusBar style={p.light ? "dark" : "light"} />
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: PAD - 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <IconButton name="chevron-left" label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
@@ -46,6 +47,7 @@ export default function PrivateLessonsScreen() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(600).delay(100)} style={[card, { padding: 22, gap: 18 }]}>
+          <GlassFill />
           <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
             <Text style={{ fontFamily: fonts.display, fontSize: 60, lineHeight: 62, letterSpacing: -2.4, color: p.text }}>{PRIVATE_LESSON_PRICE}</Text>
             <Text style={{ fontFamily: fonts.body, fontSize: 15, color: p.muted, marginBottom: 12 }}>per session</Text>
@@ -67,7 +69,8 @@ export default function PrivateLessonsScreen() {
           <Text style={mono(p.muted, 9)}>What you can study</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {FOCUS.map((f) => (
-              <View key={f} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: p.card, borderWidth: 1, borderColor: p.line }}>
+              <View key={f} style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, overflow: "hidden", backgroundColor: p.card, borderWidth: 1, borderColor: p.line }}>
+                <GlassFill />
                 <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13.5, color: p.text }}>{f}</Text>
               </View>
             ))}
@@ -77,6 +80,7 @@ export default function PrivateLessonsScreen() {
         <Animated.View entering={FadeInDown.duration(600).delay(260)} style={{ gap: 10, marginTop: 8 }}>
           <Text style={mono(p.muted, 9)}>How it works</Text>
           <View style={[card, { paddingHorizontal: 18 }]}>
+            <GlassFill />
             {STEPS.map((step, i) => (
               <View key={step.title} style={{ flexDirection: "row", gap: 14, paddingVertical: 16, borderTopWidth: i ? 1 : 0, borderTopColor: p.line }}>
                 <Text style={{ fontFamily: fonts.display, fontSize: 22, color: p.accent, width: 26 }}>{i + 1}</Text>
@@ -102,7 +106,8 @@ export default function PrivateLessonsScreen() {
         </Animated.View>
       </ScrollView>
 
-      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: PAD, paddingTop: 12, paddingBottom: insets.bottom + 14, backgroundColor: p.bg, borderTopWidth: 1, borderTopColor: p.line, flexDirection: "row", alignItems: "center", gap: 14 }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: PAD, paddingTop: 12, paddingBottom: insets.bottom + 14, backgroundColor: p.card, borderTopWidth: 1, borderTopColor: p.line, flexDirection: "row", alignItems: "center", gap: 14, overflow: "hidden" }}>
+        <GlassFill />
         <View>
           <Text style={{ fontFamily: fonts.display, fontSize: 24, color: p.text }}>{PRIVATE_LESSON_PRICE}</Text>
           <Text style={{ fontFamily: fonts.body, fontSize: 12, color: p.muted }}>per session</Text>

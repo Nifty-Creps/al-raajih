@@ -5,7 +5,7 @@ import Animated, { useAnimatedRef, useScrollOffset } from "react-native-reanimat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandBar } from "@/components/brand";
 import { RoleHome } from "@/features/role-home";
-import { ClosingCard, CourseRow, HeroCard, NoteCard, PrivateLessonsCard, QuickActions, Reveal, RevealProvider, RoadmapTiles, ScholarRow, SectionHead, useSite } from "@/features/visitor";
+import { ClosingCard, CourseRow, HeroCard, NoteCard, PrivateLessonsCard, QuickActions, Reveal, RevealProvider, RoadmapTiles, ScholarRow, SectionHead, SiteBackdrop, useSite } from "@/features/visitor";
 import { useAuth } from "@/providers/auth";
 import { TAB_BAR_SPACE } from "@/theme";
 
@@ -22,6 +22,7 @@ function PublicHome() {
   const y = useScrollOffset(ref);
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
+      <SiteBackdrop />
       <StatusBar style={p.light ? "dark" : "light"} />
       <View style={{ paddingTop: insets.top }}>
         <BrandBar />
