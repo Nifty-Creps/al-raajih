@@ -1,18 +1,19 @@
-import { Image } from "expo-image";
-import { VerseCard } from "@/features/verse";
-import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar } from "expo-status-bar";
 import { router } from "expo-router";
 import { View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { FadeIn, useAnimatedRef, useScrollOffset } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandBar } from "@/components/brand";
-import { CourseCard, Footer, PathwayRow, ScholarCarousel } from "@/components/public";
-import { Button, Gap, Headline, Kicker, Screen, Txt } from "@/components/ui";
+import { Footer } from "@/components/public";
+import { useColors } from "@/components/theme";
+import { Ambient, Button, Headline } from "@/components/ui";
 import { YouTube } from "@/components/youtube";
-import { images, INSTITUTE, publicCourses } from "@/lib/content";
-import { palette, space } from "@/theme";
-import { ScrollView } from "react-native";
 import { RoleHome } from "@/features/role-home";
+import { VerseCard } from "@/features/verse";
+import { Closing, CourseStrip, Hero, Label, Marquee, Paths, Reveal, RevealProvider, ScholarRow } from "@/features/visitor";
+import { INSTITUTE } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
+import { space, TAB_BAR_SPACE } from "@/theme";
 
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -21,78 +22,64 @@ export default function HomeScreen() {
 }
 
 function PublicHome() {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const y = useScrollOffset(ref);
   return (
-    <Screen tabs glow header={<BrandBar />}>
-      <View>
-        <Image source={images.emblem} style={{ position: "absolute", right: -30, top: 10, width: 200, height: 225, opacity: 0.08 }} contentFit="contain" />
-        <Animated.View entering={FadeInDown.duration(600)} style={{ paddingTop: space.xxl, gap: space.lg }}>
-          <Kicker index="✦">Explore the study roadmap</Kicker>
-          <Headline lead={"Nurturing\n"} em="Quranic Heritage" variant="hero" />
-          <Txt muted style={{ fontSize: 17, lineHeight: 26, maxWidth: 360 }}>
-            Authentic Quranic education, where traditional systems meet modern learning methods.
-          </Txt>
-          <View style={{ flexDirection: "row", gap: space.md, flexWrap: "wrap" }}>
-            <Button label="Begin your journey" iconRight="arrow-up-right" onPress={() => router.navigate("/contact")} />
-            <Button label="Roadmap" kind="secondary" onPress={() => router.navigate("/roadmap")} />
-          </View>
-        </Animated.View>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style={c.statusBar} />
+      <Ambient />
+      <View style={{ paddingTop: insets.top }}>
+        <BrandBar />
       </View>
+      <RevealProvider y={y}>
+        <Animated.ScrollView ref={ref} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: TAB_BAR_SPACE + insets.bottom * 0.5, gap: space.xxxl }}>
+          <Animated.View entering={FadeIn.duration(700)}>
+            <Hero />
+          </Animated.View>
 
-      <Animated.View entering={FadeInDown.duration(600).delay(100)} style={{ marginTop: space.xxl }}>
-        <VerseCard />
-      </Animated.View>
+          <Reveal style={{ gap: space.md, marginTop: -space.lg }}>
+            <Marquee />
+          </Reveal>
 
-      <Animated.View entering={FadeInDown.duration(600).delay(150)} style={{ marginTop: space.xxl, gap: space.md }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: palette.gold }} />
-          <Txt variant="kicker" muted>A note from the institute</Txt>
-        </View>
-        <YouTube id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
-      </Animated.View>
+          <Reveal style={{ gap: space.lg, paddingHorizontal: space.xs }}>
+            <Label>Two paths</Label>
+            <Headline lead="Choose your" em="route." variant="display" />
+            <Paths />
+          </Reveal>
 
-      <Gap size={space.xxxl} />
-      <Kicker index="01">Knowledge & transmission</Kicker>
-      <Gap size={space.sm} />
-      <Headline lead="Endorsed by leading" em="scholars." variant="display" />
-      <Gap size={space.sm} />
-      <Txt variant="kicker" faint>Swipe to explore · 01—03</Txt>
-      <Gap size={space.lg} />
-      <ScholarCarousel />
-      <Button label="Meet our scholars & teachers" kind="ghost" iconRight="arrow-right" onPress={() => router.push("/about")} style={{ marginTop: space.md }} />
+          <Reveal style={{ gap: space.lg, paddingHorizontal: space.xs }}>
+            <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
+              <View style={{ gap: space.md }}>
+                <Label>Courses</Label>
+                <Headline lead="Study that" em="stays." variant="display" />
+              </View>
+              <Button label="All" kind="ghost" iconRight="arrow-right" compact onPress={() => router.navigate("/courses")} />
+            </View>
+            <CourseStrip />
+          </Reveal>
 
-      <Gap size={space.xxl} />
-      <Kicker index="02">Study roadmaps</Kicker>
-      <Gap size={space.sm} />
-      <Headline lead="Choose a" em="study route." variant="display" />
-      <Gap size={space.lg} />
-      <PathwayRow index="07 STAGES" title="The Qur’an" arabic="القرآن" detail="From Qaaidah Essentials to the Complete Ijazah Program." onPress={() => router.navigate({ pathname: "/roadmap", params: { path: "quran" } })} />
-      <PathwayRow index="03 STAGES" title="Arabic" arabic="العربية" detail="From foundational essentials to advanced study." onPress={() => router.navigate({ pathname: "/roadmap", params: { path: "arabic" } })} />
+          <Reveal style={{ paddingHorizontal: space.xs }}>
+            <VerseCard />
+          </Reveal>
 
-      <Gap size={space.xxl} />
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <View style={{ gap: space.sm, flex: 1 }}>
-          <Kicker index="03">The course library</Kicker>
-          <Headline lead="Study that" em="stays with you." variant="display" />
-        </View>
-      </View>
-      <Gap size={space.sm} />
-      <Txt muted>Traditional texts. Guided study. A living relationship with knowledge.</Txt>
-      <Gap size={space.lg} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.xl }} contentContainerStyle={{ gap: space.md, paddingHorizontal: space.xl }}>
-        {publicCourses.map((course) => (
-          <CourseCard key={course.id} course={course} />
-        ))}
-      </ScrollView>
-      <Button label="View all courses" kind="ghost" iconRight="arrow-right" onPress={() => router.navigate("/courses")} style={{ marginTop: space.md }} />
+          <Reveal style={{ gap: space.lg, paddingHorizontal: space.xs }}>
+            <Label>Endorsed by</Label>
+            <ScholarRow />
+          </Reveal>
 
-      <View style={{ marginTop: space.xxl, padding: space.xl, borderRadius: 28, backgroundColor: palette.ink2, borderWidth: 1, borderColor: "rgba(255,255,255,0.07)", gap: space.lg, overflow: "hidden" }}>
-        <LinearGradient colors={["rgba(227,194,125,0.16)", "transparent"]} style={{ position: "absolute", inset: 0 }} />
-        <Kicker index="04">Begin where you are</Kicker>
-        <Headline lead={"The next step\nstarts"} em="here." variant="display" />
-        <Button label="Begin your journey" iconRight="arrow-up-right" onPress={() => router.navigate("/contact")} />
-        <Button label="Learner portal" kind="secondary" icon="log-in" onPress={() => router.navigate("/portal")} />
-      </View>
-      <Footer />
-    </Screen>
+          <Reveal style={{ gap: space.lg, paddingHorizontal: space.xs }}>
+            <Label>A note from the institute</Label>
+            <YouTube id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
+          </Reveal>
+
+          <Reveal>
+            <Closing />
+          </Reveal>
+          <Footer />
+        </Animated.ScrollView>
+      </RevealProvider>
+    </View>
   );
 }

@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Dimensions, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { images, scholars, type PublicCourse, type Scholar } from "@/lib/content";
-import { courseAccents, fonts, radius, space } from "@/theme";
+import { courseAccents, fonts, forest, radius, space } from "@/theme";
 import { useColors } from "./theme";
 import { Txt, tap } from "./ui";
 
@@ -128,7 +128,7 @@ export function Footer() {
   const c = useColors();
   return (
     <View style={{ marginTop: space.xxxl, paddingTop: space.xl, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line, gap: space.md, alignItems: "center" }}>
-      <Image source={images.emblem} style={{ width: 40, height: 45, opacity: 0.8 }} contentFit="contain" />
+      <Image source={images.emblem} tintColor={c.scheme === "light" ? forest : undefined} style={{ width: 40, height: 45, opacity: 0.8 }} contentFit="contain" />
       <Txt variant="kicker" faint center>AL-RAAJIH · LONDON · QUR’AN · ARABIC</Txt>
     </View>
   );

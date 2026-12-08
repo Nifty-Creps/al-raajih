@@ -237,11 +237,12 @@ function AnnouncementPage({ id }: { id: CourseId }) {
 
 export default function CourseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const c = useColors();
   if (id === "tuhfatul-atfaal") return <TuhfatulPage />;
   if (id === "jazariyyah" || id === "shatibiyya-durrah") return <AnnouncementPage id={id} />;
   return (
     <ToneProvider tone="night">
-      <View style={{ flex: 1, backgroundColor: palette.ink, alignItems: "center", justifyContent: "center", padding: space.xl, gap: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.bg, alignItems: "center", justifyContent: "center", padding: space.xl, gap: space.lg }}>
         <Txt variant="title" center>We couldn’t find that course.</Txt>
         <Button label="See all courses" onPress={() => router.replace("/courses")} />
       </View>

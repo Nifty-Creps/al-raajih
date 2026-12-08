@@ -5,16 +5,29 @@ import { images } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
 import { space } from "@/theme";
 import { Avatar, Icon, Txt, tap } from "./ui";
-import { useColors } from "./theme";
+import { useColors, useScheme } from "./theme";
 
 /** Floating brand bar used across the public tabs. */
 export function BrandBar() {
   const c = useColors();
   const { user } = useAuth();
+  const { scheme, setMode } = useScheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xl, paddingVertical: space.md }}>
       <Pressable accessibilityRole="link" accessibilityLabel="Al-Raajih Institute home" onPress={() => router.navigate("/")}>
-        <Image source={images.logo} style={{ width: 150, height: 39 }} contentFit="contain" />
+        <Image source={scheme === "light" ? images.logoForest : images.logo} style={{ width: 150, height: 39 }} contentFit="contain" />
+      </Pressable>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={scheme === "light" ? "Switch to dark appearance" : "Switch to light appearance"}
+        onPress={() => {
+          tap();
+          setMode(scheme === "light" ? "dark" : "light");
+        }}
+        style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: c.lineStrong, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 })}
+      >
+        <Icon name={scheme === "light" ? "moon" : "sun"} size={16} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -39,6 +52,7 @@ export function BrandBar() {
         {user ? <Avatar name={user.fullName} size={30} /> : <Icon name="log-in" size={15} />}
         <Txt variant="caption" style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{user ? "Profile" : "Sign in"}</Txt>
       </Pressable>
+      </View>
     </View>
   );
 }

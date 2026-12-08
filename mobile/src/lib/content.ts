@@ -14,6 +14,7 @@ export const INSTITUTE = {
 
 export const images = {
   logo: require("../../assets/images/al-raajih-logo.png"),
+  logoForest: require("../../assets/images/al-raajih-logo-forest.png"),
   emblem: require("../../assets/images/emblem.png"),
   manuscript: require("../../assets/images/atelier-ustadh-ibrahim-manuscript.png"),
   covers: {

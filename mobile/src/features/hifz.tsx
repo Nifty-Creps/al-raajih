@@ -8,6 +8,9 @@ import { Glass, Khatam, ProgressBar, Tappable, Txt, success, tap } from "@/compo
 import { TOTAL_AYAHS } from "@/lib/quran";
 import { fonts, palette, radius, space } from "@/theme";
 import { PortionSheet } from "./quran-reader";
+
+/** Neutral ink for tracks and empty cells: white on dark, forest ink on light. */
+const neutral = (c: { scheme: string }) => (c.scheme === "light" ? "23,42,34" : "255,255,255");
 import { isoDay, MILESTONES, type DayLog, type Part, useHifz } from "./hifz-store";
 
 const GOLD = palette.gold;
@@ -15,6 +18,7 @@ const TEAL = "#4FC1B0";
 
 /** Half-circle gauge built from ticks (no SVG needed): gold ticks fill left to right with progress. */
 export function TickGauge({ percent, size = 260, ticks = 41 }: { percent: number; size?: number; ticks?: number }) {
+  const c = useColors();
   const r = size / 2 - 10;
   const filled = Math.round((Math.min(100, percent) / 100) * (ticks - 1));
   return (
@@ -35,7 +39,7 @@ export function TickGauge({ percent, size = 260, ticks = 41 }: { percent: number
               width: 3,
               height: major ? 18 : 14,
               borderRadius: 2,
-              backgroundColor: on ? GOLD : "rgba(255,255,255,0.07)",
+              backgroundColor: on ? GOLD : `rgba(${neutral(c)},0.07)`,
               transform: [{ rotate: `${90 - (angle * 180) / Math.PI}deg` }],
               shadowColor: GOLD,
               shadowOpacity: on ? 0.6 : 0,
@@ -95,8 +99,8 @@ export function MilestoneTrack() {
           const next = m === h.nextMilestone && !reached;
           return (
             <View key={m.label} style={{ flex: i === 0 ? 0 : 1, flexDirection: "row", alignItems: "center" }}>
-              {i > 0 ? <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: reached ? GOLD : "rgba(255,255,255,0.10)" }} /> : null}
-              <View style={{ width: next ? 26 : 18, height: next ? 26 : 18, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: reached ? GOLD : next ? "rgba(227,194,125,0.18)" : "rgba(255,255,255,0.08)", borderWidth: next ? 1.5 : 0, borderColor: GOLD }}>
+              {i > 0 ? <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: reached ? GOLD : `rgba(${neutral(c)},0.10)` }} /> : null}
+              <View style={{ width: next ? 26 : 18, height: next ? 26 : 18, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: reached ? GOLD : next ? "rgba(227,194,125,0.18)" : `rgba(${neutral(c)},0.08)`, borderWidth: next ? 1.5 : 0, borderColor: GOLD }}>
                 {reached ? <Feather name="check" size={11} color={palette.goldInk} /> : next ? <Khatam size={11} /> : null}
               </View>
             </View>
@@ -180,7 +184,7 @@ export function RevisionCalendar() {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 28);
   const count = (l?: DayLog) => (l ? [l.sabaq, l.sabqi, l.manzil].filter(Boolean).length : 0);
-  const shades = ["rgba(255,255,255,0.06)", "rgba(227,194,125,0.28)", "rgba(227,194,125,0.55)", GOLD];
+  const shades = [`rgba(${neutral(c)},0.06)`, "rgba(227,194,125,0.28)", "rgba(227,194,125,0.55)", GOLD];
   return (
     <Glass style={{ borderRadius: radius.xl, padding: space.lg, gap: 6 }}>
       <View style={{ flexDirection: "row", gap: 6, marginBottom: 2 }}>
@@ -195,8 +199,8 @@ export function RevisionCalendar() {
             const n = count(h.log[isoDay(day)]);
             const isToday = isoDay(day) === isoDay(today);
             return (
-              <View key={d} style={{ flex: 1, aspectRatio: 1, borderRadius: 8, backgroundColor: future ? "transparent" : shades[n], borderWidth: isToday ? 1.5 : future ? 1 : 0, borderColor: isToday ? c.accent : "rgba(255,255,255,0.05)", alignItems: "center", justifyContent: "center" }}>
-                <Txt variant="caption" color={n >= 2 ? palette.goldInk : n === 1 ? c.text : future ? "rgba(255,255,255,0.18)" : c.faint} style={{ fontSize: 10.5 }}>{day.getDate()}</Txt>
+              <View key={d} style={{ flex: 1, aspectRatio: 1, borderRadius: 8, backgroundColor: future ? "transparent" : shades[n], borderWidth: isToday ? 1.5 : future ? 1 : 0, borderColor: isToday ? c.accent : `rgba(${neutral(c)},0.05)`, alignItems: "center", justifyContent: "center" }}>
+                <Txt variant="caption" color={n >= 2 ? palette.goldInk : n === 1 ? c.text : future ? `rgba(${neutral(c)},0.18)` : c.faint} style={{ fontSize: 10.5 }}>{day.getDate()}</Txt>
               </View>
             );
           })}
@@ -221,7 +225,7 @@ export function JuzMap({ selected, onSelect }: { selected: number; onSelect: (ju
         const pct = j.done / j.total;
         const sel = j.juz === selected;
         return (
-          <Tappable key={j.juz} accessibilityLabel={`Juz ${j.juz}, ${Math.round(pct * 100)}% memorised`} onPress={() => onSelect(j.juz)} scaleTo={0.92} style={{ width: "15.2%", aspectRatio: 0.9, borderRadius: 12, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.05)", borderWidth: sel ? 1.5 : 1, borderColor: sel ? c.accent : "rgba(255,255,255,0.07)", alignItems: "center", justifyContent: "center" }}>
+          <Tappable key={j.juz} accessibilityLabel={`Juz ${j.juz}, ${Math.round(pct * 100)}% memorised`} onPress={() => onSelect(j.juz)} scaleTo={0.92} style={{ width: "15.2%", aspectRatio: 0.9, borderRadius: 12, overflow: "hidden", backgroundColor: `rgba(${neutral(c)},0.05)`, borderWidth: sel ? 1.5 : 1, borderColor: sel ? c.accent : `rgba(${neutral(c)},0.07)`, alignItems: "center", justifyContent: "center" }}>
             <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(pct * 100)}%`, backgroundColor: pct >= 1 ? "rgba(227,194,125,0.75)" : "rgba(227,194,125,0.32)" }} />
             <Txt variant="bodyStrong" color={pct >= 1 ? palette.goldInk : sel ? c.accent : c.text} style={{ fontSize: 15 }}>{j.juz}</Txt>
           </Tappable>

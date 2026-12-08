@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated"
 import { tap } from "@/components/ui";
 import { useInboxSummary } from "@/features/inbox";
 import { useAuth } from "@/providers/auth";
+import { useColors } from "@/components/theme";
 import { fonts, palette } from "@/theme";
 
 type IconName = React.ComponentProps<typeof Feather>["name"];
@@ -20,6 +21,8 @@ const icons: Record<string, IconName> = {
 };
 
 function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label: string; icon: IconName; focused: boolean; badge?: number; onPress: () => void; onLongPress: () => void }) {
+  const c = useColors();
+  const light = c.scheme === "light";
   const pill = useAnimatedStyle(() => ({
     opacity: withSpring(focused ? 1 : 0, { damping: 20, stiffness: 260 }),
     transform: [{ scale: withSpring(focused ? 1 : 0.7, { damping: 16, stiffness: 260 }) }],
@@ -34,17 +37,17 @@ function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label:
       style={[styles.item, { flex: focused ? 1.9 : 1 }]}
     >
       <View style={[styles.iconWrap, focused ? styles.iconWrapActive : null]}>
-        <Animated.View style={[styles.pill, pill]} />
+        <Animated.View style={[styles.pill, light && { backgroundColor: c.accentSoft, borderColor: "rgba(154,113,43,0.22)" }, pill]} />
         <View>
-          <Feather name={icon} size={19} color={focused ? palette.gold : palette.fog} />
+          <Feather name={icon} size={19} color={focused ? c.accent : c.muted} />
           {badge ? (
-            <View style={styles.badge}>
+            <View style={[styles.badge, { borderColor: light ? "#FFFCF6" : "#10131B" }]}>
               <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
             </View>
           ) : null}
         </View>
         {focused ? (
-          <Text numberOfLines={1} style={[styles.label, { color: palette.ivory, fontFamily: fonts.bodyBold }]}>
+          <Text numberOfLines={1} style={[styles.label, { color: c.text, fontFamily: fonts.bodyBold }]}>
             {label}
           </Text>
         ) : null}
@@ -55,17 +58,19 @@ function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label:
 
 /** Floating glass tab bar. Only shows the tabs that make sense for the signed-in role. */
 function FloatingTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+  const c = useColors();
+  const light = c.scheme === "light";
   const routes = state.routes.filter((route) => !(descriptors[route.key].options as { hidden?: boolean }).hidden);
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, light && { borderColor: c.line, ...Platform.select({ ios: { shadowOpacity: 0.12 }, android: {}, default: { boxShadow: "0 10px 30px rgba(60,45,20,0.14)" } as object }) }]}>
         {Platform.OS !== "android" ? (
           <>
-            <BlurView tint={Platform.OS === "ios" ? "systemChromeMaterialDark" : "dark"} intensity={Platform.OS === "ios" ? 80 : 45} style={StyleSheet.absoluteFill} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(12,16,26,0.55)" }]} />
+            <BlurView tint={Platform.OS === "ios" ? (light ? "systemChromeMaterialLight" : "systemChromeMaterialDark") : c.blur} intensity={Platform.OS === "ios" ? 80 : 45} style={StyleSheet.absoluteFill} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(255,252,246,0.7)" : "rgba(12,16,26,0.55)" }]} />
           </>
         ) : (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(16,19,27,0.97)" }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(255,252,246,0.98)" : "rgba(16,19,27,0.97)" }]} />
         )}
         {routes.map((route) => {
           const focused = state.routes[state.index]?.key === route.key;
@@ -99,12 +104,13 @@ export default function TabsLayout() {
   const signedIn = !!user;
   const { unread } = useInboxSummary();
   const hasInbox = role === "student" || role === "teacher";
+  const c = useColors();
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: palette.ink },
+        sceneStyle: { backgroundColor: c.bg },
         animation: "shift",
       }}
     >

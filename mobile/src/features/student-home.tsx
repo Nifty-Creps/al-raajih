@@ -39,6 +39,7 @@ export function openCourse(courseId: string, tab?: LearnTab) {
 
 /** The big "pick up where you left off" card. */
 function ContinueCard({ course }: { course: Course }) {
+  const c = useColors();
   const progress = useCourseProgress(course.id);
   const accent = accentFor(course.id);
   const lesson = progress.next ?? progress.lessons[0];
@@ -48,7 +49,7 @@ function ContinueCard({ course }: { course: Course }) {
       accessibilityLabel={`Continue ${course.title}`}
       scaleTo={0.985}
       onPress={() => (lesson ? router.push({ pathname: "/learn/[courseId]/[lessonId]", params: { courseId: course.id, lessonId: String(lesson.id) } }) : openCourse(course.id))}
-      style={{ borderRadius: radius.xl, overflow: "hidden", height: 300, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)" }}
+      style={{ borderRadius: radius.xl, overflow: "hidden", height: 300, borderWidth: 1, borderColor: c.line }}
     >
       <Image source={images.covers[course.id]} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
       <LinearGradient colors={["rgba(7,9,13,0.15)", "rgba(7,9,13,0.55)", "rgba(7,9,13,0.97)"]} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />

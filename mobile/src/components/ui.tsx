@@ -27,7 +27,7 @@ import {
 } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, goldGradient, radius, space, TAB_BAR_SPACE, tones, type Tone } from "@/theme";
+import { fonts, goldGradient, radius, space, TAB_BAR_SPACE, type Tone } from "@/theme";
 import { ToneProvider, useColors, useTone } from "./theme";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
@@ -150,6 +150,15 @@ const ambientImage = require("../../assets/images/ambient.webp");
 
 /** Fixed night-sky backdrop: soft gold, teal and indigo light over a faint eight-pointed-star lattice. */
 export function Ambient() {
+  const c = useColors();
+  if (c.scheme === "light") {
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <LinearGradient colors={["#FBF7EF", "#F6F1E8", "#F1EADD"]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={["rgba(214,178,108,0.16)", "rgba(214,178,108,0)"]} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.5 }} style={StyleSheet.absoluteFill} />
+      </View>
+    );
+  }
   return <Image pointerEvents="none" source={ambientImage} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />;
 }
 
@@ -176,10 +185,10 @@ export function Glass({
 }) {
   const c = useColors();
   return (
-    <View style={[{ overflow: "hidden", borderWidth: 1, borderColor: rim ?? c.line, backgroundColor: canBlur ? undefined : "rgba(18,23,36,0.92)" }, style]}>
-      {canBlur ? <BlurView tint="dark" intensity={intensity} style={StyleSheet.absoluteFill} /> : null}
+    <View style={[{ overflow: "hidden", borderWidth: 1, borderColor: rim ?? c.line, backgroundColor: canBlur ? undefined : c.glassFallback }, style]}>
+      {canBlur ? <BlurView tint={c.blur} intensity={intensity} style={StyleSheet.absoluteFill} /> : null}
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fill ?? c.surface }]} />
-      {sheen ? <LinearGradient pointerEvents="none" colors={["rgba(255,255,255,0.09)", "rgba(255,255,255,0)"]} style={[StyleSheet.absoluteFill, { height: 70 }]} /> : null}
+      {sheen ? <LinearGradient pointerEvents="none" colors={[c.sheen, "rgba(255,255,255,0)"]} style={[StyleSheet.absoluteFill, { height: 70 }]} /> : null}
       {children}
     </View>
   );
@@ -203,8 +212,8 @@ export function GlassBar({ children, style, edge = "bottom" }: { children?: Reac
   const c = useColors();
   const border: ViewStyle = edge === "bottom" ? { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.lineStrong } : edge === "top" ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.lineStrong } : {};
   return (
-    <View style={[{ overflow: "hidden", backgroundColor: canBlur ? "rgba(9,12,20,0.55)" : "rgba(11,15,24,0.96)" }, border, style]}>
-      {canBlur ? <BlurView tint="dark" intensity={40} style={StyleSheet.absoluteFill} /> : null}
+    <View style={[{ overflow: "hidden", backgroundColor: canBlur ? c.bar : c.barFallback }, border, style]}>
+      {canBlur ? <BlurView tint={c.blur} intensity={40} style={StyleSheet.absoluteFill} /> : null}
       {children}
     </View>
   );
@@ -265,7 +274,7 @@ export function Screen({
 }) {
   const inherited = useTone();
   const t = tone ?? inherited;
-  const c = tones[t];
+  const c = useColors();
   const insets = useSafeAreaInsets();
   const top = edges.includes("top") ? insets.top : 0;
   const bottom = tabs ? TAB_BAR_SPACE + insets.bottom * 0.5 : (edges.includes("bottom") ? insets.bottom : 0) + space.xxxl;
@@ -291,7 +300,7 @@ export function Screen({
           <View style={[{ flex: 1 }, pad, contentStyle]}>{children}</View>
         )}
         {footer ? (
-          <Glass intensity={40} fill="rgba(10,14,24,0.55)" sheen={false} style={{ paddingBottom: insets.bottom, borderWidth: 0, borderTopWidth: StyleSheet.hairlineWidth }}>
+          <Glass intensity={40} fill={c.bar} sheen={false} style={{ paddingBottom: insets.bottom, borderWidth: 0, borderTopWidth: StyleSheet.hairlineWidth }}>
             {footer}
           </Glass>
         ) : null}
@@ -485,7 +494,7 @@ export function ProgressBar({ value, color, track, height = 6 }: { value: number
   }, [pct, width]);
   const animated = useAnimatedStyle(() => ({ width: `${width.value}%` }));
   return (
-    <View style={{ height, borderRadius: height / 2, backgroundColor: track ?? "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+    <View style={{ height, borderRadius: height / 2, backgroundColor: track ?? c.sunken, overflow: "hidden" }}>
       <Animated.View style={[{ height, borderRadius: height / 2, backgroundColor: color ?? c.accent }, animated]} />
     </View>
   );
@@ -583,8 +592,8 @@ export function IconButton({ name, onPress, label, size = 19, badge, color, soli
       style={[styles.iconButton, { borderColor: c.line, overflow: "visible" }]}
     >
       <View style={[StyleSheet.absoluteFill, { borderRadius: 20, overflow: "hidden" }]}>
-        {canBlur ? <BlurView tint="dark" intensity={solid ? 40 : 20} style={StyleSheet.absoluteFill} /> : null}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: solid ? "rgba(7,10,18,0.45)" : canBlur ? c.raised : "rgba(26,32,48,0.95)" }]} />
+        {canBlur ? <BlurView tint={c.blur} intensity={solid ? 40 : 20} style={StyleSheet.absoluteFill} /> : null}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: solid ? c.bar : canBlur ? c.raised : c.glassFallback }]} />
       </View>
       <Feather name={name} size={size} color={color ?? c.text} />
       {badge ? (
@@ -863,7 +872,7 @@ export function Notice({ children, tone = "neutral" }: { children: ReactNode; to
 
 export function Sheet({ visible, onClose, title, kicker, children, footer }: { visible: boolean; onClose: () => void; title: string; kicker?: string; children: ReactNode; footer?: ReactNode }) {
   const tone = useTone();
-  const c = tones[tone];
+  const c = useColors();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} transparent={Platform.OS === "web"}>

@@ -247,7 +247,7 @@ export default function TeacherCourseScreen() {
         <View style={{ height: 230 + insets.top }}>
           <Image source={images.covers[courseId]} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
           <LinearGradient colors={["rgba(7,9,13,0.5)", "rgba(7,10,18,0.45)", "rgba(7,10,18,0.96)"]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
-          <LinearGradient pointerEvents="none" colors={["rgba(7,10,18,0.96)", "rgba(7,10,18,0)"]} style={{ position: "absolute", left: 0, right: 0, bottom: -140, height: 140 }} />
+          {c.scheme === "light" ? null : <LinearGradient pointerEvents="none" colors={["rgba(7,10,18,0.96)", "rgba(7,10,18,0)"]} style={{ position: "absolute", left: 0, right: 0, bottom: -140, height: 140 }} />}
           <View style={{ position: "absolute", top: insets.top + space.sm, left: space.lg }}>
             <IconButton name="chevron-left" label="Back" solid onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
           </View>

@@ -3,19 +3,20 @@ import { router } from "expo-router";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { BrandBar } from "@/components/brand";
-import { useColors } from "@/components/theme";
-import { Avatar, Button, Chip, Gap, Headline, ListGroup, ListRow, Screen, Section, Txt } from "@/components/ui";
+import { useColors, useScheme } from "@/components/theme";
+import { Avatar, Button, Chip, Gap, Headline, ListGroup, ListRow, Screen, Section, Segmented, Txt } from "@/components/ui";
 import { confirmSignOut } from "@/features/space-header";
 import { images, INSTITUTE } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
-import { palette, space } from "@/theme";
+import { forest, palette, space } from "@/theme";
 
 function SignedOut() {
+  const c = useColors();
   return (
     <Screen tabs glow header={<BrandBar />}>
       <View style={{ alignItems: "center", paddingTop: space.xxl + space.lg, paddingBottom: space.lg }}>
         <View style={{ position: "absolute", top: space.md, width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: "rgba(227,194,125,0.22)" }} />
-        <Image source={images.emblem} style={{ width: 120, height: 135 }} contentFit="contain" />
+        <Image source={images.emblem} tintColor={c.scheme === "light" ? forest : undefined} style={{ width: 120, height: 135 }} contentFit="contain" />
       </View>
       <Animated.View entering={FadeInDown.duration(500)} style={{ gap: space.md, marginTop: space.xl }}>
         <Txt variant="kicker" accent center>Learner portal</Txt>
@@ -40,6 +41,7 @@ function SignedOut() {
 function Profile() {
   const c = useColors();
   const { user, signOut } = useAuth();
+  const { mode, setMode } = useScheme();
   if (!user) return null;
   const roleLabel = user.role === "teacher" ? "Teacher" : user.role === "admin" ? "Administrator" : "Learner";
   return (
@@ -59,6 +61,18 @@ function Profile() {
             <ListRow first={user.role === "admin"} icon={user.role === "teacher" ? "edit-3" : "book-open"} title={user.role === "teacher" ? "Your classes" : user.role === "admin" ? "Course catalogue" : "My courses"} onPress={() => router.navigate("/courses")} />
             {user.role === "teacher" ? <ListRow icon="user-check" iconColor={c.info} title="Private lessons" onPress={() => router.push("/teacher/private")} /> : null}
           </ListGroup>
+        </Section>
+        <Section title="Appearance">
+          <Segmented
+            scroll={false}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "system", label: "Automatic", icon: "smartphone" },
+              { value: "light", label: "Light", icon: "sun" },
+              { value: "dark", label: "Dark", icon: "moon" },
+            ]}
+          />
         </Section>
         <Section title="The institute">
           <ListGroup>

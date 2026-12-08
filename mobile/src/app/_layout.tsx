@@ -14,20 +14,15 @@ import { Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
 import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/providers/auth";
-import { palette } from "@/theme";
+import { SchemeProvider, useColors } from "@/components/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
-
-const navigationTheme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: palette.ink, card: palette.ink, text: palette.ivory, border: "rgba(255,255,255,0.08)", primary: palette.slate },
-};
 
 function Gate({ fontsReady }: { fontsReady: boolean }) {
   const { isLoading } = useAuth();
@@ -35,12 +30,17 @@ function Gate({ fontsReady }: { fontsReady: boolean }) {
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined);
   }, [ready]);
+  const c = useColors();
+  const base = c.scheme === "light" ? DefaultTheme : DarkTheme;
+  const navigationTheme = { ...base, colors: { ...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.accent } };
   if (!ready) return null;
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.ink }, animation: "slide_from_right" }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="auth" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
-    </Stack>
+    <ThemeProvider value={navigationTheme}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: "slide_from_right" }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="auth" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+      </Stack>
+    </ThemeProvider>
   );
 }
 
@@ -63,16 +63,21 @@ export default function RootLayout() {
   });
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.ink }}>
-      <SafeAreaProvider>
-        <ThemeProvider value={navigationTheme}>
+    <SchemeProvider>
+      <Root>
+        <SafeAreaProvider>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>
               <Gate fontsReady={fontsLoaded || !!fontError} />
             </AuthProvider>
           </QueryClientProvider>
-        </ThemeProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+        </SafeAreaProvider>
+      </Root>
+    </SchemeProvider>
   );
+}
+
+function Root({ children }: { children: React.ReactNode }) {
+  const c = useColors();
+  return <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>{children}</GestureHandlerRootView>;
 }

@@ -42,8 +42,22 @@ export const palette = {
 
 export type Tone = "night" | "paper";
 
+export type Scheme = "dark" | "light";
+
 type Keys = "bg" | "solid" | "surface" | "raised" | "elevated" | "sunken" | "line" | "lineStrong" | "text" | "muted" | "faint" | "accent" | "accentSoft" | "accentInk" | "onAccent" | "info" | "danger" | "success";
-export type ThemeColors = Record<Keys, string> & { statusBar: "light" | "dark" };
+export type ThemeColors = Record<Keys, string> & {
+  statusBar: "light" | "dark";
+  scheme: Scheme;
+  /** BlurView tint for glass surfaces. */
+  blur: "dark" | "light";
+  /** Opaque fill used where blur is not available (Android). */
+  glassFallback: string;
+  /** Translucent fill laid over blur for bars (headers, composers, tab bar). */
+  bar: string;
+  barFallback: string;
+  sheen: string;
+  shadow: string;
+};
 
 const night: ThemeColors = {
   bg: palette.ink,
@@ -67,12 +81,54 @@ const night: ThemeColors = {
   danger: palette.danger,
   success: palette.success,
   statusBar: "light",
+  scheme: "dark",
+  blur: "dark",
+  glassFallback: "rgba(18,23,36,0.92)",
+  bar: "rgba(9,12,20,0.55)",
+  barFallback: "rgba(11,15,24,0.96)",
+  sheen: "rgba(255,255,255,0.09)",
+  shadow: "rgba(0,0,0,0.5)",
+};
+
+/** "Parchment & Forest": the light scheme. Warm paper, the logo's forest ink, deepened gold. */
+const day: ThemeColors = {
+  bg: "#F6F1E8",
+  solid: "#FFFCF6",
+  surface: "rgba(255,255,255,0.66)",
+  raised: "rgba(255,255,255,0.9)",
+  elevated: "#FFFFFF",
+  sunken: "rgba(23,42,34,0.05)",
+  line: "rgba(23,42,34,0.10)",
+  lineStrong: "rgba(23,42,34,0.18)",
+  text: "#15241D",
+  muted: "#5B655F",
+  faint: "#8C928C",
+  accent: "#9A712B",
+  accentSoft: "rgba(154,113,43,0.11)",
+  accentInk: "#80591C",
+  onAccent: palette.goldInk,
+  info: "#3B6AA3",
+  danger: "#B9473A",
+  success: "#2E7F55",
+  statusBar: "dark",
+  scheme: "light",
+  blur: "light",
+  glassFallback: "rgba(255,252,246,0.96)",
+  bar: "rgba(250,246,238,0.72)",
+  barFallback: "rgba(250,246,238,0.98)",
+  sheen: "rgba(255,255,255,0.5)",
+  shadow: "rgba(40,32,18,0.14)",
 };
 
 export const tones: Record<Tone, ThemeColors> = {
   night,
   paper: night,
 };
+
+export const schemes: Record<Scheme, ThemeColors> = { dark: night, light: day };
+
+/** The logo's forest green, used for brand moments in the light scheme. */
+export const forest = "#1F3B2E";
 
 
 /** Gold gradient used for primary actions and highlights. */
