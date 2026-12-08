@@ -31,20 +31,24 @@ function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label:
       accessibilityLabel={badge ? `${label}, ${badge} unread` : label}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={styles.item}
+      style={[styles.item, { flex: focused ? 1.9 : 1 }]}
     >
-      <View style={styles.iconWrap}>
+      <View style={[styles.iconWrap, focused ? styles.iconWrapActive : null]}>
         <Animated.View style={[styles.pill, pill]} />
-        <Feather name={icon} size={20} color={focused ? palette.gold : palette.fog} />
-        {badge ? (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
-          </View>
+        <View>
+          <Feather name={icon} size={19} color={focused ? palette.gold : palette.fog} />
+          {badge ? (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
+            </View>
+          ) : null}
+        </View>
+        {focused ? (
+          <Text numberOfLines={1} style={[styles.label, { color: palette.ivory, fontFamily: fonts.bodyBold }]}>
+            {label}
+          </Text>
         ) : null}
       </View>
-      <Text numberOfLines={1} style={[styles.label, { color: focused ? palette.ivory : palette.smoke, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }]}>
-        {label}
-      </Text>
     </Pressable>
   );
 }
@@ -119,9 +123,9 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
     width: "100%",
-    maxWidth: 520,
-    height: 68,
-    borderRadius: 34,
+    maxWidth: 420,
+    height: 60,
+    borderRadius: 30,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.09)",
@@ -132,10 +136,11 @@ const styles = StyleSheet.create({
       default: { boxShadow: "0 12px 32px rgba(0,0,0,0.5)" } as object,
     }),
   },
-  item: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3 },
-  iconWrap: { width: 52, height: 32, alignItems: "center", justifyContent: "center" },
-  pill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, backgroundColor: "rgba(227,194,125,0.14)" },
-  label: { fontSize: 10.5, letterSpacing: 0.2 },
-  badge: { position: "absolute", top: 0, right: 8, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: palette.gold, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: "#10131B" },
+  item: { alignItems: "center", justifyContent: "center" },
+  iconWrap: { height: 44, minWidth: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, borderRadius: 22 },
+  iconWrapActive: { alignSelf: "stretch", marginHorizontal: 2, paddingHorizontal: 14 },
+  pill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, backgroundColor: "rgba(227,194,125,0.15)", borderWidth: 1, borderColor: "rgba(227,194,125,0.28)" },
+  label: { fontSize: 13, letterSpacing: 0.1 },
+  badge: { position: "absolute", top: -7, right: -10, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: palette.gold, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: "#10131B" },
   badgeText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: palette.goldInk },
 });
