@@ -11,6 +11,8 @@ import type { AdminUserRole } from './adminUserRole';
 import type { CourseId } from './courseId';
 
 export interface AdminUser {
+  /** True for the signed-in admin and for addresses on the server's admin list; these can't be changed or removed from the dashboard. */
+  isProtected: boolean;
   /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
   id: string;
   /**

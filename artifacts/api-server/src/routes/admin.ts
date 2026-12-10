@@ -6,6 +6,12 @@ import {
   CreateAdminStudentResponse,
   CreateAdminTeacherBody,
   CreateAdminTeacherResponse,
+  CreateAdminAssignmentBody,
+  CreateAdminAssignmentResponse,
+  DeleteAdminAssignmentBody,
+  DeleteAdminAssignmentResponse,
+  DeleteAdminUserParams,
+  DeleteAdminUserResponse,
   ListAdminUsersResponse,
   UpdateAdminUserBody,
   UpdateAdminUserParams,
@@ -40,13 +46,19 @@ import { getAuthenticatedUser, hashOpaqueToken, isAdminEmail, isEmailVerificatio
 import { escapeHtml, getAppOrigin, sendCourseEmail } from "../lib/course-email";
 import { createIdentity, deleteIdentity, IdentityExistsError } from "../lib/identity";
 import { COURSE_CATALOG, isCourseId } from "../lib/course-catalog";
-import { hasCourseAccess } from "../lib/course-access";
+import { getAssignedCourseIds, hasCourseAccess } from "../lib/course-access";
 import type { CourseId } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 const ACCOUNT_INVITATION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** The signed-in admin and anyone on the ADMIN_EMAILS list can't be changed or removed from the dashboard. */
+function isProtectedAccount(user: { id: string; email: string }, actorId: string): boolean {
+  return user.id === actorId || isAdminEmail(user.email);
+}
+
 function adminUserOutput(
+  actorId: string,
   user: typeof authUsersTable.$inferSelect,
   courseIds: string[] = [],
   teachingCourseIds: string[] = [],
@@ -58,6 +70,7 @@ function adminUserOutput(
     email: user.email,
     fullName: user.fullName,
     role: user.role,
+    isProtected: isProtectedAccount(user, actorId),
     emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
     deactivatedAt: user.deactivatedAt?.toISOString() ?? null,
     createdAt: user.createdAt.toISOString(),
@@ -112,6 +125,7 @@ router.use("/admin", async (request, response, next): Promise<void> => {
     response.status(403).json({ error: "Administrator access is required." });
     return;
   }
+  response.locals.adminId = user.id;
   next();
 });
 
@@ -416,6 +430,7 @@ router.post("/admin/account-invitations", authRateLimit, async (request, respons
 });
 
 router.get("/admin/users", async (_request, response): Promise<void> => {
+  const actorId = response.locals.adminId as string;
   const users = await db
     .select()
     .from(authUsersTable)
@@ -480,6 +495,7 @@ router.get("/admin/users", async (_request, response): Promise<void> => {
     });
   }
   response.json(ListAdminUsersResponse.parse(users.map((user) => adminUserOutput(
+    actorId,
     user,
     studentCourseIds.get(user.id) ?? (user.courseAccessConfiguredAt ? [] : ["tuhfatul-atfaal"]),
     teacherCourseIds.get(user.id) ?? (user.courseAccessConfiguredAt ? [] : ["tuhfatul-atfaal"]),
@@ -500,6 +516,7 @@ router.patch("/admin/users/:id", async (request, response): Promise<void> => {
     response.status(400).json({ error: "Choose a role or account status change." });
     return;
   }
+  const actorId = response.locals.adminId as string;
 
   const result = await db.transaction(async (transaction) => {
     const [current] = await transaction
@@ -510,7 +527,7 @@ router.patch("/admin/users/:id", async (request, response): Promise<void> => {
       .limit(1);
 
     if (!current) return { kind: "not_found" as const };
-    if (current.role === "admin") return { kind: "protected" as const };
+    if (isProtectedAccount(current, actorId)) return { kind: "protected" as const };
 
     const updates: Partial<typeof authUsersTable.$inferInsert> = {};
     if (parsedBody.data.role !== undefined) updates.role = parsedBody.data.role;
@@ -552,7 +569,7 @@ router.patch("/admin/users/:id", async (request, response): Promise<void> => {
     return;
   }
   if (result.kind === "protected") {
-    response.status(409).json({ error: "Administrator accounts cannot be changed here." });
+    response.status(409).json({ error: "Your own account and addresses on the server’s admin list can’t be changed here." });
     return;
   }
 
@@ -563,12 +580,138 @@ router.patch("/admin/users/:id", async (request, response): Promise<void> => {
     ? await getPrivateTeacherAssignment(result.user.id)
     : null;
   response.json(UpdateAdminUserResponse.parse(adminUserOutput(
+    actorId,
     result.user,
-    result.user.courseAccessConfiguredAt ? [] : ["tuhfatul-atfaal"],
-    result.user.courseAccessConfiguredAt ? [] : ["tuhfatul-atfaal"],
+    result.user.role === "student" ? await getAssignedCourseIds(result.user, "student") : [],
+    result.user.role === "teacher" ? await getAssignedCourseIds(result.user, "teacher") : [],
     teacherAssignments,
     privateTeacher,
   )));
+});
+
+router.delete("/admin/users/:id", async (request, response): Promise<void> => {
+  const parsedParams = DeleteAdminUserParams.safeParse(request.params);
+  if (!parsedParams.success) {
+    response.status(400).json({ error: "Invalid account ID." });
+    return;
+  }
+  const actorId = response.locals.adminId as string;
+
+  const result = await db.transaction(async (transaction) => {
+    const [target] = await transaction
+      .select()
+      .from(authUsersTable)
+      .where(eq(authUsersTable.id, parsedParams.data.id))
+      .for("update")
+      .limit(1);
+    if (!target) return { kind: "not_found" as const };
+    if (isProtectedAccount(target, actorId)) return { kind: "protected" as const };
+
+    // Records this person granted to others stay, credited to the admin removing them.
+    await transaction.update(courseEnrollmentsTable).set({ grantedBy: actorId }).where(eq(courseEnrollmentsTable.grantedBy, target.id));
+    await transaction.update(courseTeachersTable).set({ assignedBy: actorId }).where(eq(courseTeachersTable.assignedBy, target.id));
+    await transaction.update(studentTeacherAssignmentsTable).set({ assignedBy: actorId }).where(eq(studentTeacherAssignmentsTable.assignedBy, target.id));
+    await transaction.delete(accountInvitationsTable).where(eq(accountInvitationsTable.email, target.email));
+    await transaction.delete(teacherInvitationsTable).where(eq(teacherInvitationsTable.email, target.email));
+    await transaction.delete(authUsersTable).where(eq(authUsersTable.id, target.id));
+    return { kind: "deleted" as const, user: target };
+  });
+
+  if (result.kind === "not_found") {
+    response.status(404).json({ error: "Account not found." });
+    return;
+  }
+  if (result.kind === "protected") {
+    response.status(409).json({ error: "Your own account and addresses on the server’s admin list can’t be removed here." });
+    return;
+  }
+  await deleteIdentity(result.user.id);
+  response.json(DeleteAdminUserResponse.parse({
+    message: `${result.user.fullName || result.user.email} has been removed.`,
+  }));
+});
+
+router.post("/admin/assignments", async (request, response): Promise<void> => {
+  const parsedBody = CreateAdminAssignmentBody.safeParse(request.body);
+  if (!parsedBody.success) {
+    response.status(400).json({ error: "Choose a student, a teacher and a course." });
+    return;
+  }
+  const actorId = response.locals.adminId as string;
+  const { studentId, teacherId, courseId } = parsedBody.data;
+
+  const result = await db.transaction(async (transaction) => {
+    const [student] = await transaction
+      .select()
+      .from(authUsersTable)
+      .where(and(eq(authUsersTable.id, studentId), eq(authUsersTable.role, "student")))
+      .for("update")
+      .limit(1);
+    if (!student) return { kind: "student_not_found" as const };
+    const [teacher] = await transaction
+      .select()
+      .from(authUsersTable)
+      .where(and(eq(authUsersTable.id, teacherId), eq(authUsersTable.role, "teacher"), isNull(authUsersTable.deactivatedAt)))
+      .for("update")
+      .limit(1);
+    if (!teacher) return { kind: "teacher_not_found" as const };
+
+    // Assigning implies access: give both people the course if they don't have it yet.
+    if (!(await hasCourseAccess(student, courseId, "student"))) {
+      // Older accounts with no saved access implicitly have Tuhfatul Atfaal; keep it once access is saved.
+      const keep: CourseId[] = student.courseAccessConfiguredAt ? [] : ["tuhfatul-atfaal"];
+      await transaction.insert(courseEnrollmentsTable)
+        .values([...new Set<CourseId>([courseId, ...keep])].map((id) => ({ userId: student.id, courseId: id, grantedBy: actorId })))
+        .onConflictDoNothing();
+      await transaction.update(authUsersTable).set({ courseAccessConfiguredAt: student.courseAccessConfiguredAt ?? new Date() }).where(eq(authUsersTable.id, student.id));
+    }
+    if (!(await hasCourseAccess(teacher, courseId, "teacher"))) {
+      // Older accounts with no saved access implicitly have Tuhfatul Atfaal; keep it once access is saved.
+      const keep: CourseId[] = teacher.courseAccessConfiguredAt ? [] : ["tuhfatul-atfaal"];
+      await transaction.insert(courseTeachersTable)
+        .values([...new Set<CourseId>([courseId, ...keep])].map((id) => ({ userId: teacher.id, courseId: id, assignedBy: actorId })))
+        .onConflictDoNothing();
+      await transaction.update(authUsersTable).set({ courseAccessConfiguredAt: teacher.courseAccessConfiguredAt ?? new Date() }).where(eq(authUsersTable.id, teacher.id));
+    }
+
+    await transaction.delete(studentTeacherAssignmentsTable).where(and(
+      eq(studentTeacherAssignmentsTable.studentId, student.id),
+      eq(studentTeacherAssignmentsTable.courseId, courseId),
+    ));
+    await transaction.insert(studentTeacherAssignmentsTable).values({
+      studentId: student.id,
+      teacherId: teacher.id,
+      courseId,
+      assignedBy: actorId,
+    });
+    return { kind: "updated" as const, student, teacher };
+  });
+
+  if (result.kind === "student_not_found") {
+    response.status(404).json({ error: "Student account not found." });
+    return;
+  }
+  if (result.kind === "teacher_not_found") {
+    response.status(404).json({ error: "Choose an active teacher account." });
+    return;
+  }
+  const course = COURSE_CATALOG.find((entry) => entry.id === courseId);
+  response.json(CreateAdminAssignmentResponse.parse({
+    message: `${result.student.fullName || result.student.email} now studies ${course?.title ?? "this course"} with ${result.teacher.fullName || result.teacher.email}.`,
+  }));
+});
+
+router.delete("/admin/assignments", async (request, response): Promise<void> => {
+  const parsedBody = DeleteAdminAssignmentBody.safeParse(request.body);
+  if (!parsedBody.success) {
+    response.status(400).json({ error: "Choose a student and a course." });
+    return;
+  }
+  await db.delete(studentTeacherAssignmentsTable).where(and(
+    eq(studentTeacherAssignmentsTable.studentId, parsedBody.data.studentId),
+    eq(studentTeacherAssignmentsTable.courseId, parsedBody.data.courseId),
+  ));
+  response.json(DeleteAdminAssignmentResponse.parse({ message: "Teacher removed for that course. The student keeps their course access." }));
 });
 
 router.put("/admin/users/:id/course-access", async (request, response): Promise<void> => {

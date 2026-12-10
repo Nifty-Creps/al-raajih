@@ -10,20 +10,22 @@ import {
   useCreateAccountInvitation,
   useCreateAdminStudent,
   useCreateAdminTeacher,
+  useUpdateAdminUserPrivateTeacher,
+  listAdminUsers,
   useListAdminUsers,
   useListCourses,
   type AdminUser,
   type CourseId,
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
-import { Avatar, Button, CheckRow, Chip, EmptyState, ErrorState, Field, Gap, Loading, Notice, Screen, Segmented, Sheet, Txt, tap } from "@/components/ui";
+import { Avatar, Button, CheckRow, Chip, EmptyState, ErrorState, Field, Gap, Loading, Notice, OptionList, Screen, Segmented, Sheet, Txt, tap } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { radius, space } from "@/theme";
 import { HomeGreeting } from "./space-header";
 import { GlancePanel } from "./glance";
 import { Headline } from "@/components/ui";
 
-type Filter = "all" | "student" | "teacher" | "admin" | "inactive";
+type Filter = "all" | "student" | "private" | "teacher" | "admin" | "inactive";
 
 function UserRow({ user, first }: { user: AdminUser; first: boolean }) {
   const c = useColors();
@@ -47,6 +49,7 @@ function UserRow({ user, first }: { user: AdminUser; first: boolean }) {
           <Chip label={user.role} tone={user.role === "admin" ? "accent" : "neutral"} />
           {inactive ? <Chip label="Inactive" tone="danger" /> : !user.emailVerifiedAt ? <Chip label="Unverified" /> : null}
           {courses.length ? <Chip label={`${courses.length} course${courses.length === 1 ? "" : "s"}`} tone="success" /> : null}
+          {user.role === "student" && user.courseIds.length && !user.teacherAssignments.length && !user.privateTeacher ? <Chip label="No teacher" icon="alert-circle" /> : null}
           {user.privateTeacher ? <Chip label="Private" icon="user-check" /> : null}
         </View>
       </View>
@@ -67,10 +70,14 @@ function CreateSheet({ onClose }: { onClose: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [courseIds, setCourseIds] = useState<CourseId[]>([]);
+  const [privateTeacher, setPrivateTeacher] = useState<string>("none");
+  const setPrivate = useUpdateAdminUserPrivateTeacher();
+  const users = useListAdminUsers({ query: { queryKey: getListAdminUsersQueryKey() } });
+  const teachers = (users.data ?? []).filter((u) => u.role === "teacher" && !u.deactivatedAt);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [shareable, setShareable] = useState("");
-  const busy = invite.isPending || createStudent.isPending || createTeacher.isPending;
+  const busy = invite.isPending || createStudent.isPending || createTeacher.isPending || setPrivate.isPending;
 
   const toggleCourse = (id: CourseId) => setCourseIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
@@ -87,8 +94,13 @@ function CreateSheet({ onClose }: { onClose: () => void }) {
         if (!fullName.trim()) return setError("Enter the person’s full name.");
         if (!password) return setError("Set a password for the account.");
         const data = { email: email.trim(), fullName: fullName.trim(), password, courseIds };
-        if (mode === "student") await createStudent.mutateAsync({ data });
-        else await createTeacher.mutateAsync({ data });
+        if (mode === "student") {
+          await createStudent.mutateAsync({ data });
+          if (privateTeacher !== "none") {
+            const created = (await listAdminUsers()).find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+            if (created) await setPrivate.mutateAsync({ id: created.id, data: { teacherId: privateTeacher } });
+          }
+        } else await createTeacher.mutateAsync({ data });
         setSuccess(`${mode === "student" ? "Student" : "Teacher"} account created for ${fullName.trim()}.`);
         setShareable(`Al-Raajih Institute sign-in\nEmail: ${email.trim()}\nPassword: ${password}`);
       }
@@ -96,6 +108,7 @@ function CreateSheet({ onClose }: { onClose: () => void }) {
       setEmail("");
       setFullName("");
       setPassword("");
+      setPrivateTeacher("none");
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -114,6 +127,13 @@ function CreateSheet({ onClose }: { onClose: () => void }) {
       {(courses.data ?? []).map((course) => (
         <CheckRow key={course.id} checked={courseIds.includes(course.id)} onToggle={() => toggleCourse(course.id)} label={course.title} description={course.instructorName} />
       ))}
+      {mode === "student" ? (
+        <>
+          <Txt variant="small" faint>For a 1-to-1-only student, leave the courses unticked and choose their private teacher below.</Txt>
+          <Txt variant="kicker" muted>1-to-1 teacher</Txt>
+          <OptionList options={[{ value: "none", label: "No private teacher" }, ...teachers.map((t) => ({ value: t.id, label: t.fullName || t.email }))]} value={privateTeacher} onChange={setPrivateTeacher} />
+        </>
+      ) : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {success ? <Notice tone="success">{success}</Notice> : null}
       {shareable ? <Button label="Copy sign-in details" icon="copy" kind="secondary" onPress={() => void Clipboard.setStringAsync(shareable)} /> : null}
@@ -135,11 +155,12 @@ export function AdminHome() {
       inactive: all.filter((u) => u.deactivatedAt).length,
       unverified: all.filter((u) => !u.deactivatedAt && !u.emailVerifiedAt).length,
       unassigned: all.filter((u) => u.role === "student" && !u.deactivatedAt && !u.courseIds.length && !u.privateTeacher).length,
+      noTeacher: all.filter((u) => u.role === "student" && !u.deactivatedAt && u.courseIds.length && !u.teacherAssignments.length && !u.privateTeacher).length,
     }),
     [all],
   );
   const list = all.filter((u) => {
-    if (filter === "inactive" ? !u.deactivatedAt : filter !== "all" && u.role !== filter) return false;
+    if (filter === "inactive" ? !u.deactivatedAt : filter === "private" ? !u.privateTeacher : filter !== "all" && u.role !== filter) return false;
     const q = search.trim().toLowerCase();
     return !q || `${u.fullName} ${u.email}`.toLowerCase().includes(q);
   });
@@ -149,7 +170,7 @@ export function AdminHome() {
       <HomeGreeting subtitle="Administration" inbox={false} />
       <Gap size={space.xl} />
       <Headline lead="Institute" em="accounts." variant="display" />
-      <Txt muted>Manage learners, teachers, course access and private-lesson assignments.</Txt>
+      <Txt muted>Add and remove people, set roles, and put students with their teachers. Tap anyone to manage them.</Txt>
       <Gap size={space.xl} />
       <GlancePanel
         title="Institute at a glance"
@@ -162,8 +183,10 @@ export function AdminHome() {
           counts.unverified
             ? { text: `${counts.unverified} ${counts.unverified === 1 ? "account hasn’t" : "accounts haven’t"} verified their email yet`, icon: "mail" }
             : counts.unassigned
-              ? { text: `${counts.unassigned} ${counts.unassigned === 1 ? "student has" : "students have"} no course access yet`, icon: "alert-circle", onPress: () => setFilter("student") }
-              : { text: "Every account is verified and assigned", icon: "check-circle" }
+              ? { text: `${counts.unassigned} ${counts.unassigned === 1 ? "student has" : "students have"} no course or 1-to-1 teacher yet`, icon: "alert-circle", onPress: () => setFilter("student") }
+              : counts.noTeacher
+                ? { text: `${counts.noTeacher} ${counts.noTeacher === 1 ? "student has" : "students have"} a course but no teacher yet`, icon: "user-plus", onPress: () => setFilter("student") }
+                : { text: "Every account is verified and assigned", icon: "check-circle" }
         }
       />
       <Gap size={space.lg} />
@@ -174,7 +197,7 @@ export function AdminHome() {
       <Gap size={space.xl} />
       <Field label="Search" value={search} onChangeText={setSearch} placeholder="Name or email" autoCapitalize="none" />
       <Gap size={space.md} />
-      <Segmented value={filter} onChange={setFilter} options={[{ value: "all", label: "Everyone" }, { value: "student", label: "Students" }, { value: "teacher", label: "Teachers" }, { value: "admin", label: "Admins" }, { value: "inactive", label: "Inactive" }]} />
+      <Segmented value={filter} onChange={setFilter} options={[{ value: "all", label: "Everyone" }, { value: "student", label: "Students" }, { value: "private", label: "1-to-1" }, { value: "teacher", label: "Teachers" }, { value: "admin", label: "Admins" }, { value: "inactive", label: "Inactive" }]} />
       <Gap size={space.lg} />
       {users.isLoading ? (
         <Loading label="Loading accounts…" />

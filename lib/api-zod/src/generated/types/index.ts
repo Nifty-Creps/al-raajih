@@ -12,6 +12,8 @@ export * from './accountInvitationPreview';
 export * from './accountInvitationPreviewRole';
 export * from './accountInvitationReceipt';
 export * from './accountInvitationReceiptRole';
+export * from './adminAssignmentInput';
+export * from './adminAssignmentRemoval';
 export * from './adminCourseAccess';
 export * from './adminCourseAccessInput';
 export * from './adminPrivateTeacherAssignment';

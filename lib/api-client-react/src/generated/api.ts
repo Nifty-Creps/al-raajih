@@ -23,6 +23,8 @@ import type {
   AccountInvitationInput,
   AccountInvitationPreview,
   AccountInvitationReceipt,
+  AdminAssignmentInput,
+  AdminAssignmentRemoval,
   AdminCourseAccess,
   AdminCourseAccessInput,
   AdminPrivateTeacherAssignment,
@@ -1377,7 +1379,7 @@ export const getUpdateAdminUserUrl = (id: string,) => {
 }
 
 /**
- * @summary Change a student or teacher role or account status
+ * @summary Change an account's role or status
  */
 export const updateAdminUser = async (id: string,
     adminUserUpdate: AdminUserUpdate, options?: RequestInit): Promise<AdminUser> => {
@@ -1427,7 +1429,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateAdminUserMutationError = ErrorType<void>
 
     /**
- * @summary Change a student or teacher role or account status
+ * @summary Change an account's role or status
  */
 export const useUpdateAdminUser = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{id: string;data: BodyType<AdminUserUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -1438,6 +1440,219 @@ export const useUpdateAdminUser = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpdateAdminUserMutationOptions(options));
+    }
+
+export const getDeleteAdminUserUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/users/${id}`
+}
+
+/**
+ * @summary Permanently remove an account and everything it owns
+ */
+export const deleteAdminUser = async (id: string, options?: RequestInit): Promise<AuthNotice> => {
+
+  return customFetch<AuthNotice>(getDeleteAdminUserUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminUserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminUser>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminUser>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['deleteAdminUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminUser>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminUser(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminUserMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminUser>>>
+
+    export type DeleteAdminUserMutationError = ErrorType<void>
+
+    /**
+ * @summary Permanently remove an account and everything it owns
+ */
+export const useDeleteAdminUser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminUser>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminUser>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getDeleteAdminUserMutationOptions(options));
+    }
+
+export const getCreateAdminAssignmentUrl = () => {
+
+
+
+
+  return `/api/admin/assignments`
+}
+
+/**
+ * @summary Put a student with a teacher for a course, granting both access to it if needed
+ */
+export const createAdminAssignment = async (adminAssignmentInput: AdminAssignmentInput, options?: RequestInit): Promise<AuthNotice> => {
+
+  return customFetch<AuthNotice>(getCreateAdminAssignmentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminAssignmentInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminAssignmentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminAssignment>>, TError,{data: BodyType<AdminAssignmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminAssignment>>, TError,{data: BodyType<AdminAssignmentInput>}, TContext> => {
+
+const mutationKey = ['createAdminAssignment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminAssignment>>, {data: BodyType<AdminAssignmentInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminAssignment(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminAssignmentMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminAssignment>>>
+    export type CreateAdminAssignmentMutationBody = BodyType<AdminAssignmentInput>
+    export type CreateAdminAssignmentMutationError = ErrorType<void>
+
+    /**
+ * @summary Put a student with a teacher for a course, granting both access to it if needed
+ */
+export const useCreateAdminAssignment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminAssignment>>, TError,{data: BodyType<AdminAssignmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminAssignment>>,
+        TError,
+        {data: BodyType<AdminAssignmentInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAdminAssignmentMutationOptions(options));
+    }
+
+export const getDeleteAdminAssignmentUrl = () => {
+
+
+
+
+  return `/api/admin/assignments`
+}
+
+/**
+ * @summary Take a student away from their teacher for a course
+ */
+export const deleteAdminAssignment = async (adminAssignmentRemoval: AdminAssignmentRemoval, options?: RequestInit): Promise<AuthNotice> => {
+
+  return customFetch<AuthNotice>(getDeleteAdminAssignmentUrl(),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminAssignmentRemoval)
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminAssignmentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminAssignment>>, TError,{data: BodyType<AdminAssignmentRemoval>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminAssignment>>, TError,{data: BodyType<AdminAssignmentRemoval>}, TContext> => {
+
+const mutationKey = ['deleteAdminAssignment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminAssignment>>, {data: BodyType<AdminAssignmentRemoval>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  deleteAdminAssignment(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminAssignmentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminAssignment>>>
+    export type DeleteAdminAssignmentMutationBody = BodyType<AdminAssignmentRemoval>
+    export type DeleteAdminAssignmentMutationError = ErrorType<void>
+
+    /**
+ * @summary Take a student away from their teacher for a course
+ */
+export const useDeleteAdminAssignment = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminAssignment>>, TError,{data: BodyType<AdminAssignmentRemoval>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminAssignment>>,
+        TError,
+        {data: BodyType<AdminAssignmentRemoval>},
+        TContext
+      > => {
+      return useMutation(getDeleteAdminAssignmentMutationOptions(options));
     }
 
 export const getUpdateAdminUserCourseAccessUrl = (id: string,) => {
