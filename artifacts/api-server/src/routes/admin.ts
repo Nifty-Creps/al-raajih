@@ -36,8 +36,9 @@ import {
 } from "@workspace/db";
 import { and, asc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { authRateLimit } from "../middlewares/authRateLimit";
-import { getAuthenticatedUser, hashOpaqueToken, hashPassword, isAdminEmail, isEmailVerificationBypassed, makeOpaqueToken, normalizeEmail } from "../lib/auth";
+import { getAuthenticatedUser, hashOpaqueToken, isAdminEmail, isEmailVerificationBypassed, makeOpaqueToken, normalizeEmail } from "../lib/auth";
 import { escapeHtml, getAppOrigin, sendCourseEmail } from "../lib/course-email";
+import { createIdentity, deleteIdentity, IdentityExistsError } from "../lib/identity";
 import { COURSE_CATALOG, isCourseId } from "../lib/course-catalog";
 import { hasCourseAccess } from "../lib/course-access";
 import type { CourseId } from "@workspace/api-zod";
@@ -143,15 +144,38 @@ router.post("/admin/students", async (request, response): Promise<void> => {
     return;
   }
 
-  const passwordHash = await hashPassword(parsedBody.data.password);
+  const [existingStudent] = await db
+    .select({ id: authUsersTable.id })
+    .from(authUsersTable)
+    .where(eq(authUsersTable.email, email))
+    .limit(1);
+  if (existingStudent) {
+    response.status(409).json({ error: "An account already uses this email. Update its course access in the account directory." });
+    return;
+  }
+
+  let identityId: string;
+  try {
+    identityId = await createIdentity({ email, password: parsedBody.data.password, fullName, confirmed: true });
+  } catch (error) {
+    if (error instanceof IdentityExistsError) {
+      response.status(409).json({ error: "An account already uses this email. Update its course access in the account directory." });
+      return;
+    }
+    request.log.error({ err: error }, "Could not create the sign-in account");
+    response.status(503).json({ error: "The account could not be created right now. Please try again." });
+    return;
+  }
+
   const now = new Date();
   const [student] = await db.transaction(async (transaction) => {
     const [createdStudent] = await transaction
       .insert(authUsersTable)
       .values({
+        id: identityId,
         email,
         fullName,
-        passwordHash,
+        passwordHash: null,
         role: "student",
         emailVerifiedAt: now,
         courseAccessConfiguredAt: now,
@@ -171,6 +195,7 @@ router.post("/admin/students", async (request, response): Promise<void> => {
   });
 
   if (!student) {
+    await deleteIdentity(identityId);
     response.status(409).json({ error: "An account already uses this email. Update its course access in the account directory." });
     return;
   }
@@ -209,15 +234,38 @@ router.post("/admin/teachers", async (request, response): Promise<void> => {
     return;
   }
 
-  const passwordHash = await hashPassword(parsedBody.data.password);
+  const [existingTeacher] = await db
+    .select({ id: authUsersTable.id })
+    .from(authUsersTable)
+    .where(eq(authUsersTable.email, email))
+    .limit(1);
+  if (existingTeacher) {
+    response.status(409).json({ error: "An account already uses this email. Update its course access in the account directory." });
+    return;
+  }
+
+  let identityId: string;
+  try {
+    identityId = await createIdentity({ email, password: parsedBody.data.password, fullName, confirmed: true });
+  } catch (error) {
+    if (error instanceof IdentityExistsError) {
+      response.status(409).json({ error: "An account already uses this email. Update its course access in the account directory." });
+      return;
+    }
+    request.log.error({ err: error }, "Could not create the sign-in account");
+    response.status(503).json({ error: "The account could not be created right now. Please try again." });
+    return;
+  }
+
   const now = new Date();
   const [teacher] = await db.transaction(async (transaction) => {
     const [createdTeacher] = await transaction
       .insert(authUsersTable)
       .values({
+        id: identityId,
         email,
         fullName,
-        passwordHash,
+        passwordHash: null,
         role: "teacher",
         emailVerifiedAt: now,
         courseAccessConfiguredAt: now,
@@ -237,6 +285,7 @@ router.post("/admin/teachers", async (request, response): Promise<void> => {
   });
 
   if (!teacher) {
+    await deleteIdentity(identityId);
     response.status(409).json({ error: "An account already uses this email. Update its course access in the account directory." });
     return;
   }

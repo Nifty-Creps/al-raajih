@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request } from "express";
-import { and, eq, gt, ne } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import {
   GetAccountInvitationQueryParams,
   GetAccountInvitationResponse,
@@ -19,7 +19,6 @@ import {
 } from "@workspace/api-zod";
 import {
   accountInvitationsTable,
-  authTokensTable,
   authUsersTable,
   authSessionsTable,
   courseEnrollmentsTable,
@@ -32,26 +31,34 @@ import {
   createSession,
   getAuthenticatedUser,
   hashOpaqueToken,
-  hashPassword,
   isAdminEmail,
   isEmailVerificationBypassed,
   isTeacherEmail,
-  makeOpaqueToken,
   normalizeEmail,
   revokeSession,
-  verifyPassword,
 } from "../lib/auth";
+import {
+  checkPassword,
+  checkPasswordForMissingAccount,
+  consumeEmailToken,
+  createEmailToken,
+  createIdentity,
+  deleteIdentity,
+  IdentityExistsError,
+  migrateLegacyIdentity,
+  setIdentityPassword,
+} from "../lib/identity";
+import { supabaseAdmin } from "../lib/supabase";
 import { escapeHtml, getAppOrigin, sendCourseEmail } from "../lib/course-email";
 import { isCourseId } from "../lib/course-catalog";
 
 const router: IRouter = Router();
-const VERIFY_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
-const RESET_TOKEN_LIFETIME_MS = 60 * 60 * 1000;
-const INVITATION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 const GENERIC_SIGNUP_NOTICE = "If this address is available, we’ll send the next step by email.";
 const GENERIC_EMAIL_NOTICE = "If an account matches this address, the requested email is on its way.";
 
-function publicUser(user: typeof authUsersTable.$inferSelect) {
+type LocalUser = typeof authUsersTable.$inferSelect;
+
+function publicUser(user: LocalUser) {
   return {
     id: user.id,
     email: user.email,
@@ -78,8 +85,8 @@ function verificationEmail(to: string, fullName: string, url: string) {
   return {
     to,
     subject: "Confirm your Al-Raajih Institute account",
-    text: `Assalāmu ʿalaykum ${fullName},\n\nConfirm your email address to open your Al-Raajih Institute course space:\n${url}\n\nThis link expires in 24 hours. If you did not create this account, you can ignore this message.`,
-    html: `<p>Assalāmu ʿalaykum ${safeName},</p><p>Confirm your email address to open your Al-Raajih Institute course space.</p><p><a href="${safeUrl}">Confirm email address</a></p><p>This link expires in 24 hours. If you did not create this account, you can ignore this message.</p>`,
+    text: `Assalāmu ʿalaykum ${fullName},\n\nConfirm your email address to open your Al-Raajih Institute course space:\n${url}\n\nThis link expires in one hour. If you did not create this account, you can ignore this message.`,
+    html: `<p>Assalāmu ʿalaykum ${safeName},</p><p>Confirm your email address to open your Al-Raajih Institute course space.</p><p><a href="${safeUrl}">Confirm email address</a></p><p>This link expires in one hour. If you did not create this account, you can ignore this message.</p>`,
   };
 }
 
@@ -88,49 +95,31 @@ function passwordResetEmail(to: string, url: string) {
   return {
     to,
     subject: "Reset your Al-Raajih course password",
-    text: `Use this link to choose a new password for your Tuhfatul Atfaal study space:\n${url}\n\nThis link expires in one hour. If you did not request a password reset, you can ignore this message.`,
-    html: `<p>Use this link to choose a new password for your Tuhfatul Atfaal study space.</p><p><a href="${safeUrl}">Choose a new password</a></p><p>This link expires in one hour. If you did not request a password reset, you can ignore this message.</p>`,
+    text: `Use this link to choose a new password for your Al-Raajih Institute account:\n${url}\n\nThis link expires in one hour. If you did not request a password reset, you can ignore this message.`,
+    html: `<p>Use this link to choose a new password for your Al-Raajih Institute account.</p><p><a href="${safeUrl}">Choose a new password</a></p><p>This link expires in one hour. If you did not request a password reset, you can ignore this message.</p>`,
   };
 }
 
-async function sendVerificationLink(
-  request: Request,
-  user: typeof authUsersTable.$inferSelect,
-): Promise<void> {
-  const rawToken = makeOpaqueToken();
-  const tokenHash = hashOpaqueToken(rawToken);
-  await db.insert(authTokensTable).values({
-    tokenHash,
-    userId: user.id,
-    purpose: "verify_email",
-    expiresAt: new Date(Date.now() + VERIFY_TOKEN_LIFETIME_MS),
-  });
+async function sendVerificationLink(request: Request, user: LocalUser): Promise<void> {
+  if (user.passwordHash) await migrateLegacyIdentity(user);
+  const token = await createEmailToken(user.email, "verify");
+  const link = emailLink(getAppOrigin(request), "/auth/verify-email", token);
+  await sendCourseEmail(verificationEmail(user.email, user.fullName, link));
+}
 
-  try {
-    const link = emailLink(getAppOrigin(request), "/verify-email", rawToken);
-    await sendCourseEmail(verificationEmail(user.email, user.fullName, link));
-  } catch (error) {
-    try {
-      await db.delete(authTokensTable).where(and(
-        eq(authTokensTable.tokenHash, tokenHash),
-        eq(authTokensTable.userId, user.id),
-        eq(authTokensTable.purpose, "verify_email"),
-      ));
-    } catch (cleanupError) {
-      request.log.warn({ err: cleanupError }, "Could not discard an unsent verification token");
-    }
-    throw error;
-  }
-
-  try {
-    await db.delete(authTokensTable).where(and(
-      eq(authTokensTable.userId, user.id),
-      eq(authTokensTable.purpose, "verify_email"),
-      ne(authTokensTable.tokenHash, tokenHash),
-    ));
-  } catch (error) {
-    request.log.warn({ err: error }, "Could not expire previous verification links");
-  }
+/** Marks the address confirmed in Supabase and in auth_users (development bypass). */
+async function confirmWithoutEmail(user: LocalUser): Promise<LocalUser | null> {
+  if (user.passwordHash) await migrateLegacyIdentity(user);
+  await supabaseAdmin().auth.admin.updateUserById(user.id, { email_confirm: true });
+  const [verifiedUser] = await db
+    .update(authUsersTable)
+    .set({
+      emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
+      role: roleForAccount(user.email, false, user.role),
+    })
+    .where(eq(authUsersTable.id, user.id))
+    .returning();
+  return verifiedUser ?? null;
 }
 
 class AuthFlowError extends Error {
@@ -211,11 +200,12 @@ router.post("/auth/sign-up", authRateLimit, async (request, response): Promise<v
 
   const email = normalizeEmail(parsed.data.email);
   const fullName = parsed.data.fullName.trim();
+  const password = parsed.data.password;
   const invitationToken = parsed.data.invitationToken;
   const now = new Date();
   const invited = Boolean(invitationToken);
   const emailBypass = isEmailVerificationBypassed();
-  const passwordHash = await hashPassword(parsed.data.password);
+  let createdIdentityId: string | null = null;
 
   try {
     if (!invited) {
@@ -226,29 +216,14 @@ router.post("/auth/sign-up", authRateLimit, async (request, response): Promise<v
         .limit(1);
 
       if (existingUser) {
-        const passwordMatches = await verifyPassword(parsed.data.password, existingUser.passwordHash);
-        if (emailBypass && !existingUser.deactivatedAt && passwordMatches) {
-          const [verifiedUser] = await db
-            .update(authUsersTable)
-            .set({
-              emailVerifiedAt: existingUser.emailVerifiedAt ?? now,
-              role: roleForAccount(existingUser.email, false, existingUser.role),
-            })
-            .where(eq(authUsersTable.id, existingUser.id))
-            .returning();
-          if (verifiedUser) {
-            await db.delete(authTokensTable).where(and(
-              eq(authTokensTable.userId, existingUser.id),
-              eq(authTokensTable.purpose, "verify_email"),
-            ));
-            response.status(201).json(SignUpResponse.parse({
-              message: "Your account is ready. You can sign in now.",
-            }));
+        if (!existingUser.deactivatedAt && !existingUser.emailVerifiedAt) {
+          const check = await checkPassword(existingUser, password);
+          if (check !== "invalid" && emailBypass) {
+            await confirmWithoutEmail(existingUser);
+            response.status(201).json(SignUpResponse.parse({ message: "Your account is ready. You can sign in now." }));
             return;
           }
-        }
-        if (!emailBypass && !existingUser.deactivatedAt && !existingUser.emailVerifiedAt && passwordMatches) {
-          await sendVerificationLink(request, existingUser);
+          if (check !== "invalid") await sendVerificationLink(request, existingUser);
         }
         response.status(201).json(SignUpResponse.parse({ message: GENERIC_SIGNUP_NOTICE }));
         return;
@@ -300,14 +275,30 @@ router.post("/auth/sign-up", authRateLimit, async (request, response): Promise<v
         }
       }
 
+      const [alreadyLocal] = await transaction
+        .select({ id: authUsersTable.id })
+        .from(authUsersTable)
+        .where(eq(authUsersTable.email, email))
+        .limit(1);
+      if (alreadyLocal) throw new AuthFlowError("account_exists");
+
+      const confirmed = invitationType === "legacy_teacher" || emailBypass;
+      try {
+        createdIdentityId = await createIdentity({ email, password, fullName, confirmed });
+      } catch (error) {
+        if (error instanceof IdentityExistsError) throw new AuthFlowError("account_exists");
+        throw error;
+      }
+
       const [user] = await transaction
         .insert(authUsersTable)
         .values({
+          id: createdIdentityId,
           email,
           fullName,
-          passwordHash,
+          passwordHash: null,
           role: assignedRole,
-          emailVerifiedAt: invitationType === "legacy_teacher" || emailBypass ? now : null,
+          emailVerifiedAt: confirmed ? now : null,
           courseAccessConfiguredAt: invitationType === "account" ? now : null,
         })
         .onConflictDoNothing({ target: authUsersTable.email })
@@ -326,6 +317,7 @@ router.post("/auth/sign-up", authRateLimit, async (request, response): Promise<v
       }
       return { user, invitationType };
     });
+    createdIdentityId = null; // saved: keep it
 
     if (invitationType === "legacy_teacher") {
       response.status(201).json(SignUpResponse.parse({
@@ -334,7 +326,14 @@ router.post("/auth/sign-up", authRateLimit, async (request, response): Promise<v
       return;
     }
 
-    if (invitationType === "account" && !emailBypass) {
+    if (emailBypass) {
+      response.status(201).json(SignUpResponse.parse({
+        message: "Your account is ready. You can sign in now.",
+      }));
+      return;
+    }
+
+    if (invitationType === "account") {
       try {
         await sendVerificationLink(request, createdUser);
       } catch (error) {
@@ -350,16 +349,10 @@ router.post("/auth/sign-up", authRateLimit, async (request, response): Promise<v
       return;
     }
 
-    if (emailBypass) {
-      response.status(201).json(SignUpResponse.parse({
-        message: "Your account is ready. You can sign in now.",
-      }));
-      return;
-    }
-
     await sendVerificationLink(request, createdUser);
     response.status(201).json(SignUpResponse.parse({ message: GENERIC_SIGNUP_NOTICE }));
   } catch (error) {
+    if (createdIdentityId) await deleteIdentity(createdIdentityId);
     if (error instanceof AuthFlowError) {
       if (error.code === "invalid_invitation") {
         response.status(400).json({ error: "This invitation is invalid, expired, or addressed to a different email." });
@@ -386,31 +379,34 @@ router.post("/auth/sign-in", authRateLimit, async (request, response): Promise<v
 
   const email = normalizeEmail(parsed.data.email);
   const [candidate] = await db.select().from(authUsersTable).where(eq(authUsersTable.email, email)).limit(1);
-  let user = candidate;
-  const passwordMatches = await verifyPassword(parsed.data.password, user?.passwordHash);
-  if (!user || !passwordMatches) {
+  if (!candidate) {
+    await checkPasswordForMissingAccount(parsed.data.password);
     response.status(401).json({ error: "Email or password is incorrect." });
     return;
   }
+
+  let user: LocalUser = candidate;
+  let check: Awaited<ReturnType<typeof checkPassword>>;
+  try {
+    check = await checkPassword(user, parsed.data.password);
+  } catch (error) {
+    request.log.warn({ err: error }, "Password check failed");
+    response.status(503).json({ error: "Sign-in is unavailable right now. Please try again." });
+    return;
+  }
+  if (check === "invalid") {
+    response.status(401).json({ error: "Email or password is incorrect." });
+    return;
+  }
+
   if (!user.emailVerifiedAt && isEmailVerificationBypassed()) {
-    const [verifiedUser] = await db
-      .update(authUsersTable)
-      .set({
-        emailVerifiedAt: new Date(),
-        role: roleForAccount(user.email, false, user.role),
-      })
-      .where(eq(authUsersTable.id, user.id))
-      .returning();
+    const verifiedUser = await confirmWithoutEmail(user);
     if (!verifiedUser) {
       response.status(503).json({ error: "This account could not be activated. Please try again." });
       return;
     }
-    await db.delete(authTokensTable).where(and(
-      eq(authTokensTable.userId, user.id),
-      eq(authTokensTable.purpose, "verify_email"),
-    ));
     user = verifiedUser;
-  } else if (!user.emailVerifiedAt) {
+  } else if (!user.emailVerifiedAt || check === "unconfirmed") {
     response.status(403).json({ error: "Please verify your email before signing in. You can request a new link below." });
     return;
   }
@@ -445,39 +441,28 @@ router.post("/auth/verify-email", authRateLimit, async (request, response): Prom
     return;
   }
 
-  const tokenHash = hashOpaqueToken(parsed.data.token);
-  const now = new Date();
-  const user = await db.transaction(async (transaction) => {
-    const [token] = await transaction
-      .delete(authTokensTable)
-      .where(and(
-        eq(authTokensTable.tokenHash, tokenHash),
-        eq(authTokensTable.purpose, "verify_email"),
-        gt(authTokensTable.expiresAt, now),
-      ))
-      .returning({ userId: authTokensTable.userId });
-    if (!token) return null;
+  let userId: string | null = null;
+  try {
+    userId = await consumeEmailToken(parsed.data.token, "verify");
+  } catch (error) {
+    request.log.warn({ err: error }, "Could not check a verification link");
+  }
+  const [candidate] = userId
+    ? await db.select().from(authUsersTable).where(eq(authUsersTable.id, userId)).limit(1)
+    : [];
+  if (!candidate || candidate.deactivatedAt) {
+    response.status(400).json({ error: "This verification link is invalid or has expired." });
+    return;
+  }
 
-    const [candidate] = await transaction
-      .select({ email: authUsersTable.email })
-      .from(authUsersTable)
-      .where(eq(authUsersTable.id, token.userId))
-      .limit(1);
-    const [updatedUser] = await transaction
-      .update(authUsersTable)
-      .set({
-        emailVerifiedAt: now,
-        role: candidate && isAdminEmail(candidate.email)
-          ? "admin"
-          : candidate && isTeacherEmail(candidate.email)
-            ? "teacher"
-            : "student",
-      })
-      .where(eq(authUsersTable.id, token.userId))
-      .returning();
-    return updatedUser ?? null;
-  });
-
+  const [user] = await db
+    .update(authUsersTable)
+    .set({
+      emailVerifiedAt: candidate.emailVerifiedAt ?? new Date(),
+      role: roleForAccount(candidate.email, false, candidate.role),
+    })
+    .where(eq(authUsersTable.id, candidate.id))
+    .returning();
   if (!user) {
     response.status(400).json({ error: "This verification link is invalid or has expired." });
     return;
@@ -504,20 +489,7 @@ router.post("/auth/resend-verification", authRateLimit, async (request, response
 
   if (user && !user.deactivatedAt && !user.emailVerifiedAt) {
     if (isEmailVerificationBypassed()) {
-      const [verifiedUser] = await db
-        .update(authUsersTable)
-        .set({
-          emailVerifiedAt: new Date(),
-          role: roleForAccount(user.email, false, user.role),
-        })
-        .where(eq(authUsersTable.id, user.id))
-        .returning();
-      if (verifiedUser) {
-        await db.delete(authTokensTable).where(and(
-          eq(authTokensTable.userId, user.id),
-          eq(authTokensTable.purpose, "verify_email"),
-        ));
-      }
+      await confirmWithoutEmail(user);
       response.status(202).json(ResendVerificationResponse.parse({
         message: "Email verification is disabled in development. You can sign in now.",
       }));
@@ -550,22 +522,10 @@ router.post("/auth/forgot-password", authRateLimit, async (request, response): P
     .limit(1);
 
   if (user?.emailVerifiedAt && !user.deactivatedAt) {
-    const rawToken = makeOpaqueToken();
-    const now = new Date();
-    await db.transaction(async (transaction) => {
-      await transaction.delete(authTokensTable).where(and(
-        eq(authTokensTable.userId, user.id),
-        eq(authTokensTable.purpose, "reset_password"),
-      ));
-      await transaction.insert(authTokensTable).values({
-        tokenHash: hashOpaqueToken(rawToken),
-        userId: user.id,
-        purpose: "reset_password",
-        expiresAt: new Date(now.getTime() + RESET_TOKEN_LIFETIME_MS),
-      });
-    });
     try {
-      const link = emailLink(getAppOrigin(request), "/reset-password", rawToken);
+      if (user.passwordHash) await migrateLegacyIdentity(user);
+      const token = await createEmailToken(email, "reset");
+      const link = emailLink(getAppOrigin(request), "/auth/reset-password", token);
       await sendCourseEmail(passwordResetEmail(email, link));
     } catch (error) {
       request.log.warn({ err: error }, "Could not send course password reset email");
@@ -584,28 +544,20 @@ router.post("/auth/reset-password", authRateLimit, async (request, response): Pr
     return;
   }
 
-  const passwordHash = await hashPassword(parsed.data.password);
-  const now = new Date();
-  const reset = await db.transaction(async (transaction) => {
-    const [token] = await transaction
-      .delete(authTokensTable)
-      .where(and(
-        eq(authTokensTable.tokenHash, hashOpaqueToken(parsed.data.token)),
-        eq(authTokensTable.purpose, "reset_password"),
-        gt(authTokensTable.expiresAt, now),
-      ))
-      .returning({ userId: authTokensTable.userId });
-    if (!token) return false;
+  let userId: string | null = null;
+  try {
+    userId = await consumeEmailToken(parsed.data.token, "reset");
+    if (userId) {
+      await setIdentityPassword(userId, parsed.data.password);
+      await db.delete(authSessionsTable).where(eq(authSessionsTable.userId, userId));
+    }
+  } catch (error) {
+    request.log.warn({ err: error }, "Could not reset a password");
+    response.status(503).json({ error: "Your password could not be changed right now. Please try again." });
+    return;
+  }
 
-    await transaction
-      .update(authUsersTable)
-      .set({ passwordHash })
-      .where(eq(authUsersTable.id, token.userId));
-    await transaction.delete(authSessionsTable).where(eq(authSessionsTable.userId, token.userId));
-    return true;
-  });
-
-  if (!reset) {
+  if (!userId) {
     response.status(400).json({ error: "This password reset link is invalid or has expired." });
     return;
   }

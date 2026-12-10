@@ -13,8 +13,11 @@ const configuredUrl =
   (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl ||
   "";
 
-/** Base URL of the API host (no trailing slash, no /api). Empty on web means same origin. */
-export const API_URL = configuredUrl.replace(/\/+$/, "");
+/**
+ * Base URL of the API host (no trailing slash, no /api). The web build is
+ * served by the same Vercel site as the API, so on web it is always same-origin.
+ */
+export const API_URL = Platform.OS === "web" ? "" : configuredUrl.replace(/\/+$/, "");
 export const isApiConfigured = Platform.OS === "web" || API_URL.length > 0;
 
 let sessionToken: string | null = null;

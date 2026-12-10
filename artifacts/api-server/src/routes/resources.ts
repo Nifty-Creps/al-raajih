@@ -61,23 +61,6 @@ function maxFileSize(kind: "resource" | "recording"): number {
   return kind === "recording" ? MAX_RECORDING_SIZE : MAX_RESOURCE_SIZE;
 }
 
-function parseByteRange(header: string | undefined, size: number): { start: number; end: number } | null | false {
-  if (!header) return null;
-  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
-  if (!match || (!match[1] && !match[2])) return false;
-
-  if (!match[1]) {
-    const suffixLength = Number(match[2]);
-    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) return false;
-    return { start: Math.max(0, size - suffixLength), end: size - 1 };
-  }
-
-  const start = Number(match[1]);
-  const requestedEnd = match[2] ? Number(match[2]) : size - 1;
-  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(requestedEnd) || start >= size || requestedEnd < start) return false;
-  return { start, end: Math.min(requestedEnd, size - 1) };
-}
-
 function resourceOutput(row: {
   id: number;
   courseId: string;
@@ -135,8 +118,7 @@ router.post("/resources/upload-url", async (req, res): Promise<void> => {
   }
 
   try {
-    const uploadURL = await objectStorage.getObjectEntityUploadURL();
-    const objectPath = objectStorage.normalizeObjectEntityPath(uploadURL);
+    const { uploadURL, objectPath } = await objectStorage.createUpload();
     res.json(RequestCourseResourceUploadUrlResponse.parse({
       uploadURL,
       courseId: parsed.data.courseId,
@@ -216,9 +198,8 @@ router.post("/teacher/resources", async (req, res): Promise<void> => {
   }
 
   try {
-    const file = await objectStorage.getObjectEntityFile(objectPath);
-    const [metadata] = await file.getMetadata();
-    const actualSize = Number(metadata.size);
+    const metadata = await objectStorage.getObjectInfo(objectPath);
+    const actualSize = metadata.size;
     if (actualSize !== parsed.data.size || actualSize < 1 || actualSize > maxFileSize(parsed.data.kind)) {
       res.status(400).json({ error: "The uploaded file does not match the selected file." });
       return;
@@ -286,7 +267,7 @@ router.delete("/teacher/resources/:id", async (req, res): Promise<void> => {
   }
 
   try {
-    await objectStorage.deleteObjectEntityFile(resource.objectPath);
+    await objectStorage.deleteObject(resource.objectPath);
     await db.delete(courseResourcesTable).where(eq(courseResourcesTable.id, resource.id));
     res.status(204).end();
   } catch (error) {
@@ -335,36 +316,10 @@ router.get("/resources/:id/file", async (req, res): Promise<void> => {
   }
 
   try {
-    const file = await objectStorage.getObjectEntityFile(resource.objectPath);
-    const range = parseByteRange(req.headers.range, resource.size);
-    if (range === false) {
-      res.setHeader("Content-Range", `bytes */${resource.size}`);
-      res.status(416).end();
-      return;
-    }
-    res.setHeader("Content-Type", resource.contentType);
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Accept-Ranges", "bytes");
-    const asciiName = resource.fileName.replace(/["\\\r\n]/g, "_").replace(/[^\x20-\x7e]/g, "_");
-    res.setHeader(
-      "Content-Disposition",
-      `inline; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(resource.fileName)}`,
-    );
-    if (range) {
-      res.status(206);
-      res.setHeader("Content-Range", `bytes ${range.start}-${range.end}/${resource.size}`);
-      res.setHeader("Content-Length", String(range.end - range.start + 1));
-    } else {
-      res.status(200);
-      res.setHeader("Content-Length", String(resource.size));
-    }
-    const stream = file.createReadStream(range ? { start: range.start, end: range.end } : undefined);
-    stream.on("error", (error) => {
-      req.log.error({ err: error, resourceId: params.data.id }, "Could not stream course resource file");
-      if (!res.headersSent) res.status(500).json({ error: "Could not open this resource. Please try again." });
-      else res.destroy(error);
-    });
-    stream.pipe(res);
+    // Files are served straight from Supabase Storage through a short-lived
+    // signed link, so large recordings never pass through the API.
+    const url = await objectStorage.createDownloadURL(resource.objectPath);
+    res.redirect(302, url);
   } catch (error) {
     if (error instanceof ObjectNotFoundError) {
       res.status(404).json({ error: "Course resource file not found." });
