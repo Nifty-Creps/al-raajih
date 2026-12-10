@@ -351,8 +351,8 @@ function Thumb({ p, i, source, onPress }: { p: SharedValue<number>; i: number; s
   });
   return (
     <Pressable accessibilityRole="link" accessibilityLabel={scholars[i].name} onPress={onPress}>
-      <Animated.View style={[{ width: 44, height: 54, borderWidth: 1.5, padding: 2 }, a]}>
-        <Image source={source} style={{ flex: 1 }} contentFit="cover" contentPosition="top" />
+      <Animated.View style={[{ width: 40, height: 48, borderRadius: 12, borderWidth: 1.5, padding: 2 }, a]}>
+        <Image source={source} style={{ flex: 1, borderRadius: 9 }} contentFit="cover" contentPosition="top" />
       </Animated.View>
     </Pressable>
   );
@@ -376,7 +376,8 @@ export function ScholarsSection() {
   const { vw, vh, still } = useCraft();
   if (still) return <ScholarsGrid />;
   const wide = vw >= 700;
-  const stageH = Math.min(vh, wide ? 860 : 820);
+  // Fit the stage between the brand bar and the tab bar so the rail and thumbnails stay in view.
+  const stageH = Math.min(wide ? vh - 70 : vh - 150, 860);
   return (
     <Pinned span={N * 0.85 + 0.5} height={stageH} style={{ backgroundColor: PALE.bg }}>
       {(p) => <ScholarStage p={p} wide={wide} stageH={stageH} />}
@@ -386,6 +387,9 @@ export function ScholarsSection() {
 
 function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boolean; stageH: number }) {
   const pad = wide ? 32 : 18;
+  const { vw } = useCraft();
+  // Modest, rounded portrait: about a third of the column on wide screens, under half the width on phones.
+  const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(200, Math.min(vw * 0.5, stageH * 0.26));
   const go = () => router.push("/about");
   const head = (
     <View style={{ gap: wide ? 10 : 6 }}>
@@ -399,7 +403,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
     </View>
   );
   const portrait = (
-    <Pressable accessibilityRole="link" accessibilityLabel="Our scholars" onPress={go} style={{ flex: 1, overflow: "hidden", backgroundColor: "#CFCFCF" }}>
+    <Pressable accessibilityRole="link" accessibilityLabel="Our scholars" onPress={go} style={{ width: portraitW, height: portraitW * 1.22, borderRadius: wide ? 26 : 22, overflow: "hidden", backgroundColor: "#CFCFCF", borderWidth: 6, borderColor: "#F4F4F4", ...Platform.select({ web: { boxShadow: "0 18px 40px rgba(27,27,27,0.14)" } as object, default: { shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } } }) }}>
       {scholars.map((s, i) => <Portrait key={s.index} p={p} i={i} source={s.image} />)}
       <LinearGradient pointerEvents="none" colors={["rgba(20,20,20,0)", "rgba(20,20,20,0.35)"]} locations={[0.7, 1]} style={StyleSheet.absoluteFill} />
     </Pressable>
@@ -438,13 +442,13 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
     <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 34, paddingBottom: wide ? 40 : 26, gap: wide ? 28 : 18 }}>
       {head}
       {wide ? (
-        <View style={{ flex: 1, flexDirection: "row", gap: 32 }}>
-          <View style={{ flex: 1.05 }}>{portrait}</View>
+        <View style={{ flex: 1, flexDirection: "row", gap: 40, alignItems: "center" }}>
+          {portrait}
           {details}
         </View>
       ) : (
-        <View style={{ flex: 1, gap: 18 }}>
-          <View style={{ flex: 1.15 }}>{portrait}</View>
+        <View style={{ flex: 1, gap: 20 }}>
+          {portrait}
           {details}
         </View>
       )}
