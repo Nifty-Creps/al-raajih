@@ -5,7 +5,9 @@ import {
   FamiljenGrotesk_600SemiBold,
 } from "@expo-google-fonts/familjen-grotesk";
 import { MartianMono_400Regular, MartianMono_500Medium } from "@expo-google-fonts/martian-mono";
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold } from "@expo-google-fonts/dm-sans";
 import {
+  PlayfairDisplay_400Regular,
   PlayfairDisplay_400Regular_Italic,
   PlayfairDisplay_500Medium,
   PlayfairDisplay_600SemiBold,
@@ -14,7 +16,7 @@ import { Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
 import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -51,6 +53,10 @@ export default function RootLayout() {
     () => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } }),
   );
   const [fontsLoaded, fontError] = useFonts({
+    PlayfairDisplay_400Regular,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
     PlayfairDisplay_500Medium,
     PlayfairDisplay_600SemiBold,
     PlayfairDisplay_400Regular_Italic,
@@ -85,9 +91,11 @@ const APP_MAX_WIDTH = 820;
 function Root({ children }: { children: React.ReactNode }) {
   const c = useColors();
   const { width } = useWindowDimensions();
-  const framed = width > APP_MAX_WIDTH + 40;
+  // Account pages fill the window in the original site's #1B1B1B, like al-raajih.replit.app.
+  const authPage = usePathname().startsWith("/auth");
+  const framed = width > APP_MAX_WIDTH + 40 && !authPage;
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: authPage ? "#1B1B1B" : c.bg }}>
       {framed ? <Ambient /> : null}
       <View
         style={[

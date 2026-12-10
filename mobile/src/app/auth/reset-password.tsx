@@ -1,8 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useResetPassword } from "@workspace/api-client-react";
-import { AuthShell } from "@/components/auth-shell";
-import { Button, Field, Notice } from "@/components/ui";
+import { AuthAlert as Notice, AuthButton as Button, AuthField as Field, AuthShell } from "@/components/auth-shell";
 import { errorMessage } from "@/lib/api";
 import { extractToken } from "@/lib/format";
 
@@ -30,18 +29,18 @@ export default function ResetPasswordScreen() {
 
   if (done) {
     return (
-      <AuthShell kicker="All set" title="Password" em="updated." intro={done}>
+      <AuthShell title="Password updated." intro={done} showHadith={false}>
         <Button label="Sign in" onPress={() => router.replace("/auth/sign-in")} />
       </AuthShell>
     );
   }
 
   return (
-    <AuthShell kicker="Account help" title="Choose a new" em="password.">
+    <AuthShell title="A fresh beginning." cardIntro="Choose a new password for your Al-Raajih study account.">
       {!params.token ? <Field label="Reset link or code" value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} hint="Paste the link from your email." /> : null}
       <Field label="New password" value={password} onChangeText={setPassword} secure autoComplete="new-password" textContentType="newPassword" hint="At least 10 characters." />
       <Field label="Confirm password" value={confirm} onChangeText={setConfirm} secure autoComplete="new-password" />
-      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {error ? <Notice tone="error">{error}</Notice> : null}
       <Button label="Update password" loading={reset.isPending} onPress={() => void submit()} />
     </AuthShell>
   );

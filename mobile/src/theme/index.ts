@@ -145,12 +145,16 @@ export function accentFor(courseId: string | undefined) {
 }
 
 export const fonts = {
-  display: "PlayfairDisplay_500Medium",
+  /** Same faces as al-raajih.replit.app: Playfair Display 400, Familjen Grotesk, Martian Mono; DM Sans on account pages. */
+  display: "PlayfairDisplay_400Regular",
   displayItalic: "PlayfairDisplay_400Regular_Italic",
   displayBold: "PlayfairDisplay_600SemiBold",
   body: "FamiljenGrotesk_400Regular",
   bodyMedium: "FamiljenGrotesk_500Medium",
   bodyBold: "FamiljenGrotesk_600SemiBold",
+  ui: "DMSans_400Regular",
+  uiMedium: "DMSans_500Medium",
+  uiBold: "DMSans_600SemiBold",
   mono: "MartianMono_400Regular",
   monoMedium: "MartianMono_500Medium",
   arabic: "Amiri_400Regular",

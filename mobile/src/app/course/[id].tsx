@@ -5,7 +5,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
-import { CourseHero, Facts, InkAct, StudyList } from "@/features/course-parts";
+import Animated, { useAnimatedRef, useScrollOffset } from "react-native-reanimated";
+import { CourseHero, Facts, InkAct, StudyRail } from "@/features/course-craft";
+import { ScrollCraft } from "@/features/scroll-craft";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import type { CourseId } from "@workspace/api-client-react";
@@ -102,29 +104,31 @@ function Enrolment() {
 }
 
 function useCourseScroll() {
-  // ScrollView's ref type is awkward to spell in RN 0.8x; only scrollTo is used.
-  const ref = useRef<any>(null);
-  return { ref };
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const y = useScrollOffset(ref);
+  return { ref, y };
 }
 
 function TuhfatulPage() {
   const c = useColors();
-  const { ref } = useCourseScroll();
+  const { ref, y } = useCourseScroll();
   const [enrolY, setEnrolY] = useState(0);
   const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style="light" />
       <Ambient />
-        <ScrollView ref={ref} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
+      <ScrollCraft y={y}>
+        <Animated.ScrollView ref={ref} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
           <CourseHero title="Tuhfatul Atfaal" arabic="تُحْفَةُ الأَطْفَال" teacher="Ustadh Ibrahim" plate={images.manuscript} detail={images.covers["tuhfatul-atfaal"]} cta="Enrol for £45" onCta={() => ref.current?.scrollTo({ y: enrolY, animated: true })} />
           <InkAct arabic="تُحْفَةُ الأَطْفَال" lines={["Composed by Imām Sulaymān al-Jamzūrī.", "Sixty-one lines on the rules of tajwīd.", "Learnt line by line, in a guided sharḥ."]} />
-          <StudyList intro={tuhfatul.studyIntro} topics={tuhfatul.topics.map((t) => ({ label: t.label, title: t.title, copy: t.copy }))} />
+          <StudyRail intro={tuhfatul.studyIntro} topics={tuhfatul.topics.map((t) => ({ label: t.label, title: t.title, copy: t.copy }))} />
           <Facts items={[{ label: "Lessons", value: tuhfatul.cadence }, { label: "Begins", value: tuhfatul.begins }, { label: "Course fee", value: tuhfatul.fee }]} teacher="Ustadh Ibrahim" />
           <View style={{ paddingHorizontal: space.xl }} onLayout={(e) => setEnrolY(e.nativeEvent.layout.y - insets.top - space.lg)}>
             <Enrolment />
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
+      </ScrollCraft>
     </View>
   );
 }
@@ -132,7 +136,7 @@ function TuhfatulPage() {
 function AnnouncementPage({ id }: { id: CourseId }) {
   const course = publicCourses.find((item) => item.id === id)!;
   const c = useColors();
-  const { ref } = useCourseScroll();
+  const { ref, y } = useCourseScroll();
   const [askY, setAskY] = useState(0);
   const insets = useSafeAreaInsets();
   const message = `Assalamu alaikum, I would like to enquire about the ${course.title} course with Al-Raajih Institute. Please share details when available.`;
@@ -140,7 +144,8 @@ function AnnouncementPage({ id }: { id: CourseId }) {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style="light" />
       <Ambient />
-        <ScrollView ref={ref} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
+      <ScrollCraft y={y}>
+        <Animated.ScrollView ref={ref} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
           <CourseHero title={course.title} arabic={course.arabic} teacher={course.teacher} plate={images.covers[id]} detail={id === "jazariyyah" ? images.covers["shatibiyya-durrah"] : images.covers.jazariyyah} cta="Ask about this course" onCta={() => ref.current?.scrollTo({ y: askY, animated: true })} />
           {course.arabic ? <InkAct arabic={course.arabic} lines={[`Taught by ${course.teacher}.`, "Dates and fees are being finalised.", "Ask us, and we’ll keep you posted."]} /> : null}
           <View style={{ padding: space.xl, gap: space.lg, paddingTop: 72 }} onLayout={(e) => setAskY(e.nativeEvent.layout.y)}>
@@ -149,7 +154,8 @@ function AnnouncementPage({ id }: { id: CourseId }) {
             <Button label="Enquire on WhatsApp" icon="message-circle" onPress={() => void Linking.openURL(whatsappUrl(message))} />
             <Txt variant="small" faint center>A message will be ready for you to review and send.</Txt>
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
+      </ScrollCraft>
     </View>
   );
 }

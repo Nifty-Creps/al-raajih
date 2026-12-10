@@ -1,11 +1,9 @@
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { TextInput, View } from "react-native";
-import { AuthShell } from "@/components/auth-shell";
-import { Button, Field, Notice, Txt } from "@/components/ui";
+import { TextInput } from "react-native";
+import { AuthAlert, AuthButton, AuthField, AuthShell, AuthSwitch } from "@/components/auth-shell";
 import { errorMessage, isApiConfigured } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
-import { space } from "@/theme";
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
@@ -33,17 +31,14 @@ export default function SignInScreen() {
   };
 
   return (
-    <AuthShell kicker="Learner portal" title="Welcome" em="back." intro="Sign in to continue your lessons, live classes and course discussions." showHadith>
-      {!isApiConfigured ? <Notice tone="danger">This build has no server address yet. Set EXPO_PUBLIC_API_URL to your Al-Raajih server and restart the app.</Notice> : null}
-      <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
-      <Field ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secure autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={() => void submit()} />
-      {error ? <Notice tone="danger">{error}</Notice> : null}
-      <Button label="Sign in" iconRight="arrow-right" loading={busy} onPress={() => void submit()} />
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: space.sm }}>
-        <Button label="Forgot password?" kind="ghost" compact onPress={() => router.push("/auth/forgot-password")} />
-        <Button label="Create account" kind="ghost" compact onPress={() => router.push("/auth/sign-up")} />
-      </View>
-      <Txt variant="small" faint>Teacher accounts are created by invitation from the institute.</Txt>
+    <AuthShell title="Welcome back." intro="A quiet place for your learning at Al-Raajih Institute." cardIntro="Sign in to pick up where your recitation study left off.">
+      {!isApiConfigured ? <AuthAlert>This build has no server address yet. Set EXPO_PUBLIC_API_URL to your Al-Raajih server and restart the app.</AuthAlert> : null}
+      {error ? <AuthAlert>{error}</AuthAlert> : null}
+      <AuthField label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="username" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
+      <AuthField ref={passwordRef} label="Password" value={password} onChangeText={setPassword} secure autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={() => void submit()} />
+      <AuthButton kind="ghost" align="right" label="Forgot your password?" onPress={() => router.push("/auth/forgot-password")} />
+      <AuthButton label="Sign in to your study" loading={busy} onPress={() => void submit()} />
+      <AuthSwitch lead="New to Al-Raajih?" link="Create a student account" onPress={() => router.push("/auth/sign-up")} />
     </AuthShell>
   );
 }

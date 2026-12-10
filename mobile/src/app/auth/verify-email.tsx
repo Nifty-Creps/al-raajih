@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useResendVerification } from "@workspace/api-client-react";
-import { AuthShell } from "@/components/auth-shell";
-import { Button, Field, Loading, Notice } from "@/components/ui";
+import { AuthAlert as Notice, AuthButton as Button, AuthField as Field, AuthShell } from "@/components/auth-shell";
+import { Loading } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
 import { extractToken } from "@/lib/format";
@@ -40,12 +40,12 @@ export default function VerifyEmailScreen() {
   }, [params.token]);
 
   return (
-    <AuthShell kicker="Verify your email" title="Confirm your" em="account.">
+    <AuthShell title="A note before you begin." cardIntro="Confirm your email address to keep your course account secure.">
       {busy && params.token ? <Loading label="Verifying your email…" /> : null}
       {!params.token ? <Field label="Verification link or code" value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} hint="Paste the link from your verification email." /> : null}
-      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {error ? <Notice tone="error">{error}</Notice> : null}
       {notice ? <Notice tone="success">{notice}</Notice> : null}
-      {!params.token ? <Button label="Verify" loading={busy} onPress={() => void verify(token)} /> : null}
+      {!params.token ? <Button label="Verify my email" loading={busy} onPress={() => void verify(token)} /> : null}
       <Field label="Need a new link? Your email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
       <Button
         label="Resend verification email"
