@@ -210,7 +210,7 @@ function LessonList({ lessons, currentId, completed, onOpen }: { lessons: Course
               accessibilityState={{ selected: current }}
               accessibilityLabel={`Lesson ${i + 1}: ${l.title}${done ? ", completed" : ""}`}
               onPress={() => { if (!current) { tap(); onOpen(l); } }}
-              style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 12, paddingHorizontal: space.md, borderRadius: radius.lg, backgroundColor: current ? c.accentSoft : pressed ? c.raised : "transparent", borderWidth: 1, borderColor: current ? "rgba(227,194,125,0.35)" : "transparent" }]}
+              style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 12, paddingHorizontal: space.md, borderRadius: radius.lg, backgroundColor: current ? c.accentSoft : pressed ? c.raised : "transparent", borderWidth: 1, borderColor: current ? "rgba(173,191,202,0.35)" : "transparent" }]}
             >
               <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: done ? c.success : current ? c.accent : "transparent", borderWidth: done || current ? 0 : 1, borderColor: c.lineStrong }}>
                 {done ? <Feather name="check" size={15} color={palette.goldInk} /> : current ? <Feather name="play" size={13} color={palette.goldInk} style={{ marginLeft: 2 }} /> : <Txt variant="caption" muted style={{ fontFamily: fonts.bodyBold }}>{i + 1}</Txt>}

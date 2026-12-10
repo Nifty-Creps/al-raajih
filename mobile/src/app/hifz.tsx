@@ -68,7 +68,7 @@ function SurahRow({ surah, first, onPress }: { surah: Surah; first: boolean; onP
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${surah.name}, ${done} of ${surah.ayahs} memorised`} onPress={() => { tap(); onPress(); }} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: 12, paddingHorizontal: space.lg, borderTopWidth: first ? 0 : StyleSheet.hairlineWidth, borderTopColor: c.line, backgroundColor: pressed ? c.raised : "transparent" }]}>
       <View style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}>
-        <View style={{ position: "absolute", width: 26, height: 26, borderRadius: 5, borderWidth: 1.2, borderColor: complete ? palette.gold : "rgba(255,255,255,0.18)", backgroundColor: complete ? "rgba(227,194,125,0.18)" : "transparent", transform: [{ rotate: "45deg" }] }} />
+        <View style={{ position: "absolute", width: 26, height: 26, borderRadius: 5, borderWidth: 1.2, borderColor: complete ? palette.gold : "rgba(255,255,255,0.18)", backgroundColor: complete ? "rgba(173,191,202,0.18)" : "transparent", transform: [{ rotate: "45deg" }] }} />
         <View style={{ position: "absolute", width: 26, height: 26, borderRadius: 5, borderWidth: 1.2, borderColor: complete ? palette.gold : "rgba(255,255,255,0.18)" }} />
         <Txt variant="caption" color={complete ? c.accent : c.muted} style={{ fontFamily: fonts.bodyBold, fontSize: 11 }}>{surah.number}</Txt>
       </View>
@@ -110,7 +110,7 @@ export default function HifzScreen() {
           <Feather name="sliders" size={13} color={c.faint} />
           <Txt variant="caption" faint style={{ flex: 1 }}>New āyāt per day: {h.dailyNew}</Txt>
           {[3, 5, 10].map((n) => (
-            <Pressable key={n} onPress={() => { tap(); h.setDailyNew(n); }} style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: "center", backgroundColor: h.dailyNew === n ? c.accentSoft : "transparent", borderWidth: 1, borderColor: h.dailyNew === n ? "rgba(227,194,125,0.45)" : c.line }}>
+            <Pressable key={n} onPress={() => { tap(); h.setDailyNew(n); }} style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: "center", backgroundColor: h.dailyNew === n ? c.accentSoft : "transparent", borderWidth: 1, borderColor: h.dailyNew === n ? "rgba(173,191,202,0.45)" : c.line }}>
               <Txt variant="caption" color={h.dailyNew === n ? c.accent : c.muted}>{n}</Txt>
             </Pressable>
           ))}

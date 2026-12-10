@@ -8,6 +8,7 @@ import { router } from "expo-router";
 import { forwardRef, useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import {
   ActivityIndicator,
+  Dimensions,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -25,9 +26,9 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { fonts, goldGradient, radius, space, TAB_BAR_SPACE, type Tone } from "@/theme";
+import { fonts, radius, space, TAB_BAR_SPACE, type Tone } from "@/theme";
 import { ToneProvider, useColors, useTone } from "./theme";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
@@ -146,23 +147,38 @@ export function Kicker({ index, children, color, style }: { index?: string; chil
 
 /* ------------------------------------------------------------------ Layout */
 
-const ambientImage = require("../../assets/images/ambient.webp");
+const orbImage = require("../../assets/images/orb.png");
 
-/** Fixed night-sky backdrop: soft gold, teal and indigo light over a faint eight-pointed-star lattice. */
-export function Ambient() {
-  const c = useColors();
-  if (c.scheme === "light") {
-    return (
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <LinearGradient colors={["#FBF7EF", "#F6F1E8", "#F1EADD"]} style={StyleSheet.absoluteFill} />
-        <LinearGradient colors={["rgba(214,178,108,0.16)", "rgba(214,178,108,0)"]} start={{ x: 1, y: 0 }} end={{ x: 0.3, y: 0.5 }} style={StyleSheet.absoluteFill} />
-      </View>
-    );
-  }
-  return <Image pointerEvents="none" source={ambientImage} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" />;
+function AmbientOrb({ color, size, x, y, dx, dy, duration, opacity }: { color: string; size: number; x: number; y: number; dx: number; dy: number; duration: number; opacity: number }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (Platform.OS === "web") return; // keep the light still in browsers so scrolling stays smooth
+    t.value = withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true);
+  }, [t, duration]);
+  const drift = useAnimatedStyle(() => ({ transform: [{ translateX: t.value * dx }, { translateY: t.value * dy }, { scale: 1 + t.value * 0.08 }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: x, top: y, width: size, height: size, opacity }, drift]}>
+      <Image source={orbImage} tintColor={color} style={{ width: size, height: size }} contentFit="contain" />
+    </Animated.View>
+  );
 }
 
-const canBlur = Platform.OS !== "android";
+/** Fixed backdrop shared with the landing page: charcoal or pale grey with soft, slowly drifting slate light. */
+export function Ambient() {
+  const c = useColors();
+  const W = Math.min(Dimensions.get("window").width, 820);
+  const light = c.scheme === "light";
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, overflow: "hidden" }]}>
+      <AmbientOrb color={light ? "#9FB6C4" : "#4C6877"} size={W * 1.3} x={-W * 0.55} y={-W * 0.35} dx={40} dy={30} duration={14000} opacity={light ? 0.75 : 0.55} />
+      <AmbientOrb color={light ? "#E7D7BC" : "#6D5E45"} size={W * 1.1} x={W * 0.35} y={W * 0.6} dx={-50} dy={40} duration={17000} opacity={light ? 0.7 : 0.35} />
+      <AmbientOrb color={light ? "#B9CBD4" : "#36505D"} size={W * 1.2} x={-W * 0.3} y={W * 1.4} dx={60} dy={-40} duration={19000} opacity={light ? 0.6 : 0.5} />
+    </View>
+  );
+}
+
+/** Live blur only in the iOS app; in browsers backdrop-filter makes phone scrolling stutter. */
+const canBlur = Platform.OS === "ios";
 
 /**
  * Frosted-glass surface. Blurs whatever is behind it (iOS and web), then lays a translucent
@@ -194,15 +210,14 @@ export function Glass({
   );
 }
 
-/** Eight-pointed star (khatam), the institute's ornament. */
+/** Small diamond marker (replaces the old eight-pointed star). */
 export function Khatam({ size = 14, color, filled }: { size?: number; color?: string; filled?: boolean }) {
   const c = useColors();
   const tint = color ?? c.accent;
-  const sq: ViewStyle = { position: "absolute", width: size * 0.72, height: size * 0.72, borderWidth: filled ? 0 : 1.2, borderColor: tint, backgroundColor: filled ? tint : "transparent", borderRadius: size * 0.06 };
+  const d = size * 0.58;
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
-      <View style={sq} />
-      <View style={[sq, { transform: [{ rotate: "45deg" }] }]} />
+      <View style={{ width: d, height: d, borderWidth: filled ? 0 : 1.2, borderColor: tint, backgroundColor: filled ? tint : "transparent", borderRadius: size * 0.06, transform: [{ rotate: "45deg" }] }} />
     </View>
   );
 }
@@ -232,12 +247,12 @@ export function Ornament({ color, style }: { color?: string; style?: StyleProp<V
   );
 }
 
-/** Soft gold light that falls from the top of a screen, giving the dark surface depth. */
+/** Soft slate light that falls from the top of a screen, giving the dark surface depth. */
 export function Glow({ color, height = 360 }: { color?: string; height?: number }) {
   return (
     <LinearGradient
       pointerEvents="none"
-      colors={[color ?? "rgba(227,194,125,0.13)", "rgba(227,194,125,0.0)"]}
+      colors={[color ?? "rgba(173,191,202,0.13)", "rgba(173,191,202,0.0)"]}
       style={{ position: "absolute", top: 0, left: 0, right: 0, height }}
     />
   );
@@ -569,11 +584,11 @@ export function Button({
           opacity: inactive ? 0.45 : 1,
           overflow: "hidden",
         },
-        gradient && Platform.OS !== "android" ? { shadowColor: "#E3C27D", shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } } : null,
+        gradient && Platform.OS !== "android" ? { shadowColor: "#ADBFCA", shadowOpacity: 0.28, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } } : null,
         style,
       ]}
     >
-      {gradient ? <LinearGradient colors={goldGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+      {gradient ? <LinearGradient colors={c.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       {loading ? <ActivityIndicator color={fg} size="small" /> : icon ? <Feather name={icon} size={compact ? 15 : 17} color={fg} /> : null}
       <Text style={{ fontFamily: fonts.bodyBold, fontSize: compact ? 14 : 15.5, color: fg, letterSpacing: 0.1 }}>{label}</Text>
       {iconRight && !loading ? <Feather name={iconRight} size={compact ? 15 : 17} color={fg} /> : null}
@@ -686,7 +701,7 @@ export function Segmented<T extends string>({ options, value, onChange, scroll =
           borderRadius: radius.pill,
           backgroundColor: active ? c.accentSoft : "transparent",
           borderWidth: 1,
-          borderColor: active ? "rgba(227,194,125,0.35)" : "transparent",
+          borderColor: active ? "rgba(173,191,202,0.35)" : "transparent",
           alignItems: "center",
           justifyContent: "center",
           flexDirection: "row",
@@ -725,7 +740,7 @@ export function Chip({ label, tone = "neutral", icon, color, center }: { label: 
   );
 }
 
-const avatarHues = ["#E3C27D", "#8FB7EA", "#82D6B2", "#E7A0B4", "#B9A6F0", "#F0A57A"];
+const avatarHues = ["#ADBFCA", "#8FB7EA", "#82D6B2", "#E7A0B4", "#B9A6F0", "#F0A57A"];
 
 export function avatarColor(name: string) {
   let h = 0;

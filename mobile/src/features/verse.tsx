@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Glass, Khatam, Ornament, Txt } from "@/components/ui";
 import { radius, space } from "@/theme";
 
@@ -21,20 +23,34 @@ export function verseOfTheDay(date = new Date()) {
   return VERSES[day % VERSES.length];
 }
 
-export function VerseCard({ compact }: { compact?: boolean }) {
-  const v = verseOfTheDay();
+/** Verse card that gently cycles through the verses, starting with today's. */
+export function VerseCard({ compact, interval = 9000 }: { compact?: boolean; interval?: number }) {
+  const start = VERSES.indexOf(verseOfTheDay());
+  const [index, setIndex] = useState(start);
+  useEffect(() => {
+    const id = setInterval(() => setIndex((i) => (i + 1) % VERSES.length), interval);
+    return () => clearInterval(id);
+  }, [interval]);
+  const v = VERSES[index];
   return (
-    <Glass rim="rgba(227,194,125,0.32)" fill="rgba(227,194,125,0.06)" style={{ borderRadius: radius.xl, paddingVertical: compact ? space.lg : space.xl, paddingHorizontal: space.xl, gap: space.md }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Khatam size={13} />
-          <Txt variant="kicker" accent>{v.kind === "Hadith" ? "Hadith for today" : "Verse for today"}</Txt>
+    <Glass rim="rgba(173,191,202,0.32)" fill="rgba(173,191,202,0.06)" style={{ borderRadius: radius.xl, paddingVertical: compact ? space.lg : space.xl, paddingHorizontal: space.xl }}>
+      <Animated.View key={index} entering={FadeIn.duration(900)} exiting={FadeOut.duration(400)} style={{ gap: space.md }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Khatam size={13} />
+            <Txt variant="kicker" accent>{v.kind === "Hadith" ? "Hadith" : "Verse"}</Txt>
+          </View>
+          <Txt variant="caption" faint>{v.ref}</Txt>
         </View>
-        <Txt variant="caption" faint>{v.ref}</Txt>
+        <Txt variant="quran" accent style={compact ? { fontSize: 24, lineHeight: 48 } : undefined}>{v.arabic}</Txt>
+        <Ornament />
+        <Txt variant="small" muted center italic>{v.english}</Txt>
+      </Animated.View>
+      <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: space.md }}>
+        {VERSES.map((_, i) => (
+          <View key={i} style={{ width: i === index ? 14 : 5, height: 5, borderRadius: 3, backgroundColor: i === index ? "rgba(173,191,202,0.8)" : "rgba(173,191,202,0.25)" }} />
+        ))}
       </View>
-      <Txt variant="quran" accent style={compact ? { fontSize: 24, lineHeight: 48 } : undefined}>{v.arabic}</Txt>
-      <Ornament />
-      <Txt variant="small" muted center italic>{v.english}</Txt>
     </Glass>
   );
 }

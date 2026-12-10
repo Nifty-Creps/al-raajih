@@ -4,12 +4,13 @@
  * laid out as an app: rounded cards, quick actions and swipeable rows.
  */
 import { Feather } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { createContext, useContext, type ReactNode } from "react";
-import { Dimensions, Linking, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
-import Animated, { Easing, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { Dimensions, Linking, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import Animated, { Easing, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { tap } from "@/components/ui";
 import { YouTube } from "@/components/youtube";
@@ -30,6 +31,9 @@ export type SitePalette = {
   card: string;
   cardHi: string;
   line: string;
+  /** Opaque-ish fill for Android, where there is no blur. */
+  solid: string;
+  sheen: string;
   text: string;
   muted: string;
   accent: string;
@@ -41,8 +45,63 @@ export type SitePalette = {
 export function useSite(): SitePalette {
   const light = useColors().scheme === "light";
   return light
-    ? { light, bg: "#EEF0F1", card: "#FFFFFF", cardHi: "#F6F7F7", line: "rgba(27,34,38,0.09)", text: "#1B2226", muted: "#5F6A70", accent: "#455D6B", action: "#1B2226", onAction: "#F3F5F6" }
-    : { light, bg: "#111518", card: "#1A1F23", cardHi: "#21272B", line: "rgba(233,238,240,0.09)", text: "#E9EEF0", muted: "#97A2A8", accent: "#ADBFCA", action: "#D7E0E4", onAction: "#1B2226" };
+    ? { light, bg: "#E9EDEF", card: "rgba(255,255,255,0.5)", cardHi: "rgba(255,255,255,0.6)", line: "rgba(255,255,255,0.85)", solid: "rgba(255,255,255,0.92)", sheen: "rgba(255,255,255,0.65)", text: "#1B2226", muted: "#5F6A70", accent: "#455D6B", action: "#1B2226", onAction: "#F3F5F6" }
+    : { light, bg: "#0E1215", card: "rgba(32,39,44,0.42)", cardHi: "rgba(40,48,54,0.5)", line: "rgba(233,238,240,0.13)", solid: "rgba(26,31,35,0.95)", sheen: "rgba(255,255,255,0.08)", text: "#E9EEF0", muted: "#97A2A8", accent: "#ADBFCA", action: "#D7E0E4", onAction: "#1B2226" };
+}
+
+/* ------------------------------------------------------------- Glass */
+
+/** Live blur only in the iOS app; in browsers backdrop-filter makes phone scrolling stutter. */
+const canBlur = Platform.OS === "ios";
+
+/** Frosted layer: drop it in as the first child of a rounded card with overflow hidden. */
+export function GlassFill() {
+  const p = useSite();
+  return (
+    <>
+      {canBlur ? <BlurView pointerEvents="none" tint={p.light ? "light" : "dark"} intensity={p.light ? 55 : 45} style={StyleSheet.absoluteFill} /> : <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: p.solid }]} />}
+      <LinearGradient pointerEvents="none" colors={[p.sheen, "rgba(255,255,255,0)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 70 }} />
+    </>
+  );
+}
+
+const orb = require("../../assets/images/orb.png");
+
+function Orb({ color, size, x, y, dx, dy, duration, opacity }: { color: string; size: number; x: number; y: number; dx: number; dy: number; duration: number; opacity: number }) {
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (Platform.OS === "web") return; // keep the light still in browsers so scrolling stays smooth
+    t.value = withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true);
+  }, [t, duration]);
+  const drift = useAnimatedStyle(() => ({ transform: [{ translateX: t.value * dx }, { translateY: t.value * dy }, { scale: 1 + t.value * 0.08 }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: x, top: y, width: size, height: size, opacity }, drift]}>
+      <Image source={orb} tintColor={color} style={{ width: size, height: size }} contentFit="contain" />
+    </Animated.View>
+  );
+}
+
+/** Soft, slowly drifting light behind the glass. */
+export function SiteBackdrop() {
+  const p = useSite();
+  const W = Math.min(screenWidth, 820);
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: p.bg, overflow: "hidden" }]}>
+      {p.light ? (
+        <>
+          <Orb color="#9FB6C4" size={W * 1.3} x={-W * 0.55} y={-W * 0.35} dx={40} dy={30} duration={14000} opacity={0.75} />
+          <Orb color="#E7D7BC" size={W * 1.1} x={W * 0.35} y={W * 0.55} dx={-50} dy={40} duration={17000} opacity={0.7} />
+          <Orb color="#B9CBD4" size={W * 1.2} x={-W * 0.3} y={W * 1.4} dx={60} dy={-40} duration={19000} opacity={0.6} />
+        </>
+      ) : (
+        <>
+          <Orb color="#4C6877" size={W * 1.3} x={-W * 0.55} y={-W * 0.35} dx={40} dy={30} duration={14000} opacity={0.55} />
+          <Orb color="#6D5E45" size={W * 1.1} x={W * 0.35} y={W * 0.6} dx={-50} dy={40} duration={17000} opacity={0.35} />
+          <Orb color="#36505D" size={W * 1.2} x={-W * 0.3} y={W * 1.4} dx={60} dy={-40} duration={19000} opacity={0.5} />
+        </>
+      )}
+    </View>
+  );
 }
 
 /* ------------------------------------------------------------- Scroll reveal */
@@ -125,7 +184,7 @@ export function ActionButton({ label, onPress, kind = "solid", icon = "arrow-up-
 export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   const p = useSite();
   return (
-    <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: PAD, marginBottom: 12 }}>
+    <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: PAD, marginBottom: 16 }}>
       <Text style={{ fontFamily: fonts.display, fontSize: 23, letterSpacing: -0.6, color: p.text }}>{title}</Text>
       {action && onAction ? (
         <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
@@ -142,23 +201,21 @@ export function SectionHead({ title, action, onAction }: { title: string; action
 export function HeroCard() {
   const p = useSite();
   return (
-    <View style={{ marginHorizontal: PAD, borderRadius: 26, overflow: "hidden", backgroundColor: p.card, borderWidth: 1, borderColor: p.line, padding: 22, paddingTop: 26 }}>
-      <LinearGradient pointerEvents="none" colors={p.light ? ["rgba(173,191,202,0.32)", "rgba(173,191,202,0)"] : ["rgba(173,191,202,0.12)", "rgba(173,191,202,0)"]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 260 }} />
-      <Image source={images.emblem} tintColor={p.accent} style={{ position: "absolute", right: -26, top: -6, width: 150, height: 168, opacity: p.light ? 0.08 : 0.07 }} contentFit="contain" />
+    <View style={{ paddingHorizontal: PAD + 4, paddingTop: 34, paddingBottom: 6 }}>
       <Animated.View entering={FadeInDown.duration(600).delay(60)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <View style={{ width: 22, height: 1, backgroundColor: p.accent }} />
         <Text style={mono(p.muted, 9)}>Explore the study roadmap</Text>
       </Animated.View>
-      <Animated.Text entering={FadeInDown.duration(700).delay(160)} style={[styles.hero, { color: p.text, marginTop: 18 }]}>
+      <Animated.Text entering={FadeInDown.duration(700).delay(160)} style={[styles.hero, { color: p.text, marginTop: 22 }]}>
         Nurturing
       </Animated.Text>
       <Animated.Text entering={FadeInDown.duration(700).delay(260)} style={[styles.hero, { color: p.accent }]}>
         Quranic Heritage
       </Animated.Text>
-      <Animated.Text entering={FadeInDown.duration(700).delay(360)} style={{ fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, color: p.muted, marginTop: 14, maxWidth: 300 }}>
+      <Animated.Text entering={FadeInDown.duration(700).delay(360)} style={{ fontFamily: fonts.body, fontSize: 14.5, lineHeight: 22, color: p.muted, marginTop: 16, maxWidth: 310 }}>
         Authentic Quranic education, where traditional systems meet modern learning methods.
       </Animated.Text>
-      <Animated.View entering={FadeInDown.duration(700).delay(460)} style={{ flexDirection: "row", gap: 10, marginTop: 20 }}>
+      <Animated.View entering={FadeInDown.duration(700).delay(460)} style={{ flexDirection: "row", gap: 10, marginTop: 26 }}>
         <ActionButton label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.9, paddingHorizontal: 14 }} />
         <ActionButton label="Roadmap" kind="outline" icon={null} onPress={() => router.navigate("/roadmap")} style={{ flex: 1 }} />
       </Animated.View>
@@ -181,7 +238,8 @@ export function QuickActions() {
     <View style={{ flexDirection: "row", paddingHorizontal: PAD, gap: 10 }}>
       {QUICK.map((q, i) => (
         <Animated.View key={q.label} entering={FadeInDown.duration(600).delay(520 + i * 70)} style={{ flex: 1 }}>
-          <PressCard label={q.label} onPress={q.go} style={{ alignItems: "center", gap: 8, paddingVertical: 14, borderRadius: 18, backgroundColor: p.card, borderWidth: 1, borderColor: p.line }}>
+          <PressCard label={q.label} onPress={q.go} style={{ alignItems: "center", gap: 8, paddingVertical: 14, borderRadius: 18, overflow: "hidden", backgroundColor: p.card, borderWidth: 1, borderColor: p.line }}>
+            <GlassFill />
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: p.light ? "rgba(69,93,107,0.09)" : "rgba(173,191,202,0.1)", alignItems: "center", justifyContent: "center" }}>
               <Feather name={q.icon} size={18} color={p.accent} />
             </View>
@@ -243,6 +301,7 @@ export function CourseRow() {
     <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={w + 12} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingHorizontal: PAD }}>
       {publicCourses.map((course) => (
         <PressCard key={course.id} label={`${course.title} with ${course.teacher}`} onPress={() => router.push(`/course/${course.id}`)} style={{ width: w, borderRadius: 20, overflow: "hidden", backgroundColor: p.card, borderWidth: 1, borderColor: p.line }}>
+          <GlassFill />
           <View style={{ height: w * 0.62, backgroundColor: "#222" }}>
             <Image source={images.covers[course.id]} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
             <View style={{ position: "absolute", top: 12, left: 12, backgroundColor: "rgba(17,21,24,0.6)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 }}>
@@ -270,7 +329,8 @@ export function RoadmapTiles() {
   return (
     <View style={{ flexDirection: "row", gap: 12, paddingHorizontal: PAD }}>
       {tiles.map((t) => (
-        <PressCard key={t.path} label={`${t.name} roadmap, ${t.n} stages`} onPress={() => router.navigate({ pathname: "/roadmap", params: { path: t.path } })} style={{ flex: 1, borderRadius: 20, backgroundColor: p.card, borderWidth: 1, borderColor: p.line, padding: 16, gap: 18 }}>
+        <PressCard key={t.path} label={`${t.name} roadmap, ${t.n} stages`} onPress={() => router.navigate({ pathname: "/roadmap", params: { path: t.path } })} style={{ flex: 1, borderRadius: 20, overflow: "hidden", backgroundColor: p.card, borderWidth: 1, borderColor: p.line, padding: 16, gap: 18 }}>
+          <GlassFill />
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <Text style={mono(p.muted, 9)}>{t.n} stages</Text>
             <Feather name="arrow-up-right" size={16} color={p.accent} />
@@ -311,7 +371,8 @@ export function ScholarRow() {
 export function NoteCard() {
   const p = useSite();
   return (
-    <View style={{ marginHorizontal: PAD, borderRadius: 22, backgroundColor: p.card, borderWidth: 1, borderColor: p.line, padding: 10 }}>
+    <View style={{ marginHorizontal: PAD, borderRadius: 22, overflow: "hidden", backgroundColor: p.card, borderWidth: 1, borderColor: p.line, padding: 10 }}>
+      <GlassFill />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 6, paddingBottom: 12 }}>
         <View style={{ width: 22, height: 1, backgroundColor: p.accent }} />
         <Text style={mono(p.muted, 9)}>A note from the institute</Text>
@@ -355,5 +416,5 @@ export function bookPrivateLesson() {
 }
 
 const styles = StyleSheet.create({
-  hero: { fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.8 },
+  hero: { fontFamily: fonts.display, fontSize: 44, lineHeight: 46, letterSpacing: -2 },
 });

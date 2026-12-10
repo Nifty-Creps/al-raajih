@@ -1,39 +1,36 @@
 /**
- * Al-Raajih design tokens: "Midnight & Gold".
+ * Al-Raajih design tokens: "Charcoal & Slate", the institute website's palette.
  *
- * One consistent surface across the whole app: a deep blue-black night sky,
- * layered glass-like surfaces, warm illuminated-manuscript gold for actions,
- * and a per-course colour that tints that course's screens.
+ * One look across the whole app: charcoal (dark) or pale grey (light) surfaces,
+ * frosted glass, slate-blue accents, and a per-course colour for course screens.
  *
- * `night` and `paper` are kept as tone names so screens can still ask for the
- * "study" tone, but both now resolve to the same midnight palette; `paper`
- * simply uses a slightly warmer surface for long-form reading.
+ * Several names (gold, brass, forest...) are historic; they now resolve to the
+ * charcoal and slate palette so older screens follow the new look.
  */
 export const palette = {
-  ink: "#070A12",
-  ink2: "#0E1320",
-  ink3: "#151B2A",
-  ink4: "#1E2536",
-  teal: "#4FC1B0",
-  ivory: "#F6F2E9",
-  mist: "#C8CCD6",
-  fog: "#9BA2B0",
-  smoke: "#646B7A",
-  gold: "#E3C27D",
-  goldBright: "#F3D9A0",
-  goldDeep: "#B48D47",
-  goldInk: "#1C1406",
+  ink: "#0E1215",
+  ink2: "#14191C",
+  ink3: "#1B2226",
+  ink4: "#242C31",
+  teal: "#8FB7C4",
+  ivory: "#E9EEF0",
+  mist: "#C9D2D7",
+  fog: "#97A2A8",
+  smoke: "#68737A",
+  gold: "#ADBFCA",
+  goldBright: "#D7E0E4",
+  goldDeep: "#7E95A3",
+  goldInk: "#1B2226",
   sky: "#8FB7EA",
-  slate: "#8FB7EA",
-  slateDeep: "#3E5F86",
-  brass: "#E3C27D",
-  // Legacy names (kept so older screens keep compiling); remapped to the new look.
-  paper: "#F6F2E9",
-  paper2: "#E9E3D6",
-  paper3: "#D9D1C0",
-  forest: "#121620",
-  olive: "#E3C27D",
-  oliveSoft: "rgba(227,194,125,0.14)",
+  slate: "#ADBFCA",
+  slateDeep: "#455D6B",
+  brass: "#ADBFCA",
+  paper: "#E9EEF0",
+  paper2: "#DDE3E6",
+  paper3: "#C9D2D7",
+  forest: "#1B2226",
+  olive: "#ADBFCA",
+  oliveSoft: "rgba(173,191,202,0.14)",
   danger: "#F28B7D",
   dangerDeep: "#F28B7D",
   success: "#7FD3A4",
@@ -57,67 +54,70 @@ export type ThemeColors = Record<Keys, string> & {
   barFallback: string;
   sheen: string;
   shadow: string;
+  /** Fill for primary actions (ice on dark, ink on light); text on it uses onAccent. */
+  gradient: readonly [string, string, string];
 };
 
 const night: ThemeColors = {
   bg: palette.ink,
   /** Opaque panel colour for sheets and bars that must not show the background through. */
-  solid: "#0B0F18",
-  // Glass layers: translucent white over the ambient background.
-  surface: "rgba(255,255,255,0.055)",
-  raised: "rgba(255,255,255,0.085)",
-  elevated: "rgba(255,255,255,0.13)",
+  solid: "#14191C",
+  surface: "rgba(255,255,255,0.05)",
+  raised: "rgba(255,255,255,0.08)",
+  elevated: "rgba(255,255,255,0.12)",
   sunken: "rgba(0,0,0,0.28)",
-  line: "rgba(255,255,255,0.10)",
-  lineStrong: "rgba(255,255,255,0.18)",
+  line: "rgba(233,238,240,0.11)",
+  lineStrong: "rgba(233,238,240,0.19)",
   text: palette.ivory,
   muted: palette.fog,
   faint: palette.smoke,
-  accent: palette.gold,
-  accentSoft: "rgba(227,194,125,0.14)",
-  accentInk: palette.gold,
-  onAccent: palette.goldInk,
+  accent: "#ADBFCA",
+  accentSoft: "rgba(173,191,202,0.14)",
+  accentInk: "#ADBFCA",
+  onAccent: "#1B2226",
   info: palette.sky,
   danger: palette.danger,
   success: palette.success,
   statusBar: "light",
   scheme: "dark",
   blur: "dark",
-  glassFallback: "rgba(18,23,36,0.92)",
-  bar: "rgba(9,12,20,0.55)",
-  barFallback: "rgba(11,15,24,0.96)",
-  sheen: "rgba(255,255,255,0.09)",
+  glassFallback: "rgba(26,31,35,0.95)",
+  bar: "rgba(14,18,21,0.55)",
+  barFallback: "rgba(20,25,28,0.96)",
+  sheen: "rgba(255,255,255,0.08)",
   shadow: "rgba(0,0,0,0.5)",
+  gradient: ["#E6ECEF", "#D0DBE0", "#B3C3CB"],
 };
 
-/** "Parchment & Forest": the light scheme. Warm paper, the logo's forest ink, deepened gold. */
+/** Light scheme: the website's pale grey with charcoal ink and slate accents. */
 const day: ThemeColors = {
-  bg: "#F6F1E8",
-  solid: "#FFFCF6",
-  surface: "rgba(255,255,255,0.66)",
-  raised: "rgba(255,255,255,0.9)",
+  bg: "#E9EDEF",
+  solid: "#F6F8F9",
+  surface: "rgba(255,255,255,0.55)",
+  raised: "rgba(255,255,255,0.85)",
   elevated: "#FFFFFF",
-  sunken: "rgba(23,42,34,0.05)",
-  line: "rgba(23,42,34,0.10)",
-  lineStrong: "rgba(23,42,34,0.18)",
-  text: "#15241D",
-  muted: "#5B655F",
-  faint: "#8C928C",
-  accent: "#9A712B",
-  accentSoft: "rgba(154,113,43,0.11)",
-  accentInk: "#80591C",
-  onAccent: palette.goldInk,
+  sunken: "rgba(27,34,38,0.05)",
+  line: "rgba(27,34,38,0.10)",
+  lineStrong: "rgba(27,34,38,0.18)",
+  text: "#1B2226",
+  muted: "#5F6A70",
+  faint: "#8A949A",
+  accent: "#455D6B",
+  accentSoft: "rgba(69,93,107,0.11)",
+  accentInk: "#3A4F5B",
+  onAccent: "#F3F5F6",
   info: "#3B6AA3",
   danger: "#B9473A",
   success: "#2E7F55",
   statusBar: "dark",
   scheme: "light",
   blur: "light",
-  glassFallback: "rgba(255,252,246,0.96)",
-  bar: "rgba(250,246,238,0.72)",
-  barFallback: "rgba(250,246,238,0.98)",
-  sheen: "rgba(255,255,255,0.5)",
-  shadow: "rgba(40,32,18,0.14)",
+  glassFallback: "rgba(246,248,249,0.96)",
+  bar: "rgba(240,243,245,0.72)",
+  barFallback: "rgba(240,243,245,0.98)",
+  sheen: "rgba(255,255,255,0.55)",
+  shadow: "rgba(27,34,38,0.12)",
+  gradient: ["#2C373D", "#1F272B", "#161C1F"],
 };
 
 export const tones: Record<Tone, ThemeColors> = {
@@ -127,12 +127,12 @@ export const tones: Record<Tone, ThemeColors> = {
 
 export const schemes: Record<Scheme, ThemeColors> = { dark: night, light: day };
 
-/** The logo's forest green, used for brand moments in the light scheme. */
-export const forest = "#1F3B2E";
+/** Ink used to tint the emblem and logo in the light scheme. */
+export const forest = "#1B2226";
 
 
-/** Gold gradient used for primary actions and highlights. */
-export const goldGradient = ["#F4DCA6", "#E3C27D", "#C9A15A"] as const;
+/** Ice gradient for highlights on dark surfaces (primary buttons use the scheme's `gradient`). */
+export const goldGradient = ["#E6ECEF", "#D0DBE0", "#B3C3CB"] as const;
 
 export const courseAccents = {
   "tuhfatul-atfaal": { accent: "#B9CF7A", deep: "#6E8237", soft: "rgba(185,207,122,0.14)", brass: "#B9CF7A", glow: "rgba(185,207,122,0.28)", label: "Olive" },

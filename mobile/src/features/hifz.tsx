@@ -58,8 +58,8 @@ export function HifzHero() {
   const pct = h.percent;
   const label = pct === 0 ? "0" : pct < 1 ? pct.toFixed(2) : pct < 10 ? pct.toFixed(1) : Math.round(pct).toString();
   return (
-    <Glass rim="rgba(227,194,125,0.28)" style={{ borderRadius: radius.xl, paddingTop: space.xl, paddingBottom: space.lg, alignItems: "center" }}>
-      <LinearGradient pointerEvents="none" colors={["rgba(227,194,125,0.14)", "rgba(227,194,125,0)"]} style={[StyleSheet.absoluteFill, { height: 220 }]} />
+    <Glass rim="rgba(173,191,202,0.28)" style={{ borderRadius: radius.xl, paddingTop: space.xl, paddingBottom: space.lg, alignItems: "center" }}>
+      <LinearGradient pointerEvents="none" colors={["rgba(173,191,202,0.14)", "rgba(173,191,202,0)"]} style={[StyleSheet.absoluteFill, { height: 220 }]} />
       <View style={{ alignItems: "center" }}>
         <TickGauge percent={pct} />
         <View style={{ position: "absolute", bottom: 0, alignItems: "center" }}>
@@ -74,7 +74,7 @@ export function HifzHero() {
           { icon: "layers" as const, value: h.juzComplete, label: "juz complete", color: GOLD },
           { icon: "book-open" as const, value: h.surahsComplete, label: "sūrahs", color: TEAL },
         ].map((s, i) => (
-          <View key={s.label} style={{ flex: 1, alignItems: "center", gap: 2, borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderLeftColor: "rgba(227,194,125,0.25)" }}>
+          <View key={s.label} style={{ flex: 1, alignItems: "center", gap: 2, borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderLeftColor: "rgba(173,191,202,0.25)" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
               <Feather name={s.icon} size={13} color={s.color} />
               <Txt variant="title" style={{ fontSize: 22, lineHeight: 26 }}>{s.value}</Txt>
@@ -100,7 +100,7 @@ export function MilestoneTrack() {
           return (
             <View key={m.label} style={{ flex: i === 0 ? 0 : 1, flexDirection: "row", alignItems: "center" }}>
               {i > 0 ? <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: reached ? GOLD : `rgba(${neutral(c)},0.10)` }} /> : null}
-              <View style={{ width: next ? 26 : 18, height: next ? 26 : 18, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: reached ? GOLD : next ? "rgba(227,194,125,0.18)" : `rgba(${neutral(c)},0.08)`, borderWidth: next ? 1.5 : 0, borderColor: GOLD }}>
+              <View style={{ width: next ? 26 : 18, height: next ? 26 : 18, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: reached ? GOLD : next ? "rgba(173,191,202,0.18)" : `rgba(${neutral(c)},0.08)`, borderWidth: next ? 1.5 : 0, borderColor: GOLD }}>
                 {reached ? <Feather name="check" size={11} color={palette.goldInk} /> : next ? <Khatam size={11} /> : null}
               </View>
             </View>
@@ -184,7 +184,7 @@ export function RevisionCalendar() {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - 28);
   const count = (l?: DayLog) => (l ? [l.sabaq, l.sabqi, l.manzil].filter(Boolean).length : 0);
-  const shades = [`rgba(${neutral(c)},0.06)`, "rgba(227,194,125,0.28)", "rgba(227,194,125,0.55)", GOLD];
+  const shades = [`rgba(${neutral(c)},0.06)`, "rgba(173,191,202,0.28)", "rgba(173,191,202,0.55)", GOLD];
   return (
     <Glass style={{ borderRadius: radius.xl, padding: space.lg, gap: 6 }}>
       <View style={{ flexDirection: "row", gap: 6, marginBottom: 2 }}>
@@ -226,7 +226,7 @@ export function JuzMap({ selected, onSelect }: { selected: number; onSelect: (ju
         const sel = j.juz === selected;
         return (
           <Tappable key={j.juz} accessibilityLabel={`Juz ${j.juz}, ${Math.round(pct * 100)}% memorised`} onPress={() => onSelect(j.juz)} scaleTo={0.92} style={{ width: "15.2%", aspectRatio: 0.9, borderRadius: 12, overflow: "hidden", backgroundColor: `rgba(${neutral(c)},0.05)`, borderWidth: sel ? 1.5 : 1, borderColor: sel ? c.accent : `rgba(${neutral(c)},0.07)`, alignItems: "center", justifyContent: "center" }}>
-            <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(pct * 100)}%`, backgroundColor: pct >= 1 ? "rgba(227,194,125,0.75)" : "rgba(227,194,125,0.32)" }} />
+            <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(pct * 100)}%`, backgroundColor: pct >= 1 ? "rgba(173,191,202,0.75)" : "rgba(173,191,202,0.32)" }} />
             <Txt variant="bodyStrong" color={pct >= 1 ? palette.goldInk : sel ? c.accent : c.text} style={{ fontSize: 15 }}>{j.juz}</Txt>
           </Tappable>
         );
@@ -242,8 +242,8 @@ export function HifzTodayCard() {
   const done = PARTS.filter((p) => h.today[p.part]).length;
   return (
     <Tappable accessibilityLabel="Open hifz tracker" onPress={() => router.push("/hifz")} scaleTo={0.985}>
-      <Glass rim="rgba(227,194,125,0.25)" style={{ borderRadius: radius.xl, padding: space.lg, flexDirection: "row", alignItems: "center", gap: space.lg }}>
-        <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: done === 3 ? GOLD : "rgba(227,194,125,0.25)" }}>
+      <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.lg, flexDirection: "row", alignItems: "center", gap: space.lg }}>
+        <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: done === 3 ? GOLD : "rgba(173,191,202,0.25)" }}>
           <Txt variant="title" style={{ fontSize: 20, lineHeight: 24 }}>{done}/3</Txt>
         </View>
         <View style={{ flex: 1, gap: 3 }}>

@@ -15,7 +15,7 @@ function SignedOut() {
   return (
     <Screen tabs glow header={<BrandBar />}>
       <View style={{ alignItems: "center", paddingTop: space.xxl + space.lg, paddingBottom: space.lg }}>
-        <View style={{ position: "absolute", top: space.md, width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: "rgba(227,194,125,0.22)" }} />
+        <View style={{ position: "absolute", top: space.md, width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: "rgba(173,191,202,0.22)" }} />
         <Image source={images.emblem} tintColor={c.scheme === "light" ? forest : undefined} style={{ width: 120, height: 135 }} contentFit="contain" />
       </View>
       <Animated.View entering={FadeInDown.duration(500)} style={{ gap: space.md, marginTop: space.xl }}>
@@ -30,7 +30,7 @@ function SignedOut() {
       </View>
       <Gap size={space.xl} />
       <View style={{ gap: space.sm, padding: space.lg, borderRadius: 22, borderWidth: 1, borderColor: "rgba(255,255,255,0.07)", backgroundColor: palette.ink2 }}>
-        <Txt variant="kicker" color={palette.brass}>New to Al-Raajih?</Txt>
+        <Txt variant="kicker" color={c.accent}>New to Al-Raajih?</Txt>
         <Txt variant="small" muted>Course access is assigned after enrolment is confirmed. Start with a course and its bank-transfer enrolment.</Txt>
         <Button label="Browse courses" kind="ghost" iconRight="arrow-right" compact onPress={() => router.navigate("/courses")} />
       </View>

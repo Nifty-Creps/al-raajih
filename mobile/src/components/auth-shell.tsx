@@ -37,8 +37,8 @@ export function AuthShell({ kicker, title, em, intro, children, showHadith = fal
       <Gap size={space.xl} />
       <View style={{ gap: space.lg }}>{children}</View>
       {showHadith ? (
-        <Animated.View key={hadithIndex} entering={FadeIn.duration(600)} style={{ marginTop: space.xxxl, gap: space.sm, paddingLeft: space.lg, borderLeftWidth: 1, borderLeftColor: palette.brass }}>
-          <Txt variant="kicker" color={palette.brass}>{hadith.topic}</Txt>
+        <Animated.View key={hadithIndex} entering={FadeIn.duration(600)} style={{ marginTop: space.xxxl, gap: space.sm, paddingLeft: space.lg, borderLeftWidth: 1, borderLeftColor: c.accent }}>
+          <Txt variant="kicker" color={c.accent}>{hadith.topic}</Txt>
           <Txt variant="arabic" style={{ textAlign: "right" }}>{hadith.arabic}</Txt>
           <Txt variant="small" muted italic>“{hadith.translation}”</Txt>
           <Txt variant="kicker" faint>{hadith.citation}</Txt>

@@ -17,10 +17,12 @@ import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/providers/auth";
 import { SchemeProvider, useColors } from "@/components/theme";
+import { Ambient } from "@/components/ui";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -77,7 +79,26 @@ export default function RootLayout() {
   );
 }
 
+/** Widest the app column gets on tablets and desktop browsers; phones use the full width. */
+const APP_MAX_WIDTH = 820;
+
 function Root({ children }: { children: React.ReactNode }) {
   const c = useColors();
-  return <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>{children}</GestureHandlerRootView>;
+  const { width } = useWindowDimensions();
+  const framed = width > APP_MAX_WIDTH + 40;
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
+      {framed ? <Ambient /> : null}
+      <View
+        style={[
+          { flex: 1, width: "100%", alignSelf: "center" },
+          framed
+            ? { maxWidth: APP_MAX_WIDTH, overflow: "hidden", borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: c.lineStrong, shadowColor: "#000", shadowOpacity: c.scheme === "light" ? 0.1 : 0.45, shadowRadius: 40 }
+            : null,
+        ]}
+      >
+        {children}
+      </View>
+    </GestureHandlerRootView>
+  );
 }

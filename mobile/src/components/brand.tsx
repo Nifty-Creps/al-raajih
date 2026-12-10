@@ -15,7 +15,7 @@ export function BrandBar() {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xl, paddingVertical: space.md }}>
       <Pressable accessibilityRole="link" accessibilityLabel="Al-Raajih Institute home" onPress={() => router.navigate("/")}>
-        <Image source={scheme === "light" ? images.logoForest : images.logo} style={{ width: 150, height: 39 }} contentFit="contain" />
+        <Image source={scheme === "light" ? images.logoForest : images.logo} tintColor={scheme === "light" ? "#1B2226" : undefined} style={{ width: 150, height: 39 }} contentFit="contain" />
       </Pressable>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
       <Pressable
