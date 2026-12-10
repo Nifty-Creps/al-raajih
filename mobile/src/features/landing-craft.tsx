@@ -9,10 +9,10 @@ import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Extrapolation, FadeInDown, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { YouTube } from "@/components/youtube";
-import { images, INSTITUTE, publicCourses } from "@/lib/content";
+import { arabicTeachers as teachers, images, INSTITUTE, publicCourses } from "@/lib/content";
 import { fonts } from "@/theme";
 import { Pinned, Plane, useCraft } from "./scroll-craft";
-import { ActionButton, useSite } from "./visitor";
+import { ActionButton, PRIVATE_LESSON_PRICE, useSite } from "./visitor";
 
 const shadow = Platform.select({ web: { boxShadow: "0 28px 56px rgba(0,0,0,0.45)" } as object, default: { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 28, shadowOffset: { width: 0, height: 18 } } });
 
@@ -81,7 +81,68 @@ export function LandingHero() {
             <YouTube square id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
           </View>
         </Animated.View>
+        <Animated.View entering={FadeInDown.duration(850).delay(380)} style={{ marginTop: wide ? 18 : 14 }}>
+          <PrivateFrame wide={wide} />
+        </Animated.View>
       </Plane>
+    </View>
+  );
+}
+
+/** The £10 private lessons offer, framed like the video card so the two read as a pair. */
+function PrivateFrame({ wide }: { wide: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`Private lessons, ${PRIVATE_LESSON_PRICE} per session`}
+      onPress={() => router.push("/private-lessons")}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ padding: wide ? 13 : 9, borderWidth: 1, borderColor: hovered ? "rgba(207,220,226,0.34)" : "rgba(207,220,226,0.19)", borderTopColor: "rgba(207,220,226,0.42)", backgroundColor: "#1E2529", transform: [{ translateY: hovered || pressed ? -2 : 0 }] }) as never}
+    >
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: 2, marginBottom: 11 }}>
+        <View style={{ width: 25, height: 1, backgroundColor: "#A9BDC8" }} />
+        <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#C4CFD4" }}>ONE-TO-ONE</Text>
+      </View>
+      <View style={{ backgroundColor: "#D7E0E4", padding: wide ? 30 : 20, flexDirection: wide ? "row" : "column", gap: wide ? 28 : 14, alignItems: wide ? "center" : "stretch" }}>
+        <View style={{ flex: wide ? 1 : undefined, gap: 8 }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 30, lineHeight: wide ? 44 : 34, letterSpacing: wide ? -1.6 : -1, color: "#1B2226" }}>Private lessons</Text>
+            {wide ? null : <Price />}
+          </View>
+          <Text style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 25 : 22, color: "rgba(27,34,38,0.72)", maxWidth: 380 }}>Qur’an, tajwid, hifz or Arabic with an institute teacher, at times that suit you.</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
+            <View style={{ flexDirection: "row" }}>
+              {teachers.slice(0, 4).map((t, i) => (
+                <Image key={t.name} source={t.image} style={{ width: 32, height: 32, borderRadius: 16, marginLeft: i ? -8 : 0, borderWidth: 2, borderColor: "#D7E0E4" }} contentFit="cover" />
+              ))}
+            </View>
+            {wide ? null : <SeeHow />}
+          </View>
+        </View>
+        {wide ? (
+          <View style={{ alignItems: "flex-end", gap: 18, paddingLeft: 28, borderLeftWidth: 1, borderLeftColor: "rgba(27,34,38,0.14)", alignSelf: "stretch", justifyContent: "space-between" }}>
+            <Price big />
+            <SeeHow />
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+function Price({ big }: { big?: boolean }) {
+  return (
+    <View style={{ alignItems: "flex-end" }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: big ? 64 : 38, lineHeight: big ? 68 : 42, letterSpacing: big ? -2.4 : -1.2, color: "#1B2226" }}>{PRIVATE_LESSON_PRICE}</Text>
+      <Text style={{ fontFamily: fonts.mono, fontSize: 9, letterSpacing: 1.4, color: "rgba(27,34,38,0.6)" }}>PER SESSION</Text>
+    </View>
+  );
+}
+
+function SeeHow() {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: 1, borderBottomColor: "#1B2226", paddingBottom: 3 }}>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1B2226" }}>See how it works</Text>
+      <Feather name="arrow-right" size={16} color="#1B2226" />
     </View>
   );
 }

@@ -7,7 +7,7 @@ import { BrandBar } from "@/components/brand";
 import { RoleHome } from "@/features/role-home";
 import { CoursePan, LandingHero } from "@/features/landing-craft";
 import { ScrollCraft } from "@/features/scroll-craft";
-import { ClosingCard, PrivateLessonsCard, Reveal, RevealProvider, RoadmapTiles, ScholarRow, SectionHead, SiteBackdrop, useSite } from "@/features/visitor";
+import { ClosingCard, Reveal, RevealProvider, RoadmapTiles, ScholarRow, SectionHead, SiteBackdrop, useSite } from "@/features/visitor";
 import { useAuth } from "@/providers/auth";
 import { TAB_BAR_SPACE } from "@/theme";
 
@@ -33,9 +33,6 @@ function PublicHome() {
       <RevealProvider y={y}>
         <Animated.ScrollView ref={ref} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6, paddingBottom: TAB_BAR_SPACE + insets.bottom * 0.5 + 8 }}>
           <LandingHero />
-          <Reveal style={{ marginTop: 8 }}>
-            <PrivateLessonsCard />
-          </Reveal>
           <View style={{ height: 40 }} />
           <CoursePan />
           <Reveal style={{ marginTop: 52 }}>
