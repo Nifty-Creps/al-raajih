@@ -11,7 +11,7 @@ import Animated, { Easing, Extrapolation, FadeInDown, interpolate, useAnimatedRe
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
 import { fonts } from "@/theme";
-import { Pinned, Plane, useCraft } from "./scroll-craft";
+import { Cue, Pinned, Plane, useCraft } from "./scroll-craft";
 import { ActionButton, PRIVATE_LESSON_PRICE, useSite } from "./visitor";
 
 const shadow = Platform.select({ web: { boxShadow: "0 28px 56px rgba(0,0,0,0.45)" } as object, default: { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 28, shadowOffset: { width: 0, height: 18 } } });
@@ -260,7 +260,7 @@ function Field({ s, color }: { s: (typeof scholars)[number]; color: string }) {
  * left, details right). On arrival the heading, then each card, lift in one after the
  * other while the portraits settle from a slight zoom.
  */
-export function ScholarsSection() {
+function ScholarsGrid() {
   const { vw } = useCraft();
   const wide = vw >= 700;
   const { p, onLayout } = useArrival();
@@ -316,6 +316,139 @@ export function ScholarsSection() {
           ))}
         </View>
       </View>
+    </View>
+  );
+}
+
+/* Scroll-driven showcase ------------------------------------------------------ */
+
+const N = scholars.length;
+const seg = 1 / N;
+/** Window of the pinned travel in which scholar `i` is on stage (the first shows from the start, the last holds). */
+const win = (i: number): [number, number | undefined] => [i === 0 ? -0.1 : i * seg, i === N - 1 ? undefined : (i + 1) * seg + 0.04];
+
+function Portrait({ p, i, source }: { p: SharedValue<number>; i: number; source: number }) {
+  const [from, to] = win(i);
+  const a = useAnimatedStyle(() => {
+    const v = p.value;
+    const fadeIn = interpolate(v, [from, from + 0.1], [0, 1], Extrapolation.CLAMP);
+    const fadeOut = to === undefined ? 1 : interpolate(v, [to - 0.1, to], [1, 0], Extrapolation.CLAMP);
+    const local = interpolate(v, [Math.max(0, from), to ?? 1], [0, 1], Extrapolation.CLAMP);
+    return { opacity: Math.min(fadeIn, fadeOut), transform: [{ scale: 1.1 - local * 0.1 }] };
+  });
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, a]}>
+      <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={250} />
+    </Animated.View>
+  );
+}
+
+function Thumb({ p, i, source, onPress }: { p: SharedValue<number>; i: number; source: number; onPress: () => void }) {
+  const a = useAnimatedStyle(() => {
+    const at = Math.min(N - 1, Math.max(0, p.value * N - 0.0001));
+    const on = Math.max(0, 1 - Math.abs(Math.floor(at) - i));
+    return { opacity: 0.4 + on * 0.6, borderColor: on ? PALE.ink : "transparent" };
+  });
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={scholars[i].name} onPress={onPress}>
+      <Animated.View style={[{ width: 44, height: 54, borderWidth: 1.5, padding: 2 }, a]}>
+        <Image source={source} style={{ flex: 1 }} contentFit="cover" contentPosition="top" />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+function Rail({ p }: { p: SharedValue<number> }) {
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: Math.max(0.02, p.value) }] }));
+  return (
+    <View style={{ flex: 1, height: 1, backgroundColor: "rgba(27,27,27,0.14)", overflow: "hidden" }}>
+      <Animated.View style={[{ height: 1, width: "100%", backgroundColor: PALE.ink, transformOrigin: "left" } as object, fill]} />
+    </View>
+  );
+}
+
+/**
+ * "Endorsed by leading scholars": the band holds still while the visitor scrolls, and
+ * each scholar takes the stage in turn. Portraits cross-fade and settle from a slight
+ * zoom, their details rise in beside them, and a rail and thumbnails track the place.
+ */
+export function ScholarsSection() {
+  const { vw, vh, still } = useCraft();
+  if (still) return <ScholarsGrid />;
+  const wide = vw >= 700;
+  const stageH = Math.min(vh, wide ? 860 : 820);
+  return (
+    <Pinned span={N * 0.85 + 0.5} height={stageH} style={{ backgroundColor: PALE.bg }}>
+      {(p) => <ScholarStage p={p} wide={wide} stageH={stageH} />}
+    </Pinned>
+  );
+}
+
+function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boolean; stageH: number }) {
+  const pad = wide ? 32 : 18;
+  const go = () => router.push("/about");
+  const head = (
+    <View style={{ gap: wide ? 10 : 6 }}>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.slate }}>01</Text>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.label }}>KNOWLEDGE & TRANSMISSION</Text>
+      </View>
+      <Text style={{ fontFamily: fonts.display, fontSize: wide ? 56 : 36, lineHeight: wide ? 62 : 41, letterSpacing: wide ? -2.8 : -1.7, color: PALE.ink }}>
+        Endorsed by leading scholars<Text style={{ color: PALE.slate }}>.</Text>
+      </Text>
+    </View>
+  );
+  const portrait = (
+    <Pressable accessibilityRole="link" accessibilityLabel="Our scholars" onPress={go} style={{ flex: 1, overflow: "hidden", backgroundColor: "#CFCFCF" }}>
+      {scholars.map((s, i) => <Portrait key={s.index} p={p} i={i} source={s.image} />)}
+      <LinearGradient pointerEvents="none" colors={["rgba(20,20,20,0)", "rgba(20,20,20,0.35)"]} locations={[0.7, 1]} style={StyleSheet.absoluteFill} />
+    </Pressable>
+  );
+  const details = (
+    <View style={{ flex: 1 }}>
+      {scholars.map((s, i) => {
+        const [from, to] = win(i);
+        return (
+          <Cue key={s.index} progress={p} from={from} to={to} lift={26} style={StyleSheet.absoluteFill}>
+            <View style={{ flex: 1, justifyContent: wide ? "center" : "flex-start", gap: wide ? 14 : 8, paddingTop: wide ? 0 : 2 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.slate }}>{s.index}</Text>
+                <View style={{ width: 24, height: 1, backgroundColor: PALE.label }} />
+                <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.label }}>{s.field}</Text>
+              </View>
+              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 28, lineHeight: wide ? 46 : 33, letterSpacing: wide ? -1.4 : -0.8, color: PALE.ink }}>{s.name}</Text>
+              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 21 : 17, lineHeight: wide ? 36 : 30, color: PALE.body, writingDirection: "rtl", alignSelf: "flex-start" }}>{s.arabic}</Text>
+              <Text numberOfLines={wide ? 6 : 4} style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 24 : 20.5, color: PALE.body, maxWidth: 420 }}>{s.description}</Text>
+            </View>
+          </Cue>
+        );
+      })}
+    </View>
+  );
+  const footer = (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {scholars.map((s, i) => <Thumb key={s.index} p={p} i={i} source={s.image} onPress={go} />)}
+      </View>
+      <Rail p={p} />
+      <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color: PALE.label }}>SCROLL · 01—0{N}</Text>
+    </View>
+  );
+  return (
+    <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 34, paddingBottom: wide ? 40 : 26, gap: wide ? 28 : 18 }}>
+      {head}
+      {wide ? (
+        <View style={{ flex: 1, flexDirection: "row", gap: 32 }}>
+          <View style={{ flex: 1.05 }}>{portrait}</View>
+          {details}
+        </View>
+      ) : (
+        <View style={{ flex: 1, gap: 18 }}>
+          <View style={{ flex: 1.15 }}>{portrait}</View>
+          {details}
+        </View>
+      )}
+      {footer}
     </View>
   );
 }
