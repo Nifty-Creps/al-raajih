@@ -9,7 +9,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { Dimensions, Linking, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { Dimensions, Linking, useWindowDimensions, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import Animated, { Easing, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { tap } from "@/components/ui";
@@ -368,23 +368,24 @@ export function NoteCard() {
 }
 
 export function ClosingCard() {
+  const narrow = useWindowDimensions().width < 520;
   return (
-    <View style={{ marginHorizontal: PAD, borderRadius: 18, backgroundColor: "#1B1B1B", borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", padding: 24, paddingTop: 30, overflow: "hidden", gap: 18 }}>
+    <View style={{ marginHorizontal: narrow ? 24 : PAD, borderRadius: 18, backgroundColor: "#1B1B1B", borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", padding: narrow ? 26 : 24, paddingTop: narrow ? 34 : 30, overflow: "hidden", gap: narrow ? 20 : 18 }}>
       <View pointerEvents="none" style={{ position: "absolute", width: 360, height: 360, borderRadius: 180, borderWidth: 1, borderColor: "rgba(233,238,240,0.1)", right: -200, top: -150 }} />
       <View pointerEvents="none" style={{ position: "absolute", width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", right: -150, top: -60 }} />
       <Text style={mono("#8D969B", 9)}>
         <Text style={{ color: "#ADBFCA" }}>04</Text>
         {"   "}Begin where you are
       </Text>
-      <Text style={{ fontFamily: fonts.display, fontSize: 36, lineHeight: 38, letterSpacing: -1.4, color: "#F3F3F3" }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: narrow ? 31 : 36, lineHeight: narrow ? 35 : 38, letterSpacing: narrow ? -1 : -1.4, color: "#F3F3F3" }}>
         The next step{"\n"}starts <Text style={{ color: "#B3C6D1" }}>here.</Text>
       </Text>
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <PressCard label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.4, height: 50, borderRadius: 2, backgroundColor: "#D7E0E4", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
+      <View style={{ flexDirection: narrow ? "column" : "row", gap: 10, marginTop: narrow ? 6 : 0 }}>
+        <PressCard label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: narrow ? undefined : 1.4, height: 50, borderRadius: 2, backgroundColor: "#D7E0E4", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1B2226" }}>Begin your journey</Text>
           <Feather name="arrow-up-right" size={16} color="#1B2226" />
         </PressCard>
-        <PressCard label="Learner portal" onPress={() => router.push("/auth/sign-in")} style={{ flex: 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
+        <PressCard label="Learner portal" onPress={() => router.push("/auth/sign-in")} style={{ flex: narrow ? undefined : 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#F3F3F3" }}>Learner portal</Text>
         </PressCard>
       </View>

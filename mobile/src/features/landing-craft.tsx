@@ -35,10 +35,10 @@ export function LandingHero() {
   const HERO = useHero();
   const { vw, vh } = useCraft();
   const wide = vw >= 700;
-  const size = wide ? Math.min(96, Math.max(60, vw * 0.11)) : Math.min(58, Math.max(44, vw * 0.13));
+  const size = wide ? Math.min(96, Math.max(60, vw * 0.11)) : Math.min(48, Math.max(38, vw * 0.112));
   const range = Math.max(560, vh * 0.8);
   return (
-    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", paddingTop: wide ? 64 : 40, paddingBottom: wide ? 72 : 52, paddingHorizontal: wide ? 40 : 16, alignItems: "center" }}>
+    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       <LinearGradient pointerEvents="none" colors={HERO.glow as unknown as [string, string, string]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: HERO.hairline }} />
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
@@ -49,16 +49,16 @@ export function LandingHero() {
             <Feather name="arrow-right" size={12} color={HERO.arrow} />
           </Pressable>
         </Animated.View>
-        <Animated.View entering={FadeInDown.duration(800).delay(160)} style={{ marginTop: wide ? 30 : 24, alignItems: "center" }}>
+        <Animated.View entering={FadeInDown.duration(800).delay(160)} style={{ marginTop: wide ? 30 : 28, alignItems: "center" }}>
           <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: size, lineHeight: Math.round(size * 1.04), letterSpacing: -size * 0.052, color: HERO.text, textAlign: "center" }}>
             Nurturing{"\n"}
             <Text style={{ color: HERO.slate }}>Quranic Heritage</Text>
           </Text>
         </Animated.View>
-        <Animated.Text entering={FadeInDown.duration(700).delay(300)} style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 28 : 25, color: HERO.lede, textAlign: "center", maxWidth: 480, marginTop: 20 }}>
+        <Animated.Text entering={FadeInDown.duration(700).delay(300)} style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14, lineHeight: wide ? 28 : 24, color: HERO.lede, textAlign: "center", maxWidth: wide ? 480 : 300, marginTop: wide ? 20 : 22 }}>
           Authentic Quranic education, where traditional systems meet modern learning methods.
         </Animated.Text>
-        <Animated.View entering={FadeInDown.duration(700).delay(420)} style={{ marginTop: 26 }}>
+        <Animated.View entering={FadeInDown.duration(700).delay(420)} style={{ marginTop: wide ? 26 : 32 }}>
           <Pressable
             accessibilityRole="link"
             onPress={() => router.navigate("/contact")}
@@ -73,8 +73,20 @@ export function LandingHero() {
           </Pressable>
         </Animated.View>
       </Plane>
-      <Plane rate={-0.08} range={range} style={{ width: "100%", maxWidth: 980, marginTop: wide ? 46 : 36 }}>
-        <Animated.View entering={FadeInDown.duration(850).delay(260)} style={[{ padding: wide ? 13 : 9, borderWidth: 1, borderColor: HERO.cardLine, borderTopColor: HERO.cardTop, backgroundColor: HERO.card }, shadow]}>
+    </View>
+  );
+}
+
+/** The institute's introduction video, in its framed card, as its own quiet section lower on the page. */
+export function InstituteVideo() {
+  const HERO = useHero();
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const { p, onLayout } = useArrival();
+  return (
+    <View onLayout={onLayout} style={{ paddingHorizontal: wide ? 32 : 24, paddingBottom: wide ? 80 : 88, alignItems: "center" }}>
+      <Arrive p={p} at={0} lift={36} style={{ width: "100%", maxWidth: 980 }}>
+        <View style={[{ padding: wide ? 13 : 8, borderWidth: 1, borderColor: HERO.cardLine, borderTopColor: HERO.cardTop, backgroundColor: HERO.card }, shadow]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: 2, marginBottom: 11 }}>
             <View style={{ width: 25, height: 1, backgroundColor: HERO.rule }} />
             <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: HERO.cardLabel }}>A NOTE FROM THE INSTITUTE</Text>
@@ -82,20 +94,19 @@ export function LandingHero() {
           <View style={{ backgroundColor: HERO.frame, borderWidth: 1, borderColor: HERO.frameLine }}>
             <YouTube square id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
           </View>
-        </Animated.View>
-      </Plane>
+        </View>
+      </Arrive>
     </View>
   );
 }
 
-/** The £10 private lessons offer, framed like the video card so the two read as a pair. */
 /** The £10 private lessons offer as a standalone curved card, placed after the study routes. */
 export function PrivateLessons() {
   const { vw } = useCraft();
   const wide = vw >= 700;
   const { p, onLayout } = useArrival();
   return (
-    <View onLayout={onLayout} style={{ paddingHorizontal: wide ? 32 : 18, paddingBottom: wide ? 72 : 52 }}>
+    <View onLayout={onLayout} style={{ paddingHorizontal: wide ? 32 : 24, paddingTop: wide ? 0 : 8, paddingBottom: wide ? 72 : 88 }}>
       <Arrive p={p} at={0} lift={36}>
         <PrivateFrame wide={wide} />
       </Arrive>
@@ -114,17 +125,17 @@ function PrivateFrame({ wide }: { wide: boolean }) {
       {/* Soft curved arcs in the corner, echoing a mihrab, for depth without imagery. */}
       <View pointerEvents="none" style={{ position: "absolute", width: wide ? 420 : 300, height: wide ? 420 : 300, borderRadius: 999, borderWidth: 1, borderColor: "rgba(27,34,38,0.09)", right: wide ? -170 : -150, top: wide ? -200 : -170 }} />
       <View pointerEvents="none" style={{ position: "absolute", width: wide ? 300 : 210, height: wide ? 300 : 210, borderRadius: 999, borderWidth: 1, borderColor: "rgba(27,34,38,0.07)", right: wide ? -110 : -105, top: wide ? -120 : -100 }} />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: wide ? 34 : 22, paddingTop: wide ? 28 : 22 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: wide ? 34 : 26, paddingTop: wide ? 28 : 26 }}>
         <View style={{ width: 22, height: 1, backgroundColor: "#455D6B" }} />
         <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#455D6B" }}>ONE-TO-ONE</Text>
       </View>
-      <View style={{ padding: wide ? 34 : 22, paddingTop: wide ? 14 : 12, flexDirection: wide ? "row" : "column", gap: wide ? 28 : 14, alignItems: wide ? "center" : "stretch" }}>
+      <View style={{ padding: wide ? 34 : 26, paddingTop: wide ? 14 : 14, flexDirection: wide ? "row" : "column", gap: wide ? 28 : 20, alignItems: wide ? "center" : "stretch" }}>
         <View style={{ flex: wide ? 1 : undefined, gap: 8 }}>
           <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
-            <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 30, lineHeight: wide ? 44 : 34, letterSpacing: wide ? -1.6 : -1, color: "#1B2226" }}>Private lessons</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 27, lineHeight: wide ? 44 : 31, letterSpacing: wide ? -1.6 : -0.8, color: "#1B2226" }}>Private lessons</Text>
             {wide ? null : <Price />}
           </View>
-          <Text style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 25 : 22, color: "rgba(27,34,38,0.72)", maxWidth: 380 }}>Qur’an, tajwid, hifz or Arabic with an institute teacher, at times that suit you.</Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14, lineHeight: wide ? 25 : 22, color: "rgba(27,34,38,0.72)", maxWidth: 380 }}>Qur’an, tajwid, hifz or Arabic with an institute teacher, at times that suit you.</Text>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
             <View style={{ flexDirection: "row" }}>
               {teachers.slice(0, 4).map((t, i) => (
@@ -189,13 +200,13 @@ export function CraftHead({ n, label, lead, em, link, onLink, tone = "dark", sty
   const mute = tone === "pale" ? PALE.label : p.muted;
   const accent = tone === "pale" ? PALE.slate : p.accent;
   return (
-    <View style={[{ paddingHorizontal: wide ? 32 : 18, gap: wide ? 12 : 8 }, style]}>
+    <View style={[{ paddingHorizontal: wide ? 32 : 24, gap: wide ? 12 : 10 }, style]}>
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: accent }}>{n}</Text>
         <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: mute }}>{label}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
-        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: wide ? 56 : 36, lineHeight: wide ? 62 : 41, letterSpacing: wide ? -2.8 : -1.7, color: ink }}>
+        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: wide ? 56 : 31, lineHeight: wide ? 62 : 36, letterSpacing: wide ? -2.8 : -1.2, color: ink }}>
           {lead}
           {em ? <Text style={{ color: accent }}>{em}</Text> : null}
         </Text>
@@ -229,8 +240,8 @@ export function CoursePan() {
 }
 
 function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>; still: boolean; vw: number; p: ReturnType<typeof useSite> }) {
-  const card = vw >= 700 ? Math.round((vw - 60) * 0.56) : Math.round(vw * 0.78);
-  const gap = 14;
+  const card = vw >= 700 ? Math.round((vw - 60) * 0.56) : Math.round(vw * 0.74);
+  const gap = 16;
   const travel = Math.max(0, publicCourses.length * (card + gap) - gap + 44 - vw);
   const rail = useAnimatedStyle(() => ({ transform: [{ translateX: -interpolate(progress.value, [0.1, 0.9], [0, travel], Extrapolation.CLAMP) }] }));
   const head = <CraftHead n="01" label="THE COURSE LIBRARY" lead="Our " em="courses." link="ALL COURSES" onLink={() => router.navigate("/courses")} />;
@@ -240,20 +251,20 @@ function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(14,18,21,0.25)" }]} />
       <LinearGradient colors={["rgba(14,18,21,0)", "rgba(14,18,21,0.92)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%" }} />
       <View style={{ position: "absolute", left: 22, right: 22, bottom: 22, gap: 6 }}>
-        {c.arabic ? <Text style={{ fontFamily: fonts.arabic, fontSize: 26, lineHeight: 42, color: "rgba(233,238,240,0.7)", writingDirection: "rtl", alignSelf: "flex-start" }}>{c.arabic}</Text> : null}
-        <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.6, color: "#E9EEF0" }}>{c.title}</Text>
-        <Text style={{ fontFamily: fonts.body, fontSize: 14, color: "rgba(233,238,240,0.75)" }}>{c.teacher} · {courseLine[c.id]}</Text>
+        {c.arabic ? <Text style={{ fontFamily: fonts.arabic, fontSize: vw >= 700 ? 26 : 22, lineHeight: vw >= 700 ? 42 : 36, color: "rgba(233,238,240,0.7)", writingDirection: "rtl", alignSelf: "flex-start" }}>{c.arabic}</Text> : null}
+        <Text style={{ fontFamily: fonts.display, fontSize: vw >= 700 ? 30 : 26, lineHeight: vw >= 700 ? 34 : 30, letterSpacing: -0.6, color: "#E9EEF0" }}>{c.title}</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: "rgba(233,238,240,0.75)" }}>{c.teacher} · {courseLine[c.id]}</Text>
       </View>
       <View style={{ position: "absolute", top: 18, right: 18, width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(233,238,240,0.9)", alignItems: "center", justifyContent: "center" }}>
         <Feather name="arrow-up-right" size={17} color="#1B2226" />
       </View>
     </Pressable>
   ));
-  if (still) return <View style={{ gap: 24, paddingVertical: 48 }}>{head}<View style={{ paddingHorizontal: 22, gap: 14 }}>{cards}</View></View>;
+  if (still) return <View style={{ gap: 24, paddingVertical: 48 }}>{head}<View style={{ paddingHorizontal: 24, gap: 16 }}>{cards}</View></View>;
   return (
-    <View style={{ flex: 1, justifyContent: "center", gap: 28 }}>
+    <View style={{ flex: 1, justifyContent: "center", gap: vw >= 700 ? 28 : 32 }}>
       {head}
-      <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: 22 }, rail]}>{cards}</Animated.View>
+      <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: 24 }, rail]}>{cards}</Animated.View>
     </View>
   );
 }
@@ -437,10 +448,10 @@ export function ScholarsSection() {
 }
 
 function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boolean; stageH: number }) {
-  const pad = wide ? 32 : 18;
+  const pad = wide ? 32 : 24;
   const { vw } = useCraft();
   // Modest, rounded portrait: about a third of the column on wide screens, under half the width on phones.
-  const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(200, Math.min(vw * 0.5, stageH * 0.26));
+  const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(160, Math.min(vw * 0.42, stageH * 0.22));
   const go = () => router.push("/about");
   const head = <CraftHead n="03" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" style={{ paddingHorizontal: 0 }} />;
   const portrait = (
@@ -455,15 +466,15 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
         const [from, to] = win(i);
         return (
           <Cue key={s.index} progress={p} from={from} to={to} lift={26} style={StyleSheet.absoluteFill}>
-            <View style={{ flex: 1, justifyContent: wide ? "center" : "flex-start", gap: wide ? 14 : 8, paddingTop: wide ? 0 : 2 }}>
+            <View style={{ flex: 1, justifyContent: wide ? "center" : "flex-start", gap: wide ? 14 : 8, paddingTop: wide ? 0 : 4 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.slate }}>{s.index}</Text>
                 <View style={{ width: 24, height: 1, backgroundColor: PALE.label }} />
                 <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.label }}>{s.field}</Text>
               </View>
-              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 28, lineHeight: wide ? 46 : 33, letterSpacing: wide ? -1.4 : -0.8, color: PALE.ink }}>{s.name}</Text>
-              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 21 : 17, lineHeight: wide ? 36 : 30, color: PALE.body, writingDirection: "rtl", alignSelf: "flex-start" }}>{s.arabic}</Text>
-              <Text numberOfLines={wide ? 6 : 4} style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 24 : 20.5, color: PALE.body, maxWidth: 420 }}>{s.description}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 24, lineHeight: wide ? 46 : 29, letterSpacing: wide ? -1.4 : -0.6, color: PALE.ink }}>{s.name}</Text>
+              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 21 : 16, lineHeight: wide ? 36 : 28, color: PALE.body, writingDirection: "rtl", alignSelf: "flex-start" }}>{s.arabic}</Text>
+              <Text numberOfLines={wide ? 6 : 3} style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 24 : 21, color: PALE.body, maxWidth: 420 }}>{s.description}</Text>
             </View>
           </Cue>
         );
@@ -480,7 +491,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
     </View>
   );
   return (
-    <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 34, paddingBottom: wide ? 40 : 26, gap: wide ? 28 : 18 }}>
+    <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 44, paddingBottom: wide ? 40 : 28, gap: wide ? 28 : 22 }}>
       {head}
       {wide ? (
         <View style={{ flex: 1, flexDirection: "row", gap: 40, alignItems: "center" }}>
@@ -488,7 +499,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
           {details}
         </View>
       ) : (
-        <View style={{ flex: 1, gap: 20 }}>
+        <View style={{ flex: 1, gap: 22 }}>
           {portrait}
           {details}
         </View>
@@ -512,27 +523,27 @@ export function RoutesSection() {
   const wide = vw >= 700;
   const { p: arrive, onLayout } = useArrival();
   return (
-    <View onLayout={onLayout} style={{ paddingVertical: wide ? 72 : 52 }}>
+    <View onLayout={onLayout} style={{ paddingVertical: wide ? 72 : 80 }}>
       <Arrive p={arrive} at={0}>
         <CraftHead n="02" label="STUDY ROADMAPS" lead="Choose your " em="study route." link="ROADMAP" onLink={() => router.navigate("/roadmap")} />
       </Arrive>
-      <View style={{ marginTop: wide ? 34 : 24, paddingHorizontal: wide ? 32 : 18 }}>
+      <View style={{ marginTop: wide ? 34 : 32, paddingHorizontal: wide ? 32 : 24 }}>
         {ROUTES.map((r, i) => (
           <Arrive key={r.path} p={arrive} at={0.15 + i * 0.15}>
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={`${r.name} roadmap, ${r.n} stages`}
               onPress={() => router.navigate({ pathname: "/roadmap", params: { path: r.path } })}
-              style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 16, paddingVertical: wide ? 28 : 22, borderTopWidth: 1, borderBottomWidth: i === ROUTES.length - 1 ? 1 : 0, borderColor: p.line, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
+              style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 16, paddingVertical: wide ? 28 : 26, borderTopWidth: 1, borderBottomWidth: i === ROUTES.length - 1 ? 1 : 0, borderColor: p.line, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
             >
               <View style={{ width: wide ? 96 : 62 }}>
-                <Text style={{ fontFamily: fonts.display, fontSize: wide ? 44 : 32, lineHeight: wide ? 48 : 36, letterSpacing: -1.2, color: p.accent }}>{r.n}</Text>
+                <Text style={{ fontFamily: fonts.display, fontSize: wide ? 44 : 28, lineHeight: wide ? 48 : 32, letterSpacing: -1.2, color: p.accent }}>{r.n}</Text>
                 <Text style={{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1.4, color: p.muted }}>{r.unit}</Text>
               </View>
               <View style={{ flex: 1, gap: 6 }}>
                 <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-                  <Text style={{ fontFamily: fonts.display, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31, letterSpacing: -0.9, color: p.text }}>{r.name}</Text>
-                  <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 24 : 19, lineHeight: wide ? 40 : 32, color: p.muted, writingDirection: "rtl" }}>{r.arabic}</Text>
+                  <Text style={{ fontFamily: fonts.display, fontSize: wide ? 34 : 23, lineHeight: wide ? 40 : 28, letterSpacing: -0.7, color: p.text }}>{r.name}</Text>
+                  <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 24 : 17, lineHeight: wide ? 40 : 30, color: p.muted, writingDirection: "rtl" }}>{r.arabic}</Text>
                 </View>
                 <Text style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 23 : 20, color: p.muted }}>{r.detail}</Text>
               </View>

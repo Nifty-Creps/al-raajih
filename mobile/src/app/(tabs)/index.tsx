@@ -5,7 +5,7 @@ import Animated, { useAnimatedRef, useScrollOffset } from "react-native-reanimat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandBar } from "@/components/brand";
 import { RoleHome } from "@/features/role-home";
-import { CoursePan, LandingHero, PrivateLessons, RoutesSection, ScholarsSection } from "@/features/landing-craft";
+import { CoursePan, InstituteVideo, LandingHero, PrivateLessons, RoutesSection, ScholarsSection } from "@/features/landing-craft";
 import { ScrollCraft } from "@/features/scroll-craft";
 import { ClosingCard, Reveal, RevealProvider, SiteBackdrop, useSite } from "@/features/visitor";
 import { useAuth } from "@/providers/auth";
@@ -33,10 +33,11 @@ function PublicHome() {
       <RevealProvider y={y}>
         <Animated.ScrollView ref={ref} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6, paddingBottom: TAB_BAR_SPACE + insets.bottom * 0.5 + 8 }}>
           <LandingHero />
-          <View style={{ height: 40 }} />
+          <View style={{ height: 56 }} />
           <CoursePan />
           <RoutesSection />
           <PrivateLessons />
+          <InstituteVideo />
           <ScholarsSection />
           <Reveal style={{ marginTop: 52 }}>
             <ClosingCard />
