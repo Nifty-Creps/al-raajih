@@ -5,7 +5,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { useAnimatedRef, useScrollOffset } from "react-native-reanimated";
+import { CourseHero, Facts, InkAct, StudyRail } from "@/features/course-craft";
+import { ScrollCraft } from "@/features/scroll-craft";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import type { CourseId } from "@workspace/api-client-react";
@@ -13,29 +15,6 @@ import { ToneProvider, useColors } from "@/components/theme";
 import { Ambient, Button, CheckRow, Field, Gap, Headline, IconButton, Kicker, Notice, Txt } from "@/components/ui";
 import { images, publicCourses, tuhfatul, whatsappUrl } from "@/lib/content";
 import { courseAccents, fonts, palette, radius, space, tones } from "@/theme";
-
-function Hero({ id }: { id: CourseId }) {
-  const insets = useSafeAreaInsets();
-  const course = publicCourses.find((item) => item.id === id)!;
-  const image = id === "tuhfatul-atfaal" ? images.manuscript : images.covers[id];
-  return (
-    <View style={{ height: 430 + insets.top }}>
-      <Image source={image} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
-      <LinearGradient colors={["rgba(14,15,17,0.55)", "rgba(14,15,17,0.15)", "rgba(14,15,17,0.92)"]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />
-      <View style={{ position: "absolute", top: insets.top + space.sm, left: space.lg, right: space.lg, flexDirection: "row", justifyContent: "space-between" }}>
-        <IconButton name="chevron-left" label="All courses" onPress={() => (router.canGoBack() ? router.back() : router.replace("/courses"))} />
-        <View style={{ paddingHorizontal: 12, height: 32, borderRadius: 16, backgroundColor: "rgba(14,15,17,0.55)", justifyContent: "center", alignSelf: "center" }}>
-          <Txt variant="kicker" color={palette.ivory}>Course {course.number} / 03</Txt>
-        </View>
-      </View>
-      <Animated.View entering={FadeInDown.duration(500)} style={{ position: "absolute", left: space.xl, right: space.xl, bottom: space.xl, gap: space.sm }}>
-        {course.arabic ? <Txt variant="arabic" color={palette.brass} style={{ fontSize: 30, lineHeight: 44, alignSelf: "flex-start" }}>{course.arabic}</Txt> : null}
-        <Txt variant="hero" color={palette.ivory}>{course.title}</Txt>
-        <Txt color={palette.mist}>A course with {course.teacher}.</Txt>
-      </Animated.View>
-    </View>
-  );
-}
 
 function Enrolment() {
   const c = useColors();
@@ -73,8 +52,7 @@ function Enrolment() {
 
   return (
     <View style={{ gap: space.lg }}>
-      <Kicker index="02">Enrolment</Kicker>
-      <Headline lead={"Enrol by\n"} em="bank transfer." variant="display" />
+            <Headline lead={"Enrol by\n"} em="bank transfer." variant="display" />
       <Txt muted>Use the account details below to pay. Once the transfer is sent, notify the institute on WhatsApp.</Txt>
 
       <View style={{ borderRadius: radius.xl, backgroundColor: c.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, overflow: "hidden" }}>
@@ -125,113 +103,60 @@ function Enrolment() {
   );
 }
 
+function useCourseScroll() {
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const y = useScrollOffset(ref);
+  return { ref, y };
+}
+
 function TuhfatulPage() {
-  const c = tones.paper;
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const c = useColors();
+  const { ref, y } = useCourseScroll();
   const [enrolY, setEnrolY] = useState(0);
   const insets = useSafeAreaInsets();
   return (
-    <ToneProvider tone="paper">
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Ambient />
-      <ScrollView ref={scrollRef} style={{ flex: 1, backgroundColor: "transparent" }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
-        <Hero id="tuhfatul-atfaal" />
-        <View style={{ padding: space.xl, gap: space.xl }}>
-          <Txt variant="title">{tuhfatul.description}</Txt>
-          <View style={{ flexDirection: "row", borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, backgroundColor: c.surface }}>
-            {[
-              ["Lessons", tuhfatul.cadence],
-              ["Begins", tuhfatul.begins],
-              ["Course fee", tuhfatul.fee],
-            ].map(([label, value], index) => (
-              <View key={label} style={{ flex: 1, padding: space.lg, gap: 4, borderLeftWidth: index ? StyleSheet.hairlineWidth : 0, borderLeftColor: c.line }}>
-                <Txt variant="kicker" faint>{label}</Txt>
-                <Txt variant="heading">{value}</Txt>
-              </View>
-            ))}
-          </View>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: palette.forest, alignItems: "center", justifyContent: "center" }}>
-              <Txt variant="title" color={palette.brass}>I</Txt>
-            </View>
-            <View>
-              <Txt variant="kicker" faint>Instructor</Txt>
-              <Txt variant="heading">Ustadh Ibrahim</Txt>
-            </View>
-          </View>
-          <Button label="Enrol by bank transfer" iconRight="arrow-down" onPress={() => scrollRef.current?.scrollTo({ y: enrolY, animated: true })} />
-
-          <View style={{ gap: space.lg, marginTop: space.lg }}>
-            <Kicker index="01">The course</Kicker>
-            <Headline lead="What you’ll" em="study." variant="display" />
-            <Txt muted>{tuhfatul.studyIntro}</Txt>
-            {tuhfatul.topics.map((topic) => (
-              <View key={topic.index} style={{ paddingVertical: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line, gap: 6 }}>
-                <View style={{ flexDirection: "row", gap: space.md }}>
-                  <Txt variant="kicker" accent>{topic.index}</Txt>
-                  <Txt variant="kicker" faint>{topic.label}</Txt>
-                </View>
-                <Txt variant="title">{topic.title}</Txt>
-                <Txt muted>{topic.copy}</Txt>
-              </View>
-            ))}
-          </View>
-          <View onLayout={(e) => setEnrolY(e.nativeEvent.layout.y + 430 + insets.top)}>
+      <ScrollCraft y={y}>
+        <Animated.ScrollView ref={ref} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
+          <CourseHero title="Tuhfatul Atfaal" arabic="تُحْفَةُ الأَطْفَال" teacher="Ustadh Ibrahim" plate={images.manuscript} detail={images.covers["tuhfatul-atfaal"]} cta="Enrol for £45" onCta={() => ref.current?.scrollTo({ y: enrolY, animated: true })} />
+          <InkAct arabic="تُحْفَةُ الأَطْفَال" lines={["Composed by Imām Sulaymān al-Jamzūrī.", "Sixty-one lines on the rules of tajwīd.", "Learnt line by line, in a guided sharḥ."]} />
+          <StudyRail intro={tuhfatul.studyIntro} topics={tuhfatul.topics.map((t) => ({ label: t.label, title: t.title, copy: t.copy }))} />
+          <Facts items={[{ label: "Lessons", value: tuhfatul.cadence }, { label: "Begins", value: tuhfatul.begins }, { label: "Course fee", value: tuhfatul.fee }]} teacher="Ustadh Ibrahim" />
+          <View style={{ paddingHorizontal: space.xl }} onLayout={(e) => setEnrolY(e.nativeEvent.layout.y - insets.top - space.lg)}>
             <Enrolment />
           </View>
-        </View>
-      </ScrollView>
-      </View>
-    </ToneProvider>
+        </Animated.ScrollView>
+      </ScrollCraft>
+    </View>
   );
 }
 
 function AnnouncementPage({ id }: { id: CourseId }) {
   const course = publicCourses.find((item) => item.id === id)!;
-  const accent = courseAccents[id];
   const c = useColors();
+  const { ref, y } = useCourseScroll();
+  const [askY, setAskY] = useState(0);
   const insets = useSafeAreaInsets();
   const message = `Assalamu alaikum, I would like to enquire about the ${course.title} course with Al-Raajih Institute. Please share details when available.`;
   return (
-    <ToneProvider tone="night">
-      <StatusBar style={c.statusBar} />
-      <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <StatusBar style="light" />
       <Ambient />
-      <ScrollView style={{ flex: 1, backgroundColor: "transparent" }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
-        <Hero id={id} />
-        <View style={{ padding: space.xl, gap: space.xl }}>
-          <View style={{ borderRadius: radius.xl, borderWidth: 1, borderColor: accent.deep, padding: space.xl, gap: space.lg, backgroundColor: c.surface }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Txt variant="kicker" color={accent.accent}>Course overview</Txt>
-              <Feather name="book-open" size={20} color={accent.accent} />
-            </View>
-            <Txt variant="display">{course.title}</Txt>
-            <View style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: accent.deep, alignItems: "center", justifyContent: "center" }}>
-                <Feather name="user" size={17} color={palette.ivory} />
-              </View>
-              <View>
-                <Txt variant="kicker" faint>Teacher</Txt>
-                <Txt variant="heading">{course.teacher}</Txt>
-              </View>
-            </View>
-            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: accent.accent }} />
-              <Txt variant="small" muted>Further course details forthcoming</Txt>
-            </View>
-          </View>
-          <View style={{ gap: space.md }}>
-            <Kicker index="01" color={accent.accent}>Your next step</Kicker>
-            <Headline lead={"Ask us about\n"} em={`${course.title}.`} variant="display" emColor={accent.accent} />
+      <ScrollCraft y={y}>
+        <Animated.ScrollView ref={ref} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
+          <CourseHero title={course.title} arabic={course.arabic} teacher={course.teacher} plate={images.covers[id]} detail={id === "jazariyyah" ? images.covers["shatibiyya-durrah"] : images.covers.jazariyyah} cta="Ask about this course" onCta={() => ref.current?.scrollTo({ y: askY, animated: true })} />
+          {course.arabic ? <InkAct arabic={course.arabic} lines={[`Taught by ${course.teacher}.`, "Dates and fees are being finalised.", "Ask us, and we’ll keep you posted."]} /> : null}
+          <View style={{ padding: space.xl, gap: space.lg, paddingTop: 72 }} onLayout={(e) => setAskY(e.nativeEvent.layout.y)}>
+            <Headline lead={"Ask us about\n"} em={`${course.title}.`} variant="display" />
             <Txt muted>Send a message to the institute for the latest confirmed course information. We’ll be glad to help you take it from there.</Txt>
+            <Button label="Enquire on WhatsApp" icon="message-circle" onPress={() => void Linking.openURL(whatsappUrl(message))} />
+            <Txt variant="small" faint center>A message will be ready for you to review and send.</Txt>
           </View>
-          <Button label="Enquire on WhatsApp" icon="message-circle" color={accent.accent} onPress={() => void Linking.openURL(whatsappUrl(message))} />
-          <Txt variant="small" faint center>A message will be ready for you to review and send.</Txt>
-        </View>
-      </ScrollView>
-      </View>
-    </ToneProvider>
+        </Animated.ScrollView>
+      </ScrollCraft>
+    </View>
   );
 }
 
