@@ -124,7 +124,7 @@ function BottomBar({ state, descriptors, emitter, navigateToTab, insets }: Botto
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <View style={[styles.bar, light && { borderColor: c.line, ...Platform.select({ ios: { shadowOpacity: 0.12 }, android: {}, default: { boxShadow: "0 10px 30px rgba(27,34,38,0.14)" } as object }) }]}>
-        {Platform.OS !== "android" ? (
+        {Platform.OS === "ios" ? (
           <>
             <BlurView tint={Platform.OS === "ios" ? (light ? "systemChromeMaterialLight" : "systemChromeMaterialDark") : c.blur} intensity={Platform.OS === "ios" ? 80 : 45} style={StyleSheet.absoluteFill} />
             <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(246,248,249,0.7)" : "rgba(14,18,21,0.55)" }]} />

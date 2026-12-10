@@ -48,7 +48,7 @@ export function Plane({ rate = 0, zoom = 0, fade, range, style, children, pointe
     if (still) return {};
     const t = Math.max(0, y.value);
     return {
-      transform: [{ translateY: WEB ? 0 : t * rate }, { scale: 1 + interpolate(t, [0, span], [0, zoom], Extrapolation.CLAMP) }],
+      transform: WEB ? [] : [{ translateY: t * rate }, { scale: 1 + interpolate(t, [0, span], [0, zoom], Extrapolation.CLAMP) }],
       opacity: fade ? interpolate(t, [fade[0] * span, fade[1] * span], [1, 0], Extrapolation.CLAMP) : 1,
     };
   });

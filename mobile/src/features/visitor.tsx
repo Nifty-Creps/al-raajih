@@ -51,7 +51,8 @@ export function useSite(): SitePalette {
 
 /* ------------------------------------------------------------- Glass */
 
-const canBlur = Platform.OS !== "android";
+/** Live blur only in the iOS app; in browsers backdrop-filter makes phone scrolling stutter. */
+const canBlur = Platform.OS === "ios";
 
 /** Frosted layer: drop it in as the first child of a rounded card with overflow hidden. */
 export function GlassFill() {
@@ -69,6 +70,7 @@ const orb = require("../../assets/images/orb.png");
 function Orb({ color, size, x, y, dx, dy, duration, opacity }: { color: string; size: number; x: number; y: number; dx: number; dy: number; duration: number; opacity: number }) {
   const t = useSharedValue(0);
   useEffect(() => {
+    if (Platform.OS === "web") return; // keep the light still in browsers so scrolling stays smooth
     t.value = withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [t, duration]);
   const drift = useAnimatedStyle(() => ({ transform: [{ translateX: t.value * dx }, { translateY: t.value * dy }, { scale: 1 + t.value * 0.08 }] }));
