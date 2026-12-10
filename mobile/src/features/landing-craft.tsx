@@ -8,6 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, Extrapolation, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
 import { fonts } from "@/theme";
@@ -31,20 +32,21 @@ function Frame({ source, w, rotate, style }: { source: number; w: number; rotate
  * Scroll-craft: the copy lifts away and fades while the video card rises over it.
  */
 export function LandingHero() {
+  const HERO = useHero();
   const { vw, vh } = useCraft();
   const wide = vw >= 700;
   const size = wide ? Math.min(96, Math.max(60, vw * 0.11)) : Math.min(58, Math.max(44, vw * 0.13));
   const range = Math.max(560, vh * 0.8);
   return (
     <View style={{ backgroundColor: HERO.bg, overflow: "hidden", paddingTop: wide ? 64 : 40, paddingBottom: wide ? 72 : 52, paddingHorizontal: wide ? 40 : 16, alignItems: "center" }}>
-      <LinearGradient pointerEvents="none" colors={["rgba(169,189,200,0)", "rgba(169,189,200,0.075)", "rgba(169,189,200,0)"]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: "rgba(233,238,240,0.055)" }} />
+      <LinearGradient pointerEvents="none" colors={HERO.glow as unknown as [string, string, string]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: HERO.hairline }} />
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
         <Animated.View entering={FadeInDown.duration(600).delay(60)}>
           <Pressable accessibilityRole="link" onPress={() => router.navigate("/roadmap")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View style={{ width: 27, height: 1, backgroundColor: "#9EB3BF" }} />
-            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: "#C5D0D5" }}>EXPLORE THE STUDY ROADMAP</Text>
-            <Feather name="arrow-right" size={12} color="#A9BDC8" />
+            <View style={{ width: 27, height: 1, backgroundColor: HERO.rule }} />
+            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: HERO.eyebrow }}>EXPLORE THE STUDY ROADMAP</Text>
+            <Feather name="arrow-right" size={12} color={HERO.arrow} />
           </Pressable>
         </Animated.View>
         <Animated.View entering={FadeInDown.duration(800).delay(160)} style={{ marginTop: wide ? 30 : 24, alignItems: "center" }}>
@@ -53,31 +55,31 @@ export function LandingHero() {
             <Text style={{ color: HERO.slate }}>Quranic Heritage</Text>
           </Text>
         </Animated.View>
-        <Animated.Text entering={FadeInDown.duration(700).delay(300)} style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 28 : 25, color: "#BBC4C9", textAlign: "center", maxWidth: 480, marginTop: 20 }}>
+        <Animated.Text entering={FadeInDown.duration(700).delay(300)} style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 28 : 25, color: HERO.lede, textAlign: "center", maxWidth: 480, marginTop: 20 }}>
           Authentic Quranic education, where traditional systems meet modern learning methods.
         </Animated.Text>
         <Animated.View entering={FadeInDown.duration(700).delay(420)} style={{ marginTop: 26 }}>
           <Pressable
             accessibilityRole="link"
             onPress={() => router.navigate("/contact")}
-            style={(({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 50, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", gap: 22, borderWidth: 1, borderColor: "#D7E0E4", backgroundColor: hovered ? "transparent" : "#D7E0E4", transform: [{ translateY: hovered || pressed ? -2 : 0 }] })) as never}
+            style={(({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 50, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", gap: 22, borderWidth: 1, borderColor: HERO.button, backgroundColor: hovered ? "transparent" : HERO.button, transform: [{ translateY: hovered || pressed ? -2 : 0 }] })) as never}
           >
             {((st: { hovered?: boolean }) => { const hovered = st.hovered; return (
               <>
-                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2, color: hovered ? HERO.text : "#1B2226" }}>Begin Your Journey</Text>
-                <Feather name="arrow-up-right" size={18} color={hovered ? HERO.text : "#1B2226"} />
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2, color: hovered ? HERO.text : HERO.buttonText }}>Begin Your Journey</Text>
+                <Feather name="arrow-up-right" size={18} color={hovered ? HERO.text : HERO.buttonText} />
               </>
             ); }) as unknown as React.ReactNode}
           </Pressable>
         </Animated.View>
       </Plane>
       <Plane rate={-0.08} range={range} style={{ width: "100%", maxWidth: 980, marginTop: wide ? 46 : 36 }}>
-        <Animated.View entering={FadeInDown.duration(850).delay(260)} style={[{ padding: wide ? 13 : 9, borderWidth: 1, borderColor: "rgba(207,220,226,0.19)", borderTopColor: "rgba(207,220,226,0.42)", backgroundColor: "#1E2529" }, shadow]}>
+        <Animated.View entering={FadeInDown.duration(850).delay(260)} style={[{ padding: wide ? 13 : 9, borderWidth: 1, borderColor: HERO.cardLine, borderTopColor: HERO.cardTop, backgroundColor: HERO.card }, shadow]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: 2, marginBottom: 11 }}>
-            <View style={{ width: 25, height: 1, backgroundColor: "#A9BDC8" }} />
-            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#C4CFD4" }}>A NOTE FROM THE INSTITUTE</Text>
+            <View style={{ width: 25, height: 1, backgroundColor: HERO.rule }} />
+            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: HERO.cardLabel }}>A NOTE FROM THE INSTITUTE</Text>
           </View>
-          <View style={{ backgroundColor: "#242C30", borderWidth: 1, borderColor: "rgba(225,233,237,0.18)" }}>
+          <View style={{ backgroundColor: HERO.frame, borderWidth: 1, borderColor: HERO.frameLine }}>
             <YouTube square id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
           </View>
         </Animated.View>
@@ -161,7 +163,22 @@ function SeeHow() {
   );
 }
 
-const HERO = { bg: "#111518", text: "#E9EEF0", slate: "#ADBFCA" } as const;
+/** Hero colours for each theme: the original's charcoal hero at night, a pale slate version by day. */
+const HERO_SCHEMES = {
+  dark: {
+    bg: "#111518", text: "#E9EEF0", slate: "#ADBFCA", lede: "#BBC4C9", eyebrow: "#C5D0D5", rule: "#9EB3BF", arrow: "#A9BDC8",
+    glow: ["rgba(169,189,200,0)", "rgba(169,189,200,0.075)", "rgba(169,189,200,0)"] as const, hairline: "rgba(233,238,240,0.055)",
+    button: "#D7E0E4", buttonText: "#1B2226", card: "#1E2529", cardLine: "rgba(207,220,226,0.19)", cardTop: "rgba(207,220,226,0.42)", frame: "#242C30", frameLine: "rgba(225,233,237,0.18)", cardLabel: "#C4CFD4",
+  },
+  light: {
+    bg: "#E9EDEF", text: "#1B2226", slate: "#455D6B", lede: "#4F5D65", eyebrow: "#455D6B", rule: "#6F8794", arrow: "#6F8794",
+    glow: ["rgba(255,255,255,0)", "rgba(255,255,255,0.55)", "rgba(255,255,255,0)"] as const, hairline: "rgba(27,34,38,0.07)",
+    button: "#1B2226", buttonText: "#F3F5F6", card: "#FFFFFF", cardLine: "rgba(27,34,38,0.10)", cardTop: "rgba(27,34,38,0.18)", frame: "#DDE4E8", frameLine: "rgba(27,34,38,0.10)", cardLabel: "#455D6B",
+  },
+};
+export function useHero() {
+  return HERO_SCHEMES[useColors().scheme === "light" ? "light" : "dark"];
+}
 
 /** Section opening used across the landing page: "0N  LABEL" in mono, then a Playfair title. */
 export function CraftHead({ n, label, lead, em, link, onLink, tone = "dark", style }: { n: string; label: string; lead: string; em?: string; link?: string; onLink?: () => void; tone?: "dark" | "pale"; style?: object }) {

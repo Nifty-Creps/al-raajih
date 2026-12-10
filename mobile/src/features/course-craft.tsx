@@ -13,6 +13,7 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValu
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/components/theme";
 import { fonts, radius } from "@/theme";
+import { useHero } from "./landing-craft";
 import { Cue, Pinned, Plane, useCraft } from "./scroll-craft";
 
 const ivory = "#E9EEF0";
@@ -38,34 +39,35 @@ function BackButton() {
  * then a single photograph in a framed card that rises over the copy as you scroll.
  */
 export function CourseHero({ title, arabic, teacher, plate, cta, onCta }: { title: string; arabic?: string; teacher: string; plate: number; detail?: number; cta: string; onCta: () => void }) {
+  const H = useHero();
   const { vh, vw } = useCraft();
   const insets = useSafeAreaInsets();
   const wide = vw >= 700;
   const size = wide ? Math.min(88, Math.max(56, vw * 0.1)) : Math.min(54, Math.max(42, vw * 0.12));
   const range = Math.max(560, vh * 0.8);
   return (
-    <View style={{ backgroundColor: "#111518", overflow: "hidden", paddingTop: insets.top + (wide ? 96 : 78), paddingBottom: wide ? 64 : 44, paddingHorizontal: wide ? 40 : 16, alignItems: "center" }}>
-      <LinearGradient pointerEvents="none" colors={["rgba(169,189,200,0)", "rgba(169,189,200,0.075)", "rgba(169,189,200,0)"]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: "rgba(233,238,240,0.055)" }} />
+    <View style={{ backgroundColor: H.bg, overflow: "hidden", paddingTop: insets.top + (wide ? 96 : 78), paddingBottom: wide ? 64 : 44, paddingHorizontal: wide ? 40 : 16, alignItems: "center" }}>
+      <LinearGradient pointerEvents="none" colors={H.glow as unknown as [string, string, string]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: H.hairline }} />
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 820, alignItems: "center" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <View style={{ width: 27, height: 1, backgroundColor: "#9EB3BF" }} />
-          <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: "#C5D0D5" }}>{`A COURSE WITH ${teacher.toUpperCase()}`}</Text>
+          <View style={{ width: 27, height: 1, backgroundColor: H.rule }} />
+          <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: H.eyebrow }}>{`A COURSE WITH ${teacher.toUpperCase()}`}</Text>
         </View>
-        {arabic ? <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 40 : 30, lineHeight: wide ? 72 : 56, color: "#ADBFCA", writingDirection: "rtl", marginTop: wide ? 22 : 16 }}>{arabic}</Text> : null}
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: size, lineHeight: Math.round(size * 1.04), letterSpacing: -size * 0.05, color: ivory, textAlign: "center", marginTop: arabic ? 2 : 26 }}>{title}</Text>
+        {arabic ? <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 40 : 30, lineHeight: wide ? 72 : 56, color: H.slate, writingDirection: "rtl", marginTop: wide ? 22 : 16 }}>{arabic}</Text> : null}
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: size, lineHeight: Math.round(size * 1.04), letterSpacing: -size * 0.05, color: H.text, textAlign: "center", marginTop: arabic ? 2 : 26 }}>{title}</Text>
         <Pressable
           accessibilityRole="button"
           onPress={onCta}
-          style={{ marginTop: 28, minHeight: 50, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", gap: 22, borderWidth: 1, borderColor: "#D7E0E4", backgroundColor: "#D7E0E4" }}
+          style={{ marginTop: 28, minHeight: 50, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", gap: 22, borderWidth: 1, borderColor: H.button, backgroundColor: H.button }}
         >
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2, color: "#1B2226" }}>{cta}</Text>
-          <Feather name="arrow-down" size={17} color="#1B2226" />
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2, color: H.buttonText }}>{cta}</Text>
+          <Feather name="arrow-down" size={17} color={H.buttonText} />
         </Pressable>
       </Plane>
       <Plane rate={-0.08} range={range} style={{ width: "100%", maxWidth: 980, marginTop: wide ? 46 : 36 }}>
-        <View style={{ padding: wide ? 13 : 9, borderWidth: 1, borderColor: "rgba(207,220,226,0.19)", borderTopColor: "rgba(207,220,226,0.42)", backgroundColor: "#1E2529" }}>
-          <View style={{ aspectRatio: wide ? 16 / 8 : 4 / 3, backgroundColor: "#242C30", borderWidth: 1, borderColor: "rgba(225,233,237,0.18)", overflow: "hidden" }}>
+        <View style={{ padding: wide ? 13 : 9, borderWidth: 1, borderColor: H.cardLine, borderTopColor: H.cardTop, backgroundColor: H.card }}>
+          <View style={{ aspectRatio: wide ? 16 / 8 : 4 / 3, backgroundColor: H.frame, borderWidth: 1, borderColor: H.frameLine, overflow: "hidden" }}>
             <Image source={plate} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
           </View>
         </View>
