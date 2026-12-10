@@ -451,7 +451,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
   const pad = wide ? 32 : 24;
   const { vw } = useCraft();
   // Modest, rounded portrait: about a third of the column on wide screens, under half the width on phones.
-  const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(160, Math.min(vw * 0.42, stageH * 0.22));
+  const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(220, Math.min(vw * 0.56, stageH * 0.28));
   const go = () => router.push("/about");
   const head = <CraftHead n="03" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" style={{ paddingHorizontal: 0 }} />;
   const portrait = (
@@ -461,20 +461,20 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
     </Pressable>
   );
   const details = (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, alignSelf: "stretch" }}>
       {scholars.map((s, i) => {
         const [from, to] = win(i);
         return (
           <Cue key={s.index} progress={p} from={from} to={to} lift={26} style={StyleSheet.absoluteFill}>
-            <View style={{ flex: 1, justifyContent: wide ? "center" : "flex-start", gap: wide ? 14 : 8, paddingTop: wide ? 0 : 4 }}>
+            <View style={{ flex: 1, justifyContent: wide ? "center" : "flex-start", alignItems: wide ? "flex-start" : "center", gap: wide ? 14 : 6, paddingTop: wide ? 0 : 2 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.slate }}>{s.index}</Text>
                 <View style={{ width: 24, height: 1, backgroundColor: PALE.label }} />
                 <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.label }}>{s.field}</Text>
               </View>
-              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 24, lineHeight: wide ? 46 : 29, letterSpacing: wide ? -1.4 : -0.6, color: PALE.ink }}>{s.name}</Text>
-              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 21 : 16, lineHeight: wide ? 36 : 28, color: PALE.body, writingDirection: "rtl", alignSelf: "flex-start" }}>{s.arabic}</Text>
-              <Text numberOfLines={wide ? 6 : 3} style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 24 : 21, color: PALE.body, maxWidth: 420 }}>{s.description}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 24, lineHeight: wide ? 46 : 29, letterSpacing: wide ? -1.4 : -0.6, color: PALE.ink, textAlign: wide ? "left" : "center" }}>{s.name}</Text>
+              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 21 : 16, lineHeight: wide ? 36 : 28, color: PALE.body, writingDirection: "rtl", alignSelf: wide ? "flex-start" : "center" }}>{s.arabic}</Text>
+              <Text numberOfLines={wide ? 6 : 2} style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 24 : 21, color: PALE.body, maxWidth: wide ? 420 : 320, textAlign: wide ? "left" : "center" }}>{s.description}</Text>
             </View>
           </Cue>
         );
@@ -499,7 +499,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
           {details}
         </View>
       ) : (
-        <View style={{ flex: 1, gap: 22 }}>
+        <View style={{ flex: 1, gap: 18, alignItems: "center" }}>
           {portrait}
           {details}
         </View>
