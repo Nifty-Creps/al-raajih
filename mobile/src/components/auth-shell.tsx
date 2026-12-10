@@ -46,7 +46,7 @@ function Hadith() {
   const h = hadiths[i];
   const href = SUNNAH[h.citation];
   return (
-    <Animated.View key={i} entering={FadeIn.duration(700)} style={{ alignItems: "center", gap: 10, maxWidth: 520, alignSelf: "center" }} accessibilityLabel="A rotating reminder from authentic hadith">
+    <Animated.View key={i} entering={FadeIn.duration(700)} style={{ alignItems: "center", gap: 10, maxWidth: 680, alignSelf: "center" }} accessibilityLabel="A rotating reminder from authentic hadith">
       <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 38 : 28, lineHeight: wide ? 64 : 50, color: auth.text, textAlign: "center", writingDirection: "rtl" }}>{h.arabic}</Text>
       <Text style={{ fontFamily: fonts.displayItalic, fontSize: wide ? 19 : 16.5, lineHeight: wide ? 28 : 25, color: auth.muted, textAlign: "center" }}>“{h.translation}”</Text>
       <View style={{ width: 28, height: 1, backgroundColor: "rgba(245,245,245,0.35)", marginTop: 4 }} />
@@ -141,7 +141,7 @@ export function AuthButton({ label, onPress, loading, kind = "primary", align = 
   if (kind === "ghost") {
     return (
       <Pressable accessibilityRole="link" onPress={onPress} style={{ alignSelf: align === "right" ? "flex-end" : align === "left" ? "flex-start" : "center", paddingVertical: 4 }}>
-        <Text style={{ fontFamily: fonts.uiBold, fontSize: 12.5, color: auth.text, textDecorationLine: "underline", textDecorationColor: "rgba(245,245,245,0.35)" }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.uiBold, fontSize: 12.5, color: auth.text }}>{label}</Text>
       </Pressable>
     );
   }
