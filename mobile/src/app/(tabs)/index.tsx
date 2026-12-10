@@ -7,7 +7,7 @@ import { BrandBar } from "@/components/brand";
 import { RoleHome } from "@/features/role-home";
 import { CoursePan, LandingHero } from "@/features/landing-craft";
 import { ScrollCraft } from "@/features/scroll-craft";
-import { ClosingCard, NoteCard, PrivateLessonsCard, Reveal, RevealProvider, RoadmapTiles, ScholarRow, SectionHead, SiteBackdrop, useSite } from "@/features/visitor";
+import { ClosingCard, PrivateLessonsCard, Reveal, RevealProvider, RoadmapTiles, ScholarRow, SectionHead, SiteBackdrop, useSite } from "@/features/visitor";
 import { useAuth } from "@/providers/auth";
 import { TAB_BAR_SPACE } from "@/theme";
 
@@ -45,9 +45,6 @@ function PublicHome() {
           <Reveal style={{ marginTop: 52 }}>
             <SectionHead title="Endorsed by leading scholars" />
             <ScholarRow />
-          </Reveal>
-          <Reveal style={{ marginTop: 52 }}>
-            <NoteCard />
           </Reveal>
           <Reveal style={{ marginTop: 52 }}>
             <ClosingCard />

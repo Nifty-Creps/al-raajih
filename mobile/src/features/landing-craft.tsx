@@ -8,7 +8,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Extrapolation, FadeInDown, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
-import { images, publicCourses } from "@/lib/content";
+import { YouTube } from "@/components/youtube";
+import { images, INSTITUTE, publicCourses } from "@/lib/content";
 import { fonts } from "@/theme";
 import { Pinned, Plane, useCraft } from "./scroll-craft";
 import { ActionButton, useSite } from "./visitor";
@@ -24,53 +25,68 @@ function Frame({ source, w, rotate, style }: { source: number; w: number; rotate
 }
 
 /**
- * Hero in depth. Far: the drifting light of the site backdrop. Middle: "القرآن" as a vast,
- * faint plane. Near: two manuscript frames that rise faster than the page and cross the
- * Arabic. The original copy sits in front, readable from the first frame.
+ * Hero, as on al-raajih.replit.app: a centred column over charcoal with a faint slate
+ * light and a hairline down the middle; the eyebrow, "Nurturing / Quranic Heritage" in
+ * Playfair, the lede and one square button; then the institute's video in a framed card.
+ * Scroll-craft: the copy lifts away and fades while the video card rises over it.
  */
 export function LandingHero() {
-  const p = useSite();
   const { vw, vh } = useCraft();
-  const wide = vw >= 600;
-  const h = wide ? Math.max(620, Math.min(vh * 0.86, 780)) : Math.max(560, vh - 176);
-  const fw = wide ? 200 : 132;
+  const wide = vw >= 700;
+  const size = wide ? Math.min(96, Math.max(60, vw * 0.11)) : Math.min(58, Math.max(44, vw * 0.13));
+  const range = Math.max(560, vh * 0.8);
   return (
-    <View style={{ height: h, overflow: "visible" }}>
-      <Plane rate={0.35} range={h} pointerEvents="none" style={{ position: "absolute", top: wide ? 0 : 24, right: 4, left: 0, alignItems: "flex-end" }}>
-        <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 200 : 116, lineHeight: wide ? 300 : 190, color: p.light ? "rgba(27,34,38,0.07)" : "rgba(233,238,240,0.075)", writingDirection: "rtl" }}>القرآن</Text>
-      </Plane>
-      <Plane rate={-0.18} range={h} pointerEvents="none" style={{ position: "absolute", top: wide ? 60 : 30, right: wide ? 170 : 150 }}>
-        <Animated.View entering={FadeInDown.duration(900).delay(200)}>
-          <Frame source={images.covers.jazariyyah} w={fw * 0.82} rotate="-5deg" />
+    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", paddingTop: wide ? 64 : 40, paddingBottom: wide ? 72 : 52, paddingHorizontal: wide ? 40 : 16, alignItems: "center" }}>
+      <LinearGradient pointerEvents="none" colors={["rgba(169,189,200,0)", "rgba(169,189,200,0.075)", "rgba(169,189,200,0)"]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: "rgba(233,238,240,0.055)" }} />
+      <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
+        <Animated.View entering={FadeInDown.duration(600).delay(60)}>
+          <Pressable accessibilityRole="link" onPress={() => router.navigate("/roadmap")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ width: 27, height: 1, backgroundColor: "#9EB3BF" }} />
+            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: "#C5D0D5" }}>EXPLORE THE STUDY ROADMAP</Text>
+            <Feather name="arrow-right" size={12} color="#A9BDC8" />
+          </Pressable>
         </Animated.View>
-      </Plane>
-      <Plane rate={-0.42} range={h} pointerEvents="none" style={{ position: "absolute", top: wide ? 120 : 70, right: wide ? 44 : 22 }}>
-        <Animated.View entering={FadeInDown.duration(900).delay(320)}>
-          <Frame source={images.manuscript} w={fw} rotate="4deg" />
+        <Animated.View entering={FadeInDown.duration(800).delay(160)} style={{ marginTop: wide ? 30 : 24, alignItems: "center" }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: size, lineHeight: Math.round(size * 1.04), letterSpacing: -size * 0.052, color: HERO.text, textAlign: "center" }}>
+            Nurturing{"\n"}
+            <Text style={{ color: HERO.slate }}>Quranic Heritage</Text>
+          </Text>
         </Animated.View>
-      </Plane>
-      <Plane rate={0.1} fade={[0.25, 0.7]} range={h} style={{ position: "absolute", left: 22, right: 22, bottom: wide ? 56 : 36 }}>
-        <Animated.View entering={FadeInDown.duration(600).delay(60)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <View style={{ width: 22, height: 1, backgroundColor: p.accent }} />
-          <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 2.2, textTransform: "uppercase", color: p.muted }}>Explore the study roadmap</Text>
-        </Animated.View>
-        <Animated.Text entering={FadeInDown.duration(700).delay(160)} style={{ fontFamily: fonts.display, fontSize: wide ? 76 : 48, lineHeight: wide ? 78 : 50, letterSpacing: wide ? -2.6 : -1.8, color: p.text, marginTop: 20 }}>
-          Nurturing
-        </Animated.Text>
-        <Animated.Text entering={FadeInDown.duration(700).delay(260)} style={{ fontFamily: fonts.displayItalic, fontSize: wide ? 76 : 48, lineHeight: wide ? 84 : 54, letterSpacing: wide ? -2.4 : -1.6, color: p.accent }}>
-          Quranic Heritage
-        </Animated.Text>
-        <Animated.Text entering={FadeInDown.duration(700).delay(360)} style={{ fontFamily: fonts.body, fontSize: 15.5, lineHeight: 24, color: p.muted, marginTop: 16, maxWidth: 360 }}>
+        <Animated.Text entering={FadeInDown.duration(700).delay(300)} style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 28 : 25, color: "#BBC4C9", textAlign: "center", maxWidth: 480, marginTop: 20 }}>
           Authentic Quranic education, where traditional systems meet modern learning methods.
         </Animated.Text>
-        <Animated.View entering={FadeInDown.duration(700).delay(460)} style={{ flexDirection: "row", gap: 10, marginTop: 26, maxWidth: 460 }}>
-          <ActionButton label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.9, paddingHorizontal: 14 }} />
-          <ActionButton label="Roadmap" kind="outline" icon={null} onPress={() => router.navigate("/roadmap")} style={{ flex: 1 }} />
+        <Animated.View entering={FadeInDown.duration(700).delay(420)} style={{ marginTop: 26 }}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.navigate("/contact")}
+            style={(({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 50, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", gap: 22, borderWidth: 1, borderColor: "#D7E0E4", backgroundColor: hovered ? "transparent" : "#D7E0E4", transform: [{ translateY: hovered || pressed ? -2 : 0 }] })) as never}
+          >
+            {((st: { hovered?: boolean }) => { const hovered = st.hovered; return (
+              <>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2, color: hovered ? HERO.text : "#1B2226" }}>Begin Your Journey</Text>
+                <Feather name="arrow-up-right" size={18} color={hovered ? HERO.text : "#1B2226"} />
+              </>
+            ); }) as unknown as React.ReactNode}
+          </Pressable>
+        </Animated.View>
+      </Plane>
+      <Plane rate={-0.08} range={range} style={{ width: "100%", maxWidth: 980, marginTop: wide ? 46 : 36 }}>
+        <Animated.View entering={FadeInDown.duration(850).delay(260)} style={[{ padding: wide ? 13 : 9, borderWidth: 1, borderColor: "rgba(207,220,226,0.19)", borderTopColor: "rgba(207,220,226,0.42)", backgroundColor: "#1E2529" }, shadow]}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: 2, marginBottom: 11 }}>
+            <View style={{ width: 25, height: 1, backgroundColor: "#A9BDC8" }} />
+            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#C4CFD4" }}>A NOTE FROM THE INSTITUTE</Text>
+          </View>
+          <View style={{ backgroundColor: "#242C30", borderWidth: 1, borderColor: "rgba(225,233,237,0.18)" }}>
+            <YouTube square id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
+          </View>
         </Animated.View>
       </Plane>
     </View>
   );
 }
+
+const HERO = { bg: "#111518", text: "#E9EEF0", slate: "#ADBFCA" } as const;
 
 const courseLine: Record<string, string> = {
   "tuhfatul-atfaal": "Weekly, from 17 October",

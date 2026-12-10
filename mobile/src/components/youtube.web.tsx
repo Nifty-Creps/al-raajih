@@ -2,9 +2,9 @@ import { createElement } from "react";
 import { View } from "react-native";
 import { radius } from "@/theme";
 
-export function YouTube({ id, title }: { id: string; title: string; autoplay?: boolean }) {
+export function YouTube({ id, title, square }: { id: string; title: string; autoplay?: boolean; square?: boolean }) {
   return (
-    <View style={{ aspectRatio: 16 / 9, borderRadius: radius.lg, overflow: "hidden", backgroundColor: "#000" }}>
+    <View style={{ aspectRatio: 16 / 9, borderRadius: square ? 0 : radius.lg, overflow: "hidden", backgroundColor: "#000" }}>
       {createElement("iframe", {
         src: `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0`,
         title,
