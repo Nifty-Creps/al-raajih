@@ -369,7 +369,7 @@ export function NoteCard() {
 
 export function ClosingCard() {
   return (
-    <View style={{ marginHorizontal: PAD, borderRadius: 26, backgroundColor: "#1B1B1B", padding: 24, paddingTop: 30, overflow: "hidden", gap: 18 }}>
+    <View style={{ marginHorizontal: PAD, borderRadius: 18, backgroundColor: "#1B1B1B", borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", padding: 24, paddingTop: 30, overflow: "hidden", gap: 18 }}>
       <View pointerEvents="none" style={{ position: "absolute", width: 360, height: 360, borderRadius: 180, borderWidth: 1, borderColor: "rgba(233,238,240,0.1)", right: -200, top: -150 }} />
       <View pointerEvents="none" style={{ position: "absolute", width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", right: -150, top: -60 }} />
       <Text style={mono("#8D969B", 9)}>
@@ -380,11 +380,11 @@ export function ClosingCard() {
         The next step{"\n"}starts <Text style={{ color: "#B3C6D1" }}>here.</Text>
       </Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <PressCard label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.4, height: 48, borderRadius: 14, backgroundColor: "#F3F3F3", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
+        <PressCard label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.4, height: 50, borderRadius: 2, backgroundColor: "#D7E0E4", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1B2226" }}>Begin your journey</Text>
           <Feather name="arrow-up-right" size={16} color="#1B2226" />
         </PressCard>
-        <PressCard label="Learner portal" onPress={() => router.navigate("/portal")} style={{ flex: 1, height: 48, borderRadius: 14, borderWidth: 1, borderColor: "rgba(243,243,243,0.25)", alignItems: "center", justifyContent: "center" }}>
+        <PressCard label="Learner portal" onPress={() => router.navigate("/portal")} style={{ flex: 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#F3F3F3" }}>Learner portal</Text>
         </PressCard>
       </View>

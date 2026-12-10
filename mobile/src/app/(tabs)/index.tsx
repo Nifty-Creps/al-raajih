@@ -5,9 +5,9 @@ import Animated, { useAnimatedRef, useScrollOffset } from "react-native-reanimat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandBar } from "@/components/brand";
 import { RoleHome } from "@/features/role-home";
-import { CoursePan, LandingHero, ScholarsSection } from "@/features/landing-craft";
+import { CoursePan, LandingHero, RoutesSection, ScholarsSection } from "@/features/landing-craft";
 import { ScrollCraft } from "@/features/scroll-craft";
-import { ClosingCard, Reveal, RevealProvider, RoadmapTiles, SectionHead, SiteBackdrop, useSite } from "@/features/visitor";
+import { ClosingCard, Reveal, RevealProvider, SiteBackdrop, useSite } from "@/features/visitor";
 import { useAuth } from "@/providers/auth";
 import { TAB_BAR_SPACE } from "@/theme";
 
@@ -35,11 +35,7 @@ function PublicHome() {
           <LandingHero />
           <View style={{ height: 40 }} />
           <CoursePan />
-          <Reveal style={{ marginTop: 52 }}>
-            <SectionHead title="Study roadmaps" action="Explore" onAction={() => router.navigate("/roadmap")} />
-            <RoadmapTiles />
-          </Reveal>
-          <View style={{ height: 52 }} />
+          <RoutesSection />
           <ScholarsSection />
           <Reveal style={{ marginTop: 52 }}>
             <ClosingCard />

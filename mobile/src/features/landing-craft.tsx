@@ -149,6 +149,36 @@ function SeeHow() {
 
 const HERO = { bg: "#111518", text: "#E9EEF0", slate: "#ADBFCA" } as const;
 
+/** Section opening used across the landing page: "0N  LABEL" in mono, then a Playfair title. */
+export function CraftHead({ n, label, lead, em, link, onLink, tone = "dark", style }: { n: string; label: string; lead: string; em?: string; link?: string; onLink?: () => void; tone?: "dark" | "pale"; style?: object }) {
+  const p = useSite();
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const ink = tone === "pale" ? PALE.ink : p.text;
+  const mute = tone === "pale" ? PALE.label : p.muted;
+  const accent = tone === "pale" ? PALE.slate : p.accent;
+  return (
+    <View style={[{ paddingHorizontal: wide ? 32 : 18, gap: wide ? 12 : 8 }, style]}>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: accent }}>{n}</Text>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: mute }}>{label}</Text>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
+        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: wide ? 56 : 36, lineHeight: wide ? 62 : 41, letterSpacing: wide ? -2.8 : -1.7, color: ink }}>
+          {lead}
+          {em ? <Text style={{ color: accent }}>{em}</Text> : null}
+        </Text>
+        {link && onLink ? (
+          <Pressable accessibilityRole="link" onPress={onLink} hitSlop={10} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: wide ? 12 : 6, borderBottomWidth: 1, borderBottomColor: mute }}>
+            <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color: ink }}>{link}</Text>
+            <Feather name="arrow-right" size={13} color={ink} />
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 const courseLine: Record<string, string> = {
   "tuhfatul-atfaal": "Weekly, from 17 October",
   jazariyyah: "Details coming soon",
@@ -159,7 +189,7 @@ const courseLine: Record<string, string> = {
 export function CoursePan() {
   const p = useSite();
   const { vw, vh } = useCraft();
-  const stageH = Math.min(vh, 760);
+  const stageH = Math.min(vw >= 700 ? vh - 70 : vh - 150, 760);
   return (
     <Pinned span={2.3} height={stageH}>
       {(progress, still) => <CourseStage progress={progress} still={still} vw={vw} p={p} />}
@@ -172,19 +202,9 @@ function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>
   const gap = 14;
   const travel = Math.max(0, publicCourses.length * (card + gap) - gap + 44 - vw);
   const rail = useAnimatedStyle(() => ({ transform: [{ translateX: -interpolate(progress.value, [0.1, 0.9], [0, travel], Extrapolation.CLAMP) }] }));
-  const head = (
-    <View style={{ paddingHorizontal: 22, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 44, letterSpacing: -1, color: p.text }}>
-        Our <Text style={{ fontFamily: fonts.displayItalic, color: p.accent }}>courses.</Text>
-      </Text>
-      <Pressable accessibilityRole="link" onPress={() => router.navigate("/courses")} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 6 }}>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13.5, color: p.muted }}>See all</Text>
-        <Feather name="chevron-right" size={15} color={p.muted} />
-      </Pressable>
-    </View>
-  );
+  const head = <CraftHead n="01" label="THE COURSE LIBRARY" lead="Our " em="courses." link="ALL COURSES" onLink={() => router.navigate("/courses")} />;
   const cards = publicCourses.map((c) => (
-    <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={`${c.title} with ${c.teacher}`} onPress={() => router.push(`/course/${c.id}`)} style={{ width: still ? undefined : card, height: still ? 300 : card * 1.05, maxHeight: 440, borderRadius: 22, overflow: "hidden", backgroundColor: "#1B2226" }}>
+    <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={`${c.title} with ${c.teacher}`} onPress={() => router.push(`/course/${c.id}`)} style={{ width: still ? undefined : card, height: still ? 300 : card * 1.05, maxHeight: 440, borderRadius: 18, overflow: "hidden", backgroundColor: "#1B2226" }}>
       <Image source={images.covers[c.id]} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(14,18,21,0.25)" }]} />
       <LinearGradient colors={["rgba(14,18,21,0)", "rgba(14,18,21,0.92)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%" }} />
@@ -391,17 +411,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
   // Modest, rounded portrait: about a third of the column on wide screens, under half the width on phones.
   const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(200, Math.min(vw * 0.5, stageH * 0.26));
   const go = () => router.push("/about");
-  const head = (
-    <View style={{ gap: wide ? 10 : 6 }}>
-      <View style={{ flexDirection: "row", gap: 12 }}>
-        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.slate }}>01</Text>
-        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.label }}>KNOWLEDGE & TRANSMISSION</Text>
-      </View>
-      <Text style={{ fontFamily: fonts.display, fontSize: wide ? 56 : 36, lineHeight: wide ? 62 : 41, letterSpacing: wide ? -2.8 : -1.7, color: PALE.ink }}>
-        Endorsed by leading scholars<Text style={{ color: PALE.slate }}>.</Text>
-      </Text>
-    </View>
-  );
+  const head = <CraftHead n="03" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" style={{ paddingHorizontal: 0 }} />;
   const portrait = (
     <Pressable accessibilityRole="link" accessibilityLabel="Our scholars" onPress={go} style={{ width: portraitW, height: portraitW * 1.22, borderRadius: wide ? 26 : 22, overflow: "hidden", backgroundColor: "#CFCFCF", borderWidth: 6, borderColor: "#F4F4F4", ...Platform.select({ web: { boxShadow: "0 18px 40px rgba(27,27,27,0.14)" } as object, default: { shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } } }) }}>
       {scholars.map((s, i) => <Portrait key={s.index} p={p} i={i} source={s.image} />)}
@@ -453,6 +463,55 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
         </View>
       )}
       {footer}
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- Study routes */
+
+const ROUTES = [
+  { n: "07", unit: "STAGES", name: "The Qur’an", arabic: "القرآن", detail: "From Qaaidah Essentials to the complete Ijazah programme.", path: "quran" },
+  { n: "03", unit: "STAGES", name: "Arabic", arabic: "العربية", detail: "From foundational essentials to advanced study.", path: "arabic" },
+] as const;
+
+/** "Choose your study route": editorial rows on hairlines, each lifting in as the section arrives. */
+export function RoutesSection() {
+  const p = useSite();
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const { p: arrive, onLayout } = useArrival();
+  return (
+    <View onLayout={onLayout} style={{ paddingVertical: wide ? 72 : 52 }}>
+      <Arrive p={arrive} at={0}>
+        <CraftHead n="02" label="STUDY ROADMAPS" lead="Choose your " em="study route." link="ROADMAP" onLink={() => router.navigate("/roadmap")} />
+      </Arrive>
+      <View style={{ marginTop: wide ? 34 : 24, paddingHorizontal: wide ? 32 : 18 }}>
+        {ROUTES.map((r, i) => (
+          <Arrive key={r.path} p={arrive} at={0.15 + i * 0.15}>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${r.name} roadmap, ${r.n} stages`}
+              onPress={() => router.navigate({ pathname: "/roadmap", params: { path: r.path } })}
+              style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 16, paddingVertical: wide ? 28 : 22, borderTopWidth: 1, borderBottomWidth: i === ROUTES.length - 1 ? 1 : 0, borderColor: p.line, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
+            >
+              <View style={{ width: wide ? 96 : 62 }}>
+                <Text style={{ fontFamily: fonts.display, fontSize: wide ? 44 : 32, lineHeight: wide ? 48 : 36, letterSpacing: -1.2, color: p.accent }}>{r.n}</Text>
+                <Text style={{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1.4, color: p.muted }}>{r.unit}</Text>
+              </View>
+              <View style={{ flex: 1, gap: 6 }}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                  <Text style={{ fontFamily: fonts.display, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31, letterSpacing: -0.9, color: p.text }}>{r.name}</Text>
+                  <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 24 : 19, lineHeight: wide ? 40 : 32, color: p.muted, writingDirection: "rtl" }}>{r.arabic}</Text>
+                </View>
+                <Text style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 23 : 20, color: p.muted }}>{r.detail}</Text>
+              </View>
+              <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: p.line, alignItems: "center", justifyContent: "center" }}>
+                <Feather name="arrow-up-right" size={16} color={p.text} />
+              </View>
+            </Pressable>
+          </Arrive>
+        ))}
+      </View>
     </View>
   );
 }
