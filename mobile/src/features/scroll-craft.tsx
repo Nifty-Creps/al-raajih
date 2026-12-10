@@ -8,8 +8,16 @@
  * acts render as ordinary, complete, static sections.
  */
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { useWindowDimensions, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, useWindowDimensions, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useDerivedValue, useReducedMotion, type SharedValue } from "react-native-reanimated";
+
+/**
+ * In browsers the page scrolls on the compositor thread and our scroll value arrives a
+ * frame later, so anything that counter-moves against the scroll judders on phones.
+ * On web we therefore pin with native `position: sticky` and drop translate-parallax,
+ * keeping only fades and gentle scale, which do not fight the scroll.
+ */
+const WEB = Platform.OS === "web";
 
 /** Width of the app column (see app/_layout.tsx); phones use their full width. */
 export const COLUMN_MAX = 820;
@@ -40,7 +48,7 @@ export function Plane({ rate = 0, zoom = 0, fade, range, style, children, pointe
     if (still) return {};
     const t = Math.max(0, y.value);
     return {
-      transform: [{ translateY: t * rate }, { scale: 1 + interpolate(t, [0, span], [0, zoom], Extrapolation.CLAMP) }],
+      transform: [{ translateY: WEB ? 0 : t * rate }, { scale: 1 + interpolate(t, [0, span], [0, zoom], Extrapolation.CLAMP) }],
       opacity: fade ? interpolate(t, [fade[0] * span, fade[1] * span], [1, 0], Extrapolation.CLAMP) : 1,
     };
   });
@@ -59,11 +67,11 @@ export function Pinned({ span, height, children, style }: { span: number; height
   const total = Math.max(stageH * span, stageH + 1);
   const travel = total - stageH;
   const progress = useDerivedValue(() => (still ? 1 : Math.min(1, Math.max(0, (y.value - top) / travel))));
-  const stage = useAnimatedStyle(() => (still ? {} : { transform: [{ translateY: Math.min(travel, Math.max(0, y.value - top)) }] }));
+  const stage = useAnimatedStyle(() => (still || WEB ? {} : { transform: [{ translateY: Math.min(travel, Math.max(0, y.value - top)) }] }));
   if (still) return <View style={style}>{children(progress, true)}</View>;
   return (
     <View style={[{ height: total }, style]} onLayout={(e: LayoutChangeEvent) => setTop(e.nativeEvent.layout.y)}>
-      <Animated.View style={[{ height: stageH, overflow: "hidden" }, stage]}>{children(progress, false)}</Animated.View>
+      <Animated.View style={[{ height: stageH, overflow: "hidden" }, WEB ? ({ position: "sticky", top: 0 } as object) : null, stage]}>{children(progress, false)}</Animated.View>
     </View>
   );
 }
