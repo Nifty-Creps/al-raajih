@@ -7,9 +7,9 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Extrapolation, FadeInDown, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, Extrapolation, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { YouTube } from "@/components/youtube";
-import { arabicTeachers as teachers, images, INSTITUTE, publicCourses } from "@/lib/content";
+import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
 import { fonts } from "@/theme";
 import { Pinned, Plane, useCraft } from "./scroll-craft";
 import { ActionButton, PRIVATE_LESSON_PRICE, useSite } from "./visitor";
@@ -203,6 +203,119 @@ function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>
     <View style={{ flex: 1, justifyContent: "center", gap: 28 }}>
       {head}
       <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: 22 }, rail]}>{cards}</Animated.View>
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- Scholars */
+
+const PALE = { bg: "#E0E0E0", card: "#F4F4F4", line: "rgba(27,27,27,0.08)", ink: "#1E1E1E", body: "#5A5D60", label: "#6E7378", slate: "#455D6B" } as const;
+
+/** One-shot 0→1 progress that starts when the section first scrolls into view. */
+function useArrival() {
+  const { y, vh, still } = useCraft();
+  const top = useSharedValue(-1);
+  const p = useSharedValue(still ? 1 : 0);
+  useAnimatedReaction(
+    () => top.value >= 0 && y.value + vh * 0.85 > top.value,
+    (seen) => {
+      if (seen && p.value === 0) p.value = withTiming(1, { duration: 1700, easing: Easing.out(Easing.cubic) });
+    },
+  );
+  return { p, onLayout: (e: { nativeEvent: { layout: { y: number } } }) => (top.value = e.nativeEvent.layout.y) };
+}
+
+/** A piece of the section that lifts in at its own moment in the arrival (`at` 0–1). */
+function Arrive({ p, at, lift = 26, children, style }: { p: SharedValue<number>; at: number; lift?: number; children: React.ReactNode; style?: object }) {
+  const a = useAnimatedStyle(() => {
+    const t = interpolate(p.value, [at, Math.min(1, at + 0.45)], [0, 1], Extrapolation.CLAMP);
+    return { opacity: t, transform: [{ translateY: (1 - t) * lift }] };
+  });
+  return <Animated.View style={[style, a]}>{children}</Animated.View>;
+}
+
+/** Photo that settles from a slight zoom while its card arrives. */
+function Settle({ p, at, source, position = "top" }: { p: SharedValue<number>; at: number; source: number; position?: "top" | "center" }) {
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(p.value, [at, Math.min(1, at + 0.6)], [1.12, 1], Extrapolation.CLAMP) }] }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, a]}>
+      <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={position} transition={250} />
+    </Animated.View>
+  );
+}
+
+function Field({ s, color }: { s: (typeof scholars)[number]; color: string }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color }}>{s.index}</Text>
+      <View style={{ width: 20, height: 1, backgroundColor: color }} />
+      <Text numberOfLines={1} style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color, flexShrink: 1 }}>{s.field}</Text>
+    </View>
+  );
+}
+
+/**
+ * "Endorsed by leading scholars", as on al-raajih.replit.app: a pale band, a large
+ * featured portrait with its text laid over a dark fade, and two side cards (portrait
+ * left, details right). On arrival the heading, then each card, lift in one after the
+ * other while the portraits settle from a slight zoom.
+ */
+export function ScholarsSection() {
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const { p, onLayout } = useArrival();
+  const [lead, ...rest] = scholars;
+  const pad = wide ? 32 : 18;
+  const go = () => router.push("/about");
+  return (
+    <View onLayout={onLayout} style={{ backgroundColor: PALE.bg, paddingHorizontal: pad, paddingTop: wide ? 64 : 48, paddingBottom: wide ? 72 : 52 }}>
+      <Arrive p={p} at={0}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.slate }}>01</Text>
+          <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.label }}>KNOWLEDGE & TRANSMISSION</Text>
+        </View>
+        <Text style={{ fontFamily: fonts.display, fontSize: wide ? 64 : 40, lineHeight: wide ? 70 : 46, letterSpacing: wide ? -3.2 : -1.9, color: PALE.ink, marginTop: 14 }}>
+          Endorsed by leading scholars<Text style={{ color: PALE.slate }}>.</Text>
+        </Text>
+      </Arrive>
+      <View style={{ flexDirection: wide ? "row" : "column", gap: wide ? 14 : 12, marginTop: wide ? 30 : 24 }}>
+        <Arrive p={p} at={0.12} lift={40} style={{ flex: wide ? 1 : undefined }}>
+          <Pressable accessibilityRole="link" accessibilityLabel={`${lead.name}, ${lead.field}`} onPress={go} style={{ height: wide ? 560 : 460, borderRadius: 4, overflow: "hidden", backgroundColor: "#2A2C2E" }}>
+            <Settle p={p} at={0.12} source={lead.image} />
+            <LinearGradient colors={["rgba(20,20,20,0)", "rgba(20,20,20,0.55)", "rgba(20,20,20,0.94)"]} locations={[0.42, 0.68, 1]} style={StyleSheet.absoluteFill} />
+            <View style={{ position: "absolute", left: wide ? 32 : 20, right: wide ? 32 : 20, bottom: wide ? 32 : 22, gap: 10 }}>
+              <Field s={lead} color="rgba(244,244,244,0.82)" />
+              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 32 : 30, lineHeight: wide ? 37 : 35, letterSpacing: -0.8, color: "#F4F4F4", marginTop: 4 }}>{lead.name}</Text>
+              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 20 : 18, lineHeight: wide ? 34 : 30, color: "rgba(244,244,244,0.85)", writingDirection: "rtl", alignSelf: "flex-start" }}>{lead.arabic}</Text>
+              <Text numberOfLines={4} style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: "rgba(244,244,244,0.82)", maxWidth: 440 }}>{lead.description}</Text>
+            </View>
+          </Pressable>
+        </Arrive>
+        <View style={{ flex: wide ? 1 : undefined, gap: wide ? 14 : 12 }}>
+          {rest.map((s, i) => (
+            <Arrive key={s.index} p={p} at={0.28 + i * 0.14} lift={40} style={{ flex: wide ? 1 : undefined }}>
+              <Pressable accessibilityRole="link" accessibilityLabel={`${s.name}, ${s.field}`} onPress={go} style={(({ hovered }: { hovered?: boolean }) => ({ flex: 1, flexDirection: "row", gap: 14, padding: 12, borderRadius: 4, backgroundColor: PALE.card, borderWidth: 1, borderColor: hovered ? "rgba(27,27,27,0.2)" : PALE.line })) as never}>
+                <View style={{ width: wide ? 104 : 104, alignSelf: "stretch", minHeight: 150, overflow: "hidden", backgroundColor: "#DADADA" }}>
+                  <Settle p={p} at={0.28 + i * 0.14} source={s.image} />
+                </View>
+                <View style={{ flex: 1, gap: 8, paddingVertical: 2 }}>
+                  <Field s={s} color={PALE.label} />
+                  <Text style={{ fontFamily: fonts.display, fontSize: 21, lineHeight: 26, letterSpacing: -0.5, color: PALE.ink }}>{s.name}</Text>
+                  <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 16 : 15, lineHeight: wide ? 28 : 26, color: PALE.body, writingDirection: "rtl", alignSelf: "flex-start" }}>{s.arabic}</Text>
+                  <Text numberOfLines={wide ? 6 : 4} style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: PALE.body }}>{s.description}</Text>
+                  {i === rest.length - 1 ? (
+                    <View style={{ flex: 1, justifyContent: "flex-end", alignItems: "flex-end", marginTop: 6 }}>
+                      <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: "rgba(27,27,27,0.4)", alignItems: "center", justifyContent: "center" }}>
+                        <Feather name="arrow-up-right" size={16} color={PALE.ink} />
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
+              </Pressable>
+            </Arrive>
+          ))}
+        </View>
+      </View>
     </View>
   );
 }
