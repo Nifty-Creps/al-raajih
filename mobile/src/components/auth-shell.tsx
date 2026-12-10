@@ -46,9 +46,9 @@ function Hadith() {
   const h = hadiths[i];
   const href = SUNNAH[h.citation];
   return (
-    <Animated.View key={i} entering={FadeIn.duration(700)} style={{ alignItems: "center", gap: 10, maxWidth: 680, alignSelf: "center" }} accessibilityLabel="A rotating reminder from authentic hadith">
-      <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 38 : 28, lineHeight: wide ? 64 : 50, color: auth.text, textAlign: "center", writingDirection: "rtl" }}>{h.arabic}</Text>
-      <Text style={{ fontFamily: fonts.displayItalic, fontSize: wide ? 19 : 16.5, lineHeight: wide ? 28 : 25, color: auth.muted, textAlign: "center" }}>“{h.translation}”</Text>
+    <Animated.View key={i} entering={FadeIn.duration(700)} style={{ alignItems: "center", gap: wide ? 10 : 8, maxWidth: wide ? 680 : 330, alignSelf: "center" }} accessibilityLabel="A rotating reminder from authentic hadith">
+      <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 38 : 24, lineHeight: wide ? 64 : 44, color: auth.text, textAlign: "center", writingDirection: "rtl" }}>{h.arabic}</Text>
+      <Text style={{ fontFamily: fonts.displayItalic, fontSize: wide ? 19 : 15, lineHeight: wide ? 28 : 23, color: auth.muted, textAlign: "center" }}>“{h.translation}”</Text>
       <View style={{ width: 28, height: 1, backgroundColor: "rgba(245,245,245,0.35)", marginTop: 4 }} />
       <Pressable accessibilityRole="link" onPress={() => href && void Linking.openURL(href)} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         <Text style={{ fontFamily: fonts.uiBold, fontSize: 11.5, letterSpacing: 0.4, color: auth.muted }}>{h.citation}</Text>
@@ -68,7 +68,7 @@ export function AuthShell({ title, em, intro, cardIntro, children, showHadith = 
     <View style={{ flex: 1, backgroundColor: auth.bg }}>
       <StatusBar style="light" />
       <LinearGradient pointerEvents="none" colors={["rgba(179,198,209,0.10)", "rgba(179,198,209,0)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 620 }} />
-      <View style={{ paddingTop: insets.top + 10, paddingHorizontal: 20, paddingBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "rgba(245,245,245,0.08)" }}>
+      <View style={{ paddingTop: insets.top + 10, paddingHorizontal: wide ? 20 : 22, paddingBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "rgba(245,245,245,0.08)" }}>
         <Pressable accessibilityRole="link" accessibilityLabel="Al-Raajih Institute home" onPress={() => router.navigate("/")}>
           <Image source={images.logo} style={{ width: 160, height: 42 }} contentFit="contain" />
         </Pressable>
@@ -77,14 +77,14 @@ export function AuthShell({ title, em, intro, cardIntro, children, showHadith = 
         </Pressable>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 18, paddingTop: wide ? 72 : 40, paddingBottom: insets.bottom + 28 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: wide ? 18 : 26, paddingTop: wide ? 72 : 36, paddingBottom: insets.bottom + 28 }}>
           {showHadith ? <Hadith /> : null}
-          <Animated.View entering={FadeInDown.duration(500)} style={{ alignItems: "center", marginTop: showHadith ? (wide ? 30 : 34) : 0, gap: 8 }}>
-            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: wide ? 52 : 44, lineHeight: wide ? 58 : 50, letterSpacing: wide ? -2.3 : -1.9, color: auth.text, textAlign: "center" }}>{heading}</Text>
-            {intro ? <Text style={{ fontFamily: fonts.ui, fontSize: wide ? 14 : 13.5, lineHeight: 21, color: auth.muted, textAlign: "center", maxWidth: 420 }}>{intro}</Text> : null}
+          <Animated.View entering={FadeInDown.duration(500)} style={{ alignItems: "center", marginTop: showHadith ? (wide ? 30 : 46) : 0, gap: wide ? 8 : 10 }}>
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: wide ? 52 : 38, lineHeight: wide ? 58 : 44, letterSpacing: wide ? -2.3 : -1.5, color: auth.text, textAlign: "center" }}>{heading}</Text>
+            {intro ? <Text style={{ fontFamily: fonts.ui, fontSize: wide ? 14 : 13.5, lineHeight: 21, color: auth.muted, textAlign: "center", maxWidth: wide ? 420 : 330 }}>{intro}</Text> : null}
           </Animated.View>
-          <Animated.View entering={FadeInDown.duration(500).delay(90)} style={{ width: "100%", maxWidth: 520, alignSelf: "center", marginTop: wide ? 30 : 28, gap: 16 }}>
-            {cardIntro ? <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 22, color: auth.muted, marginBottom: 4 }}>{cardIntro}</Text> : null}
+          <Animated.View entering={FadeInDown.duration(500).delay(90)} style={{ width: "100%", maxWidth: 520, alignSelf: "center", marginTop: wide ? 30 : 40, gap: wide ? 16 : 20 }}>
+            {cardIntro ? <Text style={{ fontFamily: fonts.ui, fontSize: 13.5, lineHeight: 22, color: auth.muted, marginBottom: wide ? 4 : 2 }}>{cardIntro}</Text> : null}
             {children}
           </Animated.View>
           <View style={{ flex: 1, minHeight: 48 }} />
@@ -108,9 +108,9 @@ export const AuthField = forwardRef<React.ComponentRef<typeof TextInput>, FieldP
   const [focus, setFocus] = useState(false);
   const [shown, setShown] = useState(false);
   return (
-    <View style={{ gap: 7 }}>
+    <View style={{ gap: 8 }}>
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 10.5, letterSpacing: 0.9, color: auth.slate }}>{label.toUpperCase()}</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 50, borderWidth: 1, borderRadius: 2, borderColor: error ? auth.danger : focus ? auth.inputFocus : auth.inputLine, backgroundColor: editable ? auth.input : "#232323" }}>
+      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 54, borderWidth: 1, borderRadius: 2, borderColor: error ? auth.danger : focus ? auth.inputFocus : auth.inputLine, backgroundColor: editable ? auth.input : "#232323" }}>
         <TextInput
           ref={ref}
           {...rest}
@@ -120,10 +120,10 @@ export const AuthField = forwardRef<React.ComponentRef<typeof TextInput>, FieldP
           selectionColor={auth.slate}
           onFocus={(e) => { setFocus(true); rest.onFocus?.(e); }}
           onBlur={(e) => { setFocus(false); rest.onBlur?.(e); }}
-          style={[{ flex: 1, paddingHorizontal: 13, paddingVertical: 12, fontFamily: fonts.ui, fontSize: 15, color: editable ? auth.text : auth.muted }, Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null, style]}
+          style={[{ flex: 1, paddingHorizontal: 15, paddingVertical: 14, fontFamily: fonts.ui, fontSize: 16, color: editable ? auth.text : auth.muted }, Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null, style]}
         />
         {secure ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={shown ? "Hide password" : "Show password"} onPress={() => setShown((s) => !s)} style={{ paddingHorizontal: 13, height: 48, justifyContent: "center" }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={shown ? "Hide password" : "Show password"} onPress={() => setShown((s) => !s)} style={{ paddingHorizontal: 15, height: 52, justifyContent: "center" }}>
             <Feather name={shown ? "eye-off" : "eye"} size={16} color={auth.faint} />
           </Pressable>
         ) : null}
@@ -151,7 +151,7 @@ export function AuthButton({ label, onPress, loading, kind = "primary", align = 
       accessibilityRole="button"
       disabled={loading}
       onPress={onPress}
-      style={({ pressed }) => ({ minHeight: 50, borderRadius: 2, borderWidth: 1, borderColor: auth.slate, backgroundColor: primary ? auth.slate : "transparent", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 10, opacity: loading ? 0.72 : pressed ? 0.88 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
+      style={({ pressed }) => ({ minHeight: 54, marginTop: 4, borderRadius: 2, borderWidth: 1, borderColor: auth.slate, backgroundColor: primary ? auth.slate : "transparent", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 10, opacity: loading ? 0.72 : pressed ? 0.88 : 1, transform: [{ translateY: pressed ? 1 : 0 }] })}
     >
       {loading ? <ActivityIndicator size="small" color={primary ? auth.bg : auth.slate} /> : null}
       <Text style={{ fontFamily: fonts.uiBold, fontSize: 11.5, letterSpacing: 1.4, color: primary ? auth.bg : auth.slate }}>{loading ? "PLEASE WAIT…" : label.toUpperCase()}</Text>
@@ -162,7 +162,7 @@ export function AuthButton({ label, onPress, loading, kind = "primary", align = 
 /** Small "Already have an account? Sign in" line. */
 export function AuthSwitch({ lead, link, onPress }: { lead: string; link: string; onPress: () => void }) {
   return (
-    <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, lineHeight: 20, color: auth.faint, textAlign: "center", marginTop: 6 }}>
+    <Text style={{ fontFamily: fonts.ui, fontSize: 12.5, lineHeight: 20, color: auth.faint, textAlign: "center", marginTop: 10 }}>
       {lead}{" "}
       <Text accessibilityRole="link" onPress={onPress} style={{ fontFamily: fonts.uiBold, color: auth.text, textDecorationLine: "underline" }}>{link}</Text>
     </Text>
