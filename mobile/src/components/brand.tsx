@@ -34,7 +34,8 @@ export function BrandBar() {
         accessibilityLabel={user ? "Open my study space" : "Sign in to the learner portal"}
         onPress={() => {
           tap();
-          router.navigate("/portal");
+          if (user) router.navigate("/portal");
+          else router.push("/auth/sign-in");
         }}
         style={({ pressed }) => ({
           flexDirection: "row",

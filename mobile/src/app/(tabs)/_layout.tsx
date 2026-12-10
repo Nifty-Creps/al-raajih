@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
+import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { tap } from "@/components/ui";
@@ -171,7 +172,19 @@ export default function TabsLayout() {
       <Tabs.Screen name="inbox" options={{ title: "Inbox", href: hasInbox ? undefined : null, tabBarBadge: unread || undefined }} />
       <Tabs.Screen name="roadmap" options={{ title: "Roadmap", href: signedIn ? null : undefined }} />
       <Tabs.Screen name="contact" options={{ title: "Contact", href: signedIn ? null : undefined }} />
-      <Tabs.Screen name="portal" options={{ title: signedIn ? "Profile" : "Sign in" }} />
+      <Tabs.Screen
+        name="portal"
+        options={{ title: signedIn ? "Profile" : "Sign in" }}
+        listeners={{
+          tabPress: (e) => {
+            // Signed out, the tab opens the account sign-in page itself (same look as al-raajih.replit.app/sign-in).
+            if (!signedIn) {
+              e.preventDefault();
+              router.push("/auth/sign-in");
+            }
+          },
+        }}
+      />
     </Tabs>
   );
 }

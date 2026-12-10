@@ -1,41 +1,16 @@
-import { Image } from "expo-image";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { BrandBar } from "@/components/brand";
 import { useColors, useScheme } from "@/components/theme";
-import { Avatar, Button, Chip, Gap, Headline, ListGroup, ListRow, Screen, Section, Segmented, Txt } from "@/components/ui";
+import { Avatar, Button, Chip, Gap, ListGroup, ListRow, Screen, Section, Segmented, Txt } from "@/components/ui";
 import { confirmSignOut } from "@/features/space-header";
-import { images, INSTITUTE } from "@/lib/content";
+import { INSTITUTE } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
-import { forest, palette, space } from "@/theme";
+import { space } from "@/theme";
 
 function SignedOut() {
-  const c = useColors();
-  return (
-    <Screen tabs glow header={<BrandBar />}>
-      <View style={{ alignItems: "center", paddingTop: space.xxl + space.lg, paddingBottom: space.lg }}>
-        <View style={{ position: "absolute", top: space.md, width: 190, height: 190, borderRadius: 95, borderWidth: 1, borderColor: "rgba(173,191,202,0.22)" }} />
-        <Image source={images.emblem} tintColor={c.scheme === "light" ? forest : undefined} style={{ width: 120, height: 135 }} contentFit="contain" />
-      </View>
-      <Animated.View entering={FadeInDown.duration(500)} style={{ gap: space.md, marginTop: space.xl }}>
-        <Txt variant="kicker" accent center>Learner portal</Txt>
-        <Headline lead={"Your lessons,\nin one"} em="place." variant="hero" center />
-        <Txt muted center>Lessons and recordings, live classes with your teacher, course resources and discussions. Sign in with the account the institute set up for you.</Txt>
-      </Animated.View>
-      <Gap size={space.xl} />
-      <View style={{ gap: space.md }}>
-        <Button label="Sign in" icon="log-in" onPress={() => router.push("/auth/sign-in")} />
-        <Button label="Create a learner account" kind="secondary" onPress={() => router.push("/auth/sign-up")} />
-      </View>
-      <Gap size={space.xl} />
-      <View style={{ gap: space.sm, padding: space.lg, borderRadius: 22, borderWidth: 1, borderColor: "rgba(255,255,255,0.07)", backgroundColor: palette.ink2 }}>
-        <Txt variant="kicker" color={c.accent}>New to Al-Raajih?</Txt>
-        <Txt variant="small" muted>Course access is assigned after enrolment is confirmed. Start with a course and its bank-transfer enrolment.</Txt>
-        <Button label="Browse courses" kind="ghost" iconRight="arrow-right" compact onPress={() => router.navigate("/courses")} />
-      </View>
-    </Screen>
-  );
+  // The portal sign-in is the original-style account page.
+  return <Redirect href="/auth/sign-in" />;
 }
 
 function Profile() {

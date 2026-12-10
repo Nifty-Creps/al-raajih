@@ -384,7 +384,7 @@ export function ClosingCard() {
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1B2226" }}>Begin your journey</Text>
           <Feather name="arrow-up-right" size={16} color="#1B2226" />
         </PressCard>
-        <PressCard label="Learner portal" onPress={() => router.navigate("/portal")} style={{ flex: 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
+        <PressCard label="Learner portal" onPress={() => router.push("/auth/sign-in")} style={{ flex: 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#F3F3F3" }}>Learner portal</Text>
         </PressCard>
       </View>
