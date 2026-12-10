@@ -7,11 +7,12 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Extrapolation, FadeInDown, interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
-import { images, publicCourses } from "@/lib/content";
+import Animated, { Easing, Extrapolation, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import { YouTube } from "@/components/youtube";
+import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
 import { fonts } from "@/theme";
-import { Pinned, Plane, useCraft } from "./scroll-craft";
-import { ActionButton, useSite } from "./visitor";
+import { Cue, Pinned, Plane, useCraft } from "./scroll-craft";
+import { ActionButton, PRIVATE_LESSON_PRICE, useSite } from "./visitor";
 
 const shadow = Platform.select({ web: { boxShadow: "0 28px 56px rgba(0,0,0,0.45)" } as object, default: { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 28, shadowOffset: { width: 0, height: 18 } } });
 
@@ -24,50 +25,170 @@ function Frame({ source, w, rotate, style }: { source: number; w: number; rotate
 }
 
 /**
- * Hero in depth. Far: the drifting light of the site backdrop. Middle: "القرآن" as a vast,
- * faint plane. Near: two manuscript frames that rise faster than the page and cross the
- * Arabic. The original copy sits in front, readable from the first frame.
+ * Hero, as on al-raajih.replit.app: a centred column over charcoal with a faint slate
+ * light and a hairline down the middle; the eyebrow, "Nurturing / Quranic Heritage" in
+ * Playfair, the lede and one square button; then the institute's video in a framed card.
+ * Scroll-craft: the copy lifts away and fades while the video card rises over it.
  */
 export function LandingHero() {
-  const p = useSite();
   const { vw, vh } = useCraft();
-  const wide = vw >= 600;
-  const h = wide ? Math.max(620, Math.min(vh * 0.86, 780)) : Math.max(560, vh - 176);
-  const fw = wide ? 200 : 132;
+  const wide = vw >= 700;
+  const size = wide ? Math.min(96, Math.max(60, vw * 0.11)) : Math.min(58, Math.max(44, vw * 0.13));
+  const range = Math.max(560, vh * 0.8);
   return (
-    <View style={{ height: h, overflow: "visible" }}>
-      <Plane rate={0.35} range={h} pointerEvents="none" style={{ position: "absolute", top: wide ? 0 : 24, right: 4, left: 0, alignItems: "flex-end" }}>
-        <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 200 : 116, lineHeight: wide ? 300 : 190, color: p.light ? "rgba(27,34,38,0.07)" : "rgba(233,238,240,0.075)", writingDirection: "rtl" }}>القرآن</Text>
-      </Plane>
-      <Plane rate={-0.18} range={h} pointerEvents="none" style={{ position: "absolute", top: wide ? 60 : 30, right: wide ? 170 : 150 }}>
-        <Animated.View entering={FadeInDown.duration(900).delay(200)}>
-          <Frame source={images.covers.jazariyyah} w={fw * 0.82} rotate="-5deg" />
+    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", paddingTop: wide ? 64 : 40, paddingBottom: wide ? 72 : 52, paddingHorizontal: wide ? 40 : 16, alignItems: "center" }}>
+      <LinearGradient pointerEvents="none" colors={["rgba(169,189,200,0)", "rgba(169,189,200,0.075)", "rgba(169,189,200,0)"]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: "rgba(233,238,240,0.055)" }} />
+      <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
+        <Animated.View entering={FadeInDown.duration(600).delay(60)}>
+          <Pressable accessibilityRole="link" onPress={() => router.navigate("/roadmap")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ width: 27, height: 1, backgroundColor: "#9EB3BF" }} />
+            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: "#C5D0D5" }}>EXPLORE THE STUDY ROADMAP</Text>
+            <Feather name="arrow-right" size={12} color="#A9BDC8" />
+          </Pressable>
         </Animated.View>
-      </Plane>
-      <Plane rate={-0.42} range={h} pointerEvents="none" style={{ position: "absolute", top: wide ? 120 : 70, right: wide ? 44 : 22 }}>
-        <Animated.View entering={FadeInDown.duration(900).delay(320)}>
-          <Frame source={images.manuscript} w={fw} rotate="4deg" />
+        <Animated.View entering={FadeInDown.duration(800).delay(160)} style={{ marginTop: wide ? 30 : 24, alignItems: "center" }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: size, lineHeight: Math.round(size * 1.04), letterSpacing: -size * 0.052, color: HERO.text, textAlign: "center" }}>
+            Nurturing{"\n"}
+            <Text style={{ color: HERO.slate }}>Quranic Heritage</Text>
+          </Text>
         </Animated.View>
-      </Plane>
-      <Plane rate={0.1} fade={[0.25, 0.7]} range={h} style={{ position: "absolute", left: 22, right: 22, bottom: wide ? 56 : 36 }}>
-        <Animated.View entering={FadeInDown.duration(600).delay(60)} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <View style={{ width: 22, height: 1, backgroundColor: p.accent }} />
-          <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 2.2, textTransform: "uppercase", color: p.muted }}>Explore the study roadmap</Text>
-        </Animated.View>
-        <Animated.Text entering={FadeInDown.duration(700).delay(160)} style={{ fontFamily: fonts.display, fontSize: wide ? 76 : 48, lineHeight: wide ? 78 : 50, letterSpacing: wide ? -2.6 : -1.8, color: p.text, marginTop: 20 }}>
-          Nurturing
-        </Animated.Text>
-        <Animated.Text entering={FadeInDown.duration(700).delay(260)} style={{ fontFamily: fonts.displayItalic, fontSize: wide ? 76 : 48, lineHeight: wide ? 84 : 54, letterSpacing: wide ? -2.4 : -1.6, color: p.accent }}>
-          Quranic Heritage
-        </Animated.Text>
-        <Animated.Text entering={FadeInDown.duration(700).delay(360)} style={{ fontFamily: fonts.body, fontSize: 15.5, lineHeight: 24, color: p.muted, marginTop: 16, maxWidth: 360 }}>
+        <Animated.Text entering={FadeInDown.duration(700).delay(300)} style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 28 : 25, color: "#BBC4C9", textAlign: "center", maxWidth: 480, marginTop: 20 }}>
           Authentic Quranic education, where traditional systems meet modern learning methods.
         </Animated.Text>
-        <Animated.View entering={FadeInDown.duration(700).delay(460)} style={{ flexDirection: "row", gap: 10, marginTop: 26, maxWidth: 460 }}>
-          <ActionButton label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.9, paddingHorizontal: 14 }} />
-          <ActionButton label="Roadmap" kind="outline" icon={null} onPress={() => router.navigate("/roadmap")} style={{ flex: 1 }} />
+        <Animated.View entering={FadeInDown.duration(700).delay(420)} style={{ marginTop: 26 }}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.navigate("/contact")}
+            style={(({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ minHeight: 50, paddingHorizontal: 24, flexDirection: "row", alignItems: "center", gap: 22, borderWidth: 1, borderColor: "#D7E0E4", backgroundColor: hovered ? "transparent" : "#D7E0E4", transform: [{ translateY: hovered || pressed ? -2 : 0 }] })) as never}
+          >
+            {((st: { hovered?: boolean }) => { const hovered = st.hovered; return (
+              <>
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: 0.2, color: hovered ? HERO.text : "#1B2226" }}>Begin Your Journey</Text>
+                <Feather name="arrow-up-right" size={18} color={hovered ? HERO.text : "#1B2226"} />
+              </>
+            ); }) as unknown as React.ReactNode}
+          </Pressable>
         </Animated.View>
       </Plane>
+      <Plane rate={-0.08} range={range} style={{ width: "100%", maxWidth: 980, marginTop: wide ? 46 : 36 }}>
+        <Animated.View entering={FadeInDown.duration(850).delay(260)} style={[{ padding: wide ? 13 : 9, borderWidth: 1, borderColor: "rgba(207,220,226,0.19)", borderTopColor: "rgba(207,220,226,0.42)", backgroundColor: "#1E2529" }, shadow]}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: 2, marginBottom: 11 }}>
+            <View style={{ width: 25, height: 1, backgroundColor: "#A9BDC8" }} />
+            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#C4CFD4" }}>A NOTE FROM THE INSTITUTE</Text>
+          </View>
+          <View style={{ backgroundColor: "#242C30", borderWidth: 1, borderColor: "rgba(225,233,237,0.18)" }}>
+            <YouTube square id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
+          </View>
+        </Animated.View>
+      </Plane>
+    </View>
+  );
+}
+
+/** The £10 private lessons offer, framed like the video card so the two read as a pair. */
+/** The £10 private lessons offer as a standalone curved card, placed after the study routes. */
+export function PrivateLessons() {
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const { p, onLayout } = useArrival();
+  return (
+    <View onLayout={onLayout} style={{ paddingHorizontal: wide ? 32 : 18, paddingBottom: wide ? 72 : 52 }}>
+      <Arrive p={p} at={0} lift={36}>
+        <PrivateFrame wide={wide} />
+      </Arrive>
+    </View>
+  );
+}
+
+function PrivateFrame({ wide }: { wide: boolean }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`Private lessons, ${PRIVATE_LESSON_PRICE} per session`}
+      onPress={() => router.push("/private-lessons")}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ borderRadius: wide ? 32 : 28, overflow: "hidden", backgroundColor: "#D7E0E4", transform: [{ translateY: hovered || pressed ? -3 : 0 }], ...Platform.select({ web: { boxShadow: hovered ? "0 26px 60px rgba(0,0,0,0.38)" : "0 18px 44px rgba(0,0,0,0.28)", transition: "transform .25s ease, box-shadow .25s ease" } as object, default: { shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 24, shadowOffset: { width: 0, height: 14 } } }) }) as never}
+    >
+      {/* Soft curved arcs in the corner, echoing a mihrab, for depth without imagery. */}
+      <View pointerEvents="none" style={{ position: "absolute", width: wide ? 420 : 300, height: wide ? 420 : 300, borderRadius: 999, borderWidth: 1, borderColor: "rgba(27,34,38,0.09)", right: wide ? -170 : -150, top: wide ? -200 : -170 }} />
+      <View pointerEvents="none" style={{ position: "absolute", width: wide ? 300 : 210, height: wide ? 300 : 210, borderRadius: 999, borderWidth: 1, borderColor: "rgba(27,34,38,0.07)", right: wide ? -110 : -105, top: wide ? -120 : -100 }} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: wide ? 34 : 22, paddingTop: wide ? 28 : 22 }}>
+        <View style={{ width: 22, height: 1, backgroundColor: "#455D6B" }} />
+        <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#455D6B" }}>ONE-TO-ONE</Text>
+      </View>
+      <View style={{ padding: wide ? 34 : 22, paddingTop: wide ? 14 : 12, flexDirection: wide ? "row" : "column", gap: wide ? 28 : 14, alignItems: wide ? "center" : "stretch" }}>
+        <View style={{ flex: wide ? 1 : undefined, gap: 8 }}>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 30, lineHeight: wide ? 44 : 34, letterSpacing: wide ? -1.6 : -1, color: "#1B2226" }}>Private lessons</Text>
+            {wide ? null : <Price />}
+          </View>
+          <Text style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14.5, lineHeight: wide ? 25 : 22, color: "rgba(27,34,38,0.72)", maxWidth: 380 }}>Qur’an, tajwid, hifz or Arabic with an institute teacher, at times that suit you.</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
+            <View style={{ flexDirection: "row" }}>
+              {teachers.slice(0, 4).map((t, i) => (
+                <Image key={t.name} source={t.image} style={{ width: 32, height: 32, borderRadius: 16, marginLeft: i ? -8 : 0, borderWidth: 2, borderColor: "#D7E0E4" }} contentFit="cover" />
+              ))}
+            </View>
+            {wide ? null : <SeeHow />}
+          </View>
+        </View>
+        {wide ? (
+          <View style={{ alignItems: "flex-end", gap: 18, paddingLeft: 28, borderLeftWidth: 1, borderLeftColor: "rgba(27,34,38,0.14)", alignSelf: "stretch", justifyContent: "space-between" }}>
+            <Price big />
+            <SeeHow />
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+function Price({ big }: { big?: boolean }) {
+  return (
+    <View style={{ alignItems: "flex-end" }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: big ? 64 : 38, lineHeight: big ? 68 : 42, letterSpacing: big ? -2.4 : -1.2, color: "#1B2226" }}>{PRIVATE_LESSON_PRICE}</Text>
+      <Text style={{ fontFamily: fonts.mono, fontSize: 9, letterSpacing: 1.4, color: "rgba(27,34,38,0.6)" }}>PER SESSION</Text>
+    </View>
+  );
+}
+
+function SeeHow() {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, borderBottomWidth: 1, borderBottomColor: "#1B2226", paddingBottom: 3 }}>
+      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1B2226" }}>See how it works</Text>
+      <Feather name="arrow-right" size={16} color="#1B2226" />
+    </View>
+  );
+}
+
+const HERO = { bg: "#111518", text: "#E9EEF0", slate: "#ADBFCA" } as const;
+
+/** Section opening used across the landing page: "0N  LABEL" in mono, then a Playfair title. */
+export function CraftHead({ n, label, lead, em, link, onLink, tone = "dark", style }: { n: string; label: string; lead: string; em?: string; link?: string; onLink?: () => void; tone?: "dark" | "pale"; style?: object }) {
+  const p = useSite();
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const ink = tone === "pale" ? PALE.ink : p.text;
+  const mute = tone === "pale" ? PALE.label : p.muted;
+  const accent = tone === "pale" ? PALE.slate : p.accent;
+  return (
+    <View style={[{ paddingHorizontal: wide ? 32 : 18, gap: wide ? 12 : 8 }, style]}>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: accent }}>{n}</Text>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: mute }}>{label}</Text>
+      </View>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
+        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: wide ? 56 : 36, lineHeight: wide ? 62 : 41, letterSpacing: wide ? -2.8 : -1.7, color: ink }}>
+          {lead}
+          {em ? <Text style={{ color: accent }}>{em}</Text> : null}
+        </Text>
+        {link && onLink ? (
+          <Pressable accessibilityRole="link" onPress={onLink} hitSlop={10} style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: wide ? 12 : 6, borderBottomWidth: 1, borderBottomColor: mute }}>
+            <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color: ink }}>{link}</Text>
+            <Feather name="arrow-right" size={13} color={ink} />
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -82,7 +203,7 @@ const courseLine: Record<string, string> = {
 export function CoursePan() {
   const p = useSite();
   const { vw, vh } = useCraft();
-  const stageH = Math.min(vh, 760);
+  const stageH = Math.min(vw >= 700 ? vh - 70 : vh - 150, 760);
   return (
     <Pinned span={2.3} height={stageH}>
       {(progress, still) => <CourseStage progress={progress} still={still} vw={vw} p={p} />}
@@ -95,19 +216,9 @@ function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>
   const gap = 14;
   const travel = Math.max(0, publicCourses.length * (card + gap) - gap + 44 - vw);
   const rail = useAnimatedStyle(() => ({ transform: [{ translateX: -interpolate(progress.value, [0.1, 0.9], [0, travel], Extrapolation.CLAMP) }] }));
-  const head = (
-    <View style={{ paddingHorizontal: 22, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 44, letterSpacing: -1, color: p.text }}>
-        Our <Text style={{ fontFamily: fonts.displayItalic, color: p.accent }}>courses.</Text>
-      </Text>
-      <Pressable accessibilityRole="link" onPress={() => router.navigate("/courses")} style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingBottom: 6 }}>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 13.5, color: p.muted }}>See all</Text>
-        <Feather name="chevron-right" size={15} color={p.muted} />
-      </Pressable>
-    </View>
-  );
+  const head = <CraftHead n="01" label="THE COURSE LIBRARY" lead="Our " em="courses." link="ALL COURSES" onLink={() => router.navigate("/courses")} />;
   const cards = publicCourses.map((c) => (
-    <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={`${c.title} with ${c.teacher}`} onPress={() => router.push(`/course/${c.id}`)} style={{ width: still ? undefined : card, height: still ? 300 : card * 1.05, maxHeight: 440, borderRadius: 22, overflow: "hidden", backgroundColor: "#1B2226" }}>
+    <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={`${c.title} with ${c.teacher}`} onPress={() => router.push(`/course/${c.id}`)} style={{ width: still ? undefined : card, height: still ? 300 : card * 1.05, maxHeight: 440, borderRadius: 18, overflow: "hidden", backgroundColor: "#1B2226" }}>
       <Image source={images.covers[c.id]} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(14,18,21,0.25)" }]} />
       <LinearGradient colors={["rgba(14,18,21,0)", "rgba(14,18,21,0.92)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%" }} />
@@ -126,6 +237,295 @@ function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>
     <View style={{ flex: 1, justifyContent: "center", gap: 28 }}>
       {head}
       <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: 22 }, rail]}>{cards}</Animated.View>
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- Scholars */
+
+const PALE = { bg: "#E0E0E0", card: "#F4F4F4", line: "rgba(27,27,27,0.08)", ink: "#1E1E1E", body: "#5A5D60", label: "#6E7378", slate: "#455D6B" } as const;
+
+/** One-shot 0→1 progress that starts when the section first scrolls into view. */
+function useArrival() {
+  const { y, vh, still } = useCraft();
+  const top = useSharedValue(-1);
+  const p = useSharedValue(still ? 1 : 0);
+  useAnimatedReaction(
+    () => top.value >= 0 && y.value + vh * 0.85 > top.value,
+    (seen) => {
+      if (seen && p.value === 0) p.value = withTiming(1, { duration: 1700, easing: Easing.out(Easing.cubic) });
+    },
+  );
+  return { p, onLayout: (e: { nativeEvent: { layout: { y: number } } }) => (top.value = e.nativeEvent.layout.y) };
+}
+
+/** A piece of the section that lifts in at its own moment in the arrival (`at` 0–1). */
+function Arrive({ p, at, lift = 26, children, style }: { p: SharedValue<number>; at: number; lift?: number; children: React.ReactNode; style?: object }) {
+  const a = useAnimatedStyle(() => {
+    const t = interpolate(p.value, [at, Math.min(1, at + 0.45)], [0, 1], Extrapolation.CLAMP);
+    return { opacity: t, transform: [{ translateY: (1 - t) * lift }] };
+  });
+  return <Animated.View style={[style, a]}>{children}</Animated.View>;
+}
+
+/** Photo that settles from a slight zoom while its card arrives. */
+function Settle({ p, at, source, position = "top" }: { p: SharedValue<number>; at: number; source: number; position?: "top" | "center" }) {
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(p.value, [at, Math.min(1, at + 0.6)], [1.12, 1], Extrapolation.CLAMP) }] }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, a]}>
+      <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={position} transition={250} />
+    </Animated.View>
+  );
+}
+
+function Field({ s, color }: { s: (typeof scholars)[number]; color: string }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color }}>{s.index}</Text>
+      <View style={{ width: 20, height: 1, backgroundColor: color }} />
+      <Text numberOfLines={1} style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color, flexShrink: 1 }}>{s.field}</Text>
+    </View>
+  );
+}
+
+/**
+ * "Endorsed by leading scholars", as on al-raajih.replit.app: a pale band, a large
+ * featured portrait with its text laid over a dark fade, and two side cards (portrait
+ * left, details right). On arrival the heading, then each card, lift in one after the
+ * other while the portraits settle from a slight zoom.
+ */
+function ScholarsGrid() {
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const { p, onLayout } = useArrival();
+  const [lead, ...rest] = scholars;
+  const pad = wide ? 32 : 18;
+  const go = () => router.push("/about");
+  return (
+    <View onLayout={onLayout} style={{ backgroundColor: PALE.bg, paddingHorizontal: pad, paddingTop: wide ? 64 : 48, paddingBottom: wide ? 72 : 52 }}>
+      <Arrive p={p} at={0}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.slate }}>01</Text>
+          <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.label }}>KNOWLEDGE & TRANSMISSION</Text>
+        </View>
+        <Text style={{ fontFamily: fonts.display, fontSize: wide ? 64 : 40, lineHeight: wide ? 70 : 46, letterSpacing: wide ? -3.2 : -1.9, color: PALE.ink, marginTop: 14 }}>
+          Endorsed by leading scholars<Text style={{ color: PALE.slate }}>.</Text>
+        </Text>
+      </Arrive>
+      <View style={{ flexDirection: wide ? "row" : "column", gap: wide ? 14 : 12, marginTop: wide ? 30 : 24 }}>
+        <Arrive p={p} at={0.12} lift={40} style={{ flex: wide ? 1 : undefined }}>
+          <Pressable accessibilityRole="link" accessibilityLabel={`${lead.name}, ${lead.field}`} onPress={go} style={{ height: wide ? 560 : 460, borderRadius: 4, overflow: "hidden", backgroundColor: "#2A2C2E" }}>
+            <Settle p={p} at={0.12} source={lead.image} />
+            <LinearGradient colors={["rgba(20,20,20,0)", "rgba(20,20,20,0.55)", "rgba(20,20,20,0.94)"]} locations={[0.42, 0.68, 1]} style={StyleSheet.absoluteFill} />
+            <View style={{ position: "absolute", left: wide ? 32 : 20, right: wide ? 32 : 20, bottom: wide ? 32 : 22, gap: 10 }}>
+              <Field s={lead} color="rgba(244,244,244,0.82)" />
+              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 32 : 30, lineHeight: wide ? 37 : 35, letterSpacing: -0.8, color: "#F4F4F4", marginTop: 4 }}>{lead.name}</Text>
+              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 20 : 18, lineHeight: wide ? 34 : 30, color: "rgba(244,244,244,0.85)", writingDirection: "rtl", alignSelf: "flex-start" }}>{lead.arabic}</Text>
+              <Text numberOfLines={4} style={{ fontFamily: fonts.body, fontSize: 14, lineHeight: 21, color: "rgba(244,244,244,0.82)", maxWidth: 440 }}>{lead.description}</Text>
+            </View>
+          </Pressable>
+        </Arrive>
+        <View style={{ flex: wide ? 1 : undefined, gap: wide ? 14 : 12 }}>
+          {rest.map((s, i) => (
+            <Arrive key={s.index} p={p} at={0.28 + i * 0.14} lift={40} style={{ flex: wide ? 1 : undefined }}>
+              <Pressable accessibilityRole="link" accessibilityLabel={`${s.name}, ${s.field}`} onPress={go} style={(({ hovered }: { hovered?: boolean }) => ({ flex: 1, flexDirection: "row", gap: 14, padding: 12, borderRadius: 4, backgroundColor: PALE.card, borderWidth: 1, borderColor: hovered ? "rgba(27,27,27,0.2)" : PALE.line })) as never}>
+                <View style={{ width: wide ? 104 : 104, alignSelf: "stretch", minHeight: 150, overflow: "hidden", backgroundColor: "#DADADA" }}>
+                  <Settle p={p} at={0.28 + i * 0.14} source={s.image} />
+                </View>
+                <View style={{ flex: 1, gap: 8, paddingVertical: 2 }}>
+                  <Field s={s} color={PALE.label} />
+                  <Text style={{ fontFamily: fonts.display, fontSize: 21, lineHeight: 26, letterSpacing: -0.5, color: PALE.ink }}>{s.name}</Text>
+                  <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 16 : 15, lineHeight: wide ? 28 : 26, color: PALE.body, writingDirection: "rtl", alignSelf: "flex-start" }}>{s.arabic}</Text>
+                  <Text numberOfLines={wide ? 6 : 4} style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 19, color: PALE.body }}>{s.description}</Text>
+                  {i === rest.length - 1 ? (
+                    <View style={{ flex: 1, justifyContent: "flex-end", alignItems: "flex-end", marginTop: 6 }}>
+                      <View style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: "rgba(27,27,27,0.4)", alignItems: "center", justifyContent: "center" }}>
+                        <Feather name="arrow-up-right" size={16} color={PALE.ink} />
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
+              </Pressable>
+            </Arrive>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/* Scroll-driven showcase ------------------------------------------------------ */
+
+const N = scholars.length;
+const seg = 1 / N;
+/** Window of the pinned travel in which scholar `i` is on stage (the first shows from the start, the last holds). */
+const win = (i: number): [number, number | undefined] => [i === 0 ? -0.1 : i * seg, i === N - 1 ? undefined : (i + 1) * seg + 0.04];
+
+function Portrait({ p, i, source }: { p: SharedValue<number>; i: number; source: number }) {
+  const [from, to] = win(i);
+  const a = useAnimatedStyle(() => {
+    const v = p.value;
+    const fadeIn = interpolate(v, [from, from + 0.1], [0, 1], Extrapolation.CLAMP);
+    const fadeOut = to === undefined ? 1 : interpolate(v, [to - 0.1, to], [1, 0], Extrapolation.CLAMP);
+    const local = interpolate(v, [Math.max(0, from), to ?? 1], [0, 1], Extrapolation.CLAMP);
+    return { opacity: Math.min(fadeIn, fadeOut), transform: [{ scale: 1.1 - local * 0.1 }] };
+  });
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, a]}>
+      <Image source={source} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" transition={250} />
+    </Animated.View>
+  );
+}
+
+function Thumb({ p, i, source, onPress }: { p: SharedValue<number>; i: number; source: number; onPress: () => void }) {
+  const a = useAnimatedStyle(() => {
+    const at = Math.min(N - 1, Math.max(0, p.value * N - 0.0001));
+    const on = Math.max(0, 1 - Math.abs(Math.floor(at) - i));
+    return { opacity: 0.4 + on * 0.6, borderColor: on ? PALE.ink : "transparent" };
+  });
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={scholars[i].name} onPress={onPress}>
+      <Animated.View style={[{ width: 40, height: 48, borderRadius: 12, borderWidth: 1.5, padding: 2 }, a]}>
+        <Image source={source} style={{ flex: 1, borderRadius: 9 }} contentFit="cover" contentPosition="top" />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+function Rail({ p }: { p: SharedValue<number> }) {
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: Math.max(0.02, p.value) }] }));
+  return (
+    <View style={{ flex: 1, height: 1, backgroundColor: "rgba(27,27,27,0.14)", overflow: "hidden" }}>
+      <Animated.View style={[{ height: 1, width: "100%", backgroundColor: PALE.ink, transformOrigin: "left" } as object, fill]} />
+    </View>
+  );
+}
+
+/**
+ * "Endorsed by leading scholars": the band holds still while the visitor scrolls, and
+ * each scholar takes the stage in turn. Portraits cross-fade and settle from a slight
+ * zoom, their details rise in beside them, and a rail and thumbnails track the place.
+ */
+export function ScholarsSection() {
+  const { vw, vh, still } = useCraft();
+  if (still) return <ScholarsGrid />;
+  const wide = vw >= 700;
+  // Fit the stage between the brand bar and the tab bar so the rail and thumbnails stay in view.
+  const stageH = Math.min(wide ? vh - 70 : vh - 150, 860);
+  return (
+    <Pinned span={N * 0.85 + 0.5} height={stageH} style={{ backgroundColor: PALE.bg }}>
+      {(p) => <ScholarStage p={p} wide={wide} stageH={stageH} />}
+    </Pinned>
+  );
+}
+
+function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boolean; stageH: number }) {
+  const pad = wide ? 32 : 18;
+  const { vw } = useCraft();
+  // Modest, rounded portrait: about a third of the column on wide screens, under half the width on phones.
+  const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(200, Math.min(vw * 0.5, stageH * 0.26));
+  const go = () => router.push("/about");
+  const head = <CraftHead n="03" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" style={{ paddingHorizontal: 0 }} />;
+  const portrait = (
+    <Pressable accessibilityRole="link" accessibilityLabel="Our scholars" onPress={go} style={{ width: portraitW, height: portraitW * 1.22, borderRadius: wide ? 26 : 22, overflow: "hidden", backgroundColor: "#CFCFCF", borderWidth: 6, borderColor: "#F4F4F4", ...Platform.select({ web: { boxShadow: "0 18px 40px rgba(27,27,27,0.14)" } as object, default: { shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } } }) }}>
+      {scholars.map((s, i) => <Portrait key={s.index} p={p} i={i} source={s.image} />)}
+      <LinearGradient pointerEvents="none" colors={["rgba(20,20,20,0)", "rgba(20,20,20,0.35)"]} locations={[0.7, 1]} style={StyleSheet.absoluteFill} />
+    </Pressable>
+  );
+  const details = (
+    <View style={{ flex: 1 }}>
+      {scholars.map((s, i) => {
+        const [from, to] = win(i);
+        return (
+          <Cue key={s.index} progress={p} from={from} to={to} lift={26} style={StyleSheet.absoluteFill}>
+            <View style={{ flex: 1, justifyContent: wide ? "center" : "flex-start", gap: wide ? 14 : 8, paddingTop: wide ? 0 : 2 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.slate }}>{s.index}</Text>
+                <View style={{ width: 24, height: 1, backgroundColor: PALE.label }} />
+                <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.label }}>{s.field}</Text>
+              </View>
+              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 28, lineHeight: wide ? 46 : 33, letterSpacing: wide ? -1.4 : -0.8, color: PALE.ink }}>{s.name}</Text>
+              <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 21 : 17, lineHeight: wide ? 36 : 30, color: PALE.body, writingDirection: "rtl", alignSelf: "flex-start" }}>{s.arabic}</Text>
+              <Text numberOfLines={wide ? 6 : 4} style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 24 : 20.5, color: PALE.body, maxWidth: 420 }}>{s.description}</Text>
+            </View>
+          </Cue>
+        );
+      })}
+    </View>
+  );
+  const footer = (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {scholars.map((s, i) => <Thumb key={s.index} p={p} i={i} source={s.image} onPress={go} />)}
+      </View>
+      <Rail p={p} />
+      <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color: PALE.label }}>SCROLL · 01—0{N}</Text>
+    </View>
+  );
+  return (
+    <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 34, paddingBottom: wide ? 40 : 26, gap: wide ? 28 : 18 }}>
+      {head}
+      {wide ? (
+        <View style={{ flex: 1, flexDirection: "row", gap: 40, alignItems: "center" }}>
+          {portrait}
+          {details}
+        </View>
+      ) : (
+        <View style={{ flex: 1, gap: 20 }}>
+          {portrait}
+          {details}
+        </View>
+      )}
+      {footer}
+    </View>
+  );
+}
+
+/* ---------------------------------------------------------------- Study routes */
+
+const ROUTES = [
+  { n: "07", unit: "STAGES", name: "The Qur’an", arabic: "القرآن", detail: "From Qaaidah Essentials to the complete Ijazah programme.", path: "quran" },
+  { n: "03", unit: "STAGES", name: "Arabic", arabic: "العربية", detail: "From foundational essentials to advanced study.", path: "arabic" },
+] as const;
+
+/** "Choose your study route": editorial rows on hairlines, each lifting in as the section arrives. */
+export function RoutesSection() {
+  const p = useSite();
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const { p: arrive, onLayout } = useArrival();
+  return (
+    <View onLayout={onLayout} style={{ paddingVertical: wide ? 72 : 52 }}>
+      <Arrive p={arrive} at={0}>
+        <CraftHead n="02" label="STUDY ROADMAPS" lead="Choose your " em="study route." link="ROADMAP" onLink={() => router.navigate("/roadmap")} />
+      </Arrive>
+      <View style={{ marginTop: wide ? 34 : 24, paddingHorizontal: wide ? 32 : 18 }}>
+        {ROUTES.map((r, i) => (
+          <Arrive key={r.path} p={arrive} at={0.15 + i * 0.15}>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${r.name} roadmap, ${r.n} stages`}
+              onPress={() => router.navigate({ pathname: "/roadmap", params: { path: r.path } })}
+              style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 16, paddingVertical: wide ? 28 : 22, borderTopWidth: 1, borderBottomWidth: i === ROUTES.length - 1 ? 1 : 0, borderColor: p.line, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
+            >
+              <View style={{ width: wide ? 96 : 62 }}>
+                <Text style={{ fontFamily: fonts.display, fontSize: wide ? 44 : 32, lineHeight: wide ? 48 : 36, letterSpacing: -1.2, color: p.accent }}>{r.n}</Text>
+                <Text style={{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1.4, color: p.muted }}>{r.unit}</Text>
+              </View>
+              <View style={{ flex: 1, gap: 6 }}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                  <Text style={{ fontFamily: fonts.display, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31, letterSpacing: -0.9, color: p.text }}>{r.name}</Text>
+                  <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 24 : 19, lineHeight: wide ? 40 : 32, color: p.muted, writingDirection: "rtl" }}>{r.arabic}</Text>
+                </View>
+                <Text style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 23 : 20, color: p.muted }}>{r.detail}</Text>
+              </View>
+              <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: p.line, alignItems: "center", justifyContent: "center" }}>
+                <Feather name="arrow-up-right" size={16} color={p.text} />
+              </View>
+            </Pressable>
+          </Arrive>
+        ))}
+      </View>
     </View>
   );
 }

@@ -2,7 +2,7 @@
  * Al-Raajih design tokens: "Charcoal & Slate", the institute website's palette.
  *
  * One look across the whole app: charcoal (dark) or pale grey (light) surfaces,
- * frosted glass, slate-blue accents, and a per-course colour for course screens.
+ * solid flat panels (no glass), slate-blue accents, and a per-course colour for course screens.
  *
  * Several names (gold, brass, forest...) are historic; they now resolve to the
  * charcoal and slate palette so older screens follow the new look.
@@ -62,10 +62,10 @@ const night: ThemeColors = {
   bg: palette.ink,
   /** Opaque panel colour for sheets and bars that must not show the background through. */
   solid: "#14191C",
-  surface: "rgba(255,255,255,0.05)",
-  raised: "rgba(255,255,255,0.08)",
-  elevated: "rgba(255,255,255,0.12)",
-  sunken: "rgba(0,0,0,0.28)",
+  surface: "#171C1F",
+  raised: "#1D2327",
+  elevated: "#242B30",
+  sunken: "#0A0D0F",
   line: "rgba(233,238,240,0.11)",
   lineStrong: "rgba(233,238,240,0.19)",
   text: palette.ivory,
@@ -81,20 +81,20 @@ const night: ThemeColors = {
   statusBar: "light",
   scheme: "dark",
   blur: "dark",
-  glassFallback: "rgba(26,31,35,0.95)",
-  bar: "rgba(14,18,21,0.55)",
-  barFallback: "rgba(20,25,28,0.96)",
-  sheen: "rgba(255,255,255,0.08)",
+  glassFallback: "#171C1F",
+  bar: "#0E1215",
+  barFallback: "#0E1215",
+  sheen: "rgba(255,255,255,0)",
   shadow: "rgba(0,0,0,0.5)",
-  gradient: ["#E6ECEF", "#D0DBE0", "#B3C3CB"],
+  gradient: ["#D7E0E4", "#D7E0E4", "#D7E0E4"],
 };
 
 /** Light scheme: the website's pale grey with charcoal ink and slate accents. */
 const day: ThemeColors = {
   bg: "#E9EDEF",
   solid: "#F6F8F9",
-  surface: "rgba(255,255,255,0.55)",
-  raised: "rgba(255,255,255,0.85)",
+  surface: "#F4F6F7",
+  raised: "#FAFBFB",
   elevated: "#FFFFFF",
   sunken: "rgba(27,34,38,0.05)",
   line: "rgba(27,34,38,0.10)",
@@ -112,12 +112,12 @@ const day: ThemeColors = {
   statusBar: "dark",
   scheme: "light",
   blur: "light",
-  glassFallback: "rgba(246,248,249,0.96)",
-  bar: "rgba(240,243,245,0.72)",
-  barFallback: "rgba(240,243,245,0.98)",
-  sheen: "rgba(255,255,255,0.55)",
+  glassFallback: "#F4F6F7",
+  bar: "#E9EDEF",
+  barFallback: "#E9EDEF",
+  sheen: "rgba(255,255,255,0)",
   shadow: "rgba(27,34,38,0.12)",
-  gradient: ["#2C373D", "#1F272B", "#161C1F"],
+  gradient: ["#1B2226", "#1B2226", "#1B2226"],
 };
 
 export const tones: Record<Tone, ThemeColors> = {

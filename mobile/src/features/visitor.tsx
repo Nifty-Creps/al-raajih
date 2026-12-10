@@ -45,14 +45,14 @@ export type SitePalette = {
 export function useSite(): SitePalette {
   const light = useColors().scheme === "light";
   return light
-    ? { light, bg: "#E9EDEF", card: "rgba(255,255,255,0.5)", cardHi: "rgba(255,255,255,0.6)", line: "rgba(255,255,255,0.85)", solid: "rgba(255,255,255,0.92)", sheen: "rgba(255,255,255,0.65)", text: "#1B2226", muted: "#5F6A70", accent: "#455D6B", action: "#1B2226", onAction: "#F3F5F6" }
-    : { light, bg: "#0E1215", card: "rgba(32,39,44,0.42)", cardHi: "rgba(40,48,54,0.5)", line: "rgba(233,238,240,0.13)", solid: "rgba(26,31,35,0.95)", sheen: "rgba(255,255,255,0.08)", text: "#E9EEF0", muted: "#97A2A8", accent: "#ADBFCA", action: "#D7E0E4", onAction: "#1B2226" };
+    ? { light, bg: "#E9EDEF", card: "#F4F6F7", cardHi: "#FAFBFB", line: "rgba(27,34,38,0.10)", solid: "#F4F6F7", sheen: "rgba(255,255,255,0)", text: "#1B2226", muted: "#5F6A70", accent: "#455D6B", action: "#1B2226", onAction: "#F3F5F6" }
+    : { light, bg: "#0E1215", card: "#171C1F", cardHi: "#1D2327", line: "rgba(233,238,240,0.13)", solid: "#171C1F", sheen: "rgba(255,255,255,0)", text: "#E9EEF0", muted: "#97A2A8", accent: "#ADBFCA", action: "#D7E0E4", onAction: "#1B2226" };
 }
 
 /* ------------------------------------------------------------- Glass */
 
-/** Live blur only in the iOS app; in browsers backdrop-filter makes phone scrolling stutter. */
-const canBlur = Platform.OS === "ios";
+/** No frosted glass: solid panels like the original site. */
+const canBlur = false;
 
 /** Frosted layer: drop it in as the first child of a rounded card with overflow hidden. */
 export function GlassFill() {
@@ -81,27 +81,10 @@ function Orb({ color, size, x, y, dx, dy, duration, opacity }: { color: string; 
   );
 }
 
-/** Soft, slowly drifting light behind the glass. */
+/** Plain page colour behind the content, as on the original site. */
 export function SiteBackdrop() {
   const p = useSite();
-  const W = Math.min(screenWidth, 820);
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: p.bg, overflow: "hidden" }]}>
-      {p.light ? (
-        <>
-          <Orb color="#9FB6C4" size={W * 1.3} x={-W * 0.55} y={-W * 0.35} dx={40} dy={30} duration={14000} opacity={0.75} />
-          <Orb color="#E7D7BC" size={W * 1.1} x={W * 0.35} y={W * 0.55} dx={-50} dy={40} duration={17000} opacity={0.7} />
-          <Orb color="#B9CBD4" size={W * 1.2} x={-W * 0.3} y={W * 1.4} dx={60} dy={-40} duration={19000} opacity={0.6} />
-        </>
-      ) : (
-        <>
-          <Orb color="#4C6877" size={W * 1.3} x={-W * 0.55} y={-W * 0.35} dx={40} dy={30} duration={14000} opacity={0.55} />
-          <Orb color="#6D5E45" size={W * 1.1} x={W * 0.35} y={W * 0.6} dx={-50} dy={40} duration={17000} opacity={0.35} />
-          <Orb color="#36505D" size={W * 1.2} x={-W * 0.3} y={W * 1.4} dx={60} dy={-40} duration={19000} opacity={0.5} />
-        </>
-      )}
-    </View>
-  );
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: p.bg }]} />;
 }
 
 /* ------------------------------------------------------------- Scroll reveal */
@@ -386,7 +369,7 @@ export function NoteCard() {
 
 export function ClosingCard() {
   return (
-    <View style={{ marginHorizontal: PAD, borderRadius: 26, backgroundColor: "#1B1B1B", padding: 24, paddingTop: 30, overflow: "hidden", gap: 18 }}>
+    <View style={{ marginHorizontal: PAD, borderRadius: 18, backgroundColor: "#1B1B1B", borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", padding: 24, paddingTop: 30, overflow: "hidden", gap: 18 }}>
       <View pointerEvents="none" style={{ position: "absolute", width: 360, height: 360, borderRadius: 180, borderWidth: 1, borderColor: "rgba(233,238,240,0.1)", right: -200, top: -150 }} />
       <View pointerEvents="none" style={{ position: "absolute", width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", right: -150, top: -60 }} />
       <Text style={mono("#8D969B", 9)}>
@@ -397,11 +380,11 @@ export function ClosingCard() {
         The next step{"\n"}starts <Text style={{ color: "#B3C6D1" }}>here.</Text>
       </Text>
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <PressCard label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.4, height: 48, borderRadius: 14, backgroundColor: "#F3F3F3", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
+        <PressCard label="Begin your journey" onPress={() => router.navigate("/contact")} style={{ flex: 1.4, height: 50, borderRadius: 2, backgroundColor: "#D7E0E4", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1B2226" }}>Begin your journey</Text>
           <Feather name="arrow-up-right" size={16} color="#1B2226" />
         </PressCard>
-        <PressCard label="Learner portal" onPress={() => router.navigate("/portal")} style={{ flex: 1, height: 48, borderRadius: 14, borderWidth: 1, borderColor: "rgba(243,243,243,0.25)", alignItems: "center", justifyContent: "center" }}>
+        <PressCard label="Learner portal" onPress={() => router.navigate("/portal")} style={{ flex: 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#F3F3F3" }}>Learner portal</Text>
         </PressCard>
       </View>

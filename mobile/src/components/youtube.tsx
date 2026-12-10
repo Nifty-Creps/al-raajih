@@ -7,11 +7,11 @@ import { radius } from "@/theme";
 import { Txt } from "./ui";
 
 /** Tap-to-play YouTube player: a poster first, the embed only once the learner asks for it. */
-export function YouTube({ id, title, autoplay = false }: { id: string; title: string; autoplay?: boolean }) {
+export function YouTube({ id, title, autoplay = false, square }: { id: string; title: string; autoplay?: boolean; square?: boolean }) {
   const [playing, setPlaying] = useState(autoplay);
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#000;height:100%}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head><body><iframe src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0&modestbranding=1&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${title.replace(/"/g, "&quot;")}"></iframe></body></html>`;
   return (
-    <View style={{ aspectRatio: 16 / 9, borderRadius: radius.lg, overflow: "hidden", backgroundColor: "#000" }}>
+    <View style={{ aspectRatio: 16 / 9, borderRadius: square ? 0 : radius.lg, overflow: "hidden", backgroundColor: "#000" }}>
       {playing ? (
         <WebView
           source={{ html, baseUrl: "https://www.al-raajih.com" }}
