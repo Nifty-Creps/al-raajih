@@ -35,7 +35,7 @@ function Arrow({ label, onPress, solid, color, fill }: { label: string; onPress:
       style={({ pressed }) => ({
         height: 52,
         paddingHorizontal: 22,
-        borderRadius: 26,
+        borderRadius: 3,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
@@ -193,7 +193,7 @@ function CourseIndex() {
               <Text style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: 20, color: p.muted }}>{c.teacher} · {courseStatus[c.id]}</Text>
             </View>
             {wide && c.arabic ? <Text style={{ fontFamily: fonts.arabic, fontSize: 26, lineHeight: 44, color: p.muted, writingDirection: "rtl" }}>{c.arabic}</Text> : null}
-            <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: line, alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 44, height: 44, borderRadius: 3, borderWidth: 1, borderColor: line, alignItems: "center", justifyContent: "center" }}>
               <Feather name="arrow-up-right" size={18} color={p.text} />
             </View>
           </Pressable>
@@ -212,7 +212,7 @@ function Private() {
   const soft = p.light ? "rgba(243,245,246,0.72)" : "rgba(27,34,38,0.68)";
   return (
     <Appear style={{ marginHorizontal: PAD }}>
-      <Pressable accessibilityRole="link" accessibilityLabel={`Private lessons, ${PRIVATE_LESSON_PRICE} per session`} onPress={() => router.push("/private-lessons")} style={{ borderRadius: 28, backgroundColor: p.action, padding: wide ? 40 : 26, overflow: "hidden" }}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`Private lessons, ${PRIVATE_LESSON_PRICE} per session`} onPress={() => router.push("/private-lessons")} style={{ borderRadius: 4, backgroundColor: p.action, padding: wide ? 40 : 26, overflow: "hidden" }}>
         <Label color={soft}>One-to-one</Label>
         <View style={{ flexDirection: wide ? "row" : "column", justifyContent: "space-between", alignItems: wide ? "flex-end" : "flex-start", gap: 18, marginTop: 18 }}>
           <View style={{ gap: 10, maxWidth: 380 }}>
@@ -321,7 +321,7 @@ function Note() {
   return (
     <Appear style={{ paddingHorizontal: PAD, gap: 16 }}>
       <Label color={p.muted}>A note from the institute</Label>
-      <View style={{ borderRadius: 18, overflow: "hidden" }}>
+      <View style={{ borderRadius: 4, overflow: "hidden" }}>
         <YouTube id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
       </View>
     </Appear>

@@ -1,5 +1,4 @@
 import { Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
 import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
@@ -122,16 +121,9 @@ function BottomBar({ state, descriptors, emitter, navigateToTab, insets }: Botto
   const light = c.scheme === "light";
   const routes = state.routes.filter((route) => !(descriptors[route.key].options as { hidden?: boolean }).hidden);
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={[styles.bar, light && { borderColor: c.line, ...Platform.select({ ios: { shadowOpacity: 0.12 }, android: {}, default: { boxShadow: "0 10px 30px rgba(27,34,38,0.14)" } as object }) }]}>
-        {Platform.OS === "ios" ? (
-          <>
-            <BlurView tint={Platform.OS === "ios" ? (light ? "systemChromeMaterialLight" : "systemChromeMaterialDark") : c.blur} intensity={Platform.OS === "ios" ? 80 : 45} style={StyleSheet.absoluteFill} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(246,248,249,0.7)" : "rgba(14,18,21,0.55)" }]} />
-          </>
-        ) : (
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "rgba(246,248,249,0.98)" : "rgba(20,25,28,0.97)" }]} />
-        )}
+    <View pointerEvents="box-none" style={styles.wrap}>
+      <View style={[styles.bar, { height: 60 + insets.bottom, paddingBottom: insets.bottom, borderTopColor: c.lineStrong }]}>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? "#F4F6F7" : "#171C1F" }]} />
         {routes.map((route) => {
           const focused = state.routes[state.index]?.key === route.key;
           const { options } = descriptors[route.key];
@@ -185,27 +177,19 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center", paddingHorizontal: 16 },
+  wrap: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center" },
+  /** Docked, flat bar with a hairline on top, like the original site's solid bands (no glass, no float). */
   bar: {
     flexDirection: "row",
     width: "100%",
-    maxWidth: 420,
-    height: 60,
-    borderRadius: 30,
     overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.09)",
+    borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 6,
-    ...Platform.select({
-      ios: { shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 24, shadowOffset: { width: 0, height: 10 } },
-      android: { elevation: 12 },
-      default: { boxShadow: "0 12px 32px rgba(0,0,0,0.5)" } as object,
-    }),
   },
   item: { alignItems: "center", justifyContent: "center" },
   iconWrap: { height: 44, minWidth: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, borderRadius: 22 },
   iconWrapActive: { alignSelf: "stretch", marginHorizontal: 2, paddingHorizontal: 14 },
-  pill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, backgroundColor: "rgba(173,191,202,0.15)", borderWidth: 1, borderColor: "rgba(173,191,202,0.28)" },
+  pill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 4, backgroundColor: "rgba(173,191,202,0.15)", borderWidth: 1, borderColor: "rgba(173,191,202,0.28)" },
   label: { fontSize: 13, letterSpacing: 0.1 },
   badge: { position: "absolute", top: -7, right: -10, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: palette.gold, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: "#10131B" },
   badgeText: { fontFamily: fonts.bodyBold, fontSize: 9.5, color: palette.goldInk },

@@ -163,22 +163,14 @@ function AmbientOrb({ color, size, x, y, dx, dy, duration, opacity }: { color: s
   );
 }
 
-/** Fixed backdrop shared with the landing page: charcoal or pale grey with soft, slowly drifting slate light. */
+/** Fixed backdrop: the plain charcoal or pale grey of the original site, no drifting light. */
 export function Ambient() {
   const c = useColors();
-  const W = Math.min(Dimensions.get("window").width, 820);
-  const light = c.scheme === "light";
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, overflow: "hidden" }]}>
-      <AmbientOrb color={light ? "#9FB6C4" : "#4C6877"} size={W * 1.3} x={-W * 0.55} y={-W * 0.35} dx={40} dy={30} duration={14000} opacity={light ? 0.75 : 0.55} />
-      <AmbientOrb color={light ? "#E7D7BC" : "#6D5E45"} size={W * 1.1} x={W * 0.35} y={W * 0.6} dx={-50} dy={40} duration={17000} opacity={light ? 0.7 : 0.35} />
-      <AmbientOrb color={light ? "#B9CBD4" : "#36505D"} size={W * 1.2} x={-W * 0.3} y={W * 1.4} dx={60} dy={-40} duration={19000} opacity={light ? 0.6 : 0.5} />
-    </View>
-  );
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />;
 }
 
-/** Live blur only in the iOS app; in browsers backdrop-filter makes phone scrolling stutter. */
-const canBlur = Platform.OS === "ios";
+/** No frosted glass anywhere: jef prefers the original site's solid, flat panels. */
+const canBlur = false;
 
 /**
  * Frosted-glass surface. Blurs whatever is behind it (iOS and web), then lays a translucent
@@ -247,15 +239,9 @@ export function Ornament({ color, style }: { color?: string; style?: StyleProp<V
   );
 }
 
-/** Soft slate light that falls from the top of a screen, giving the dark surface depth. */
-export function Glow({ color, height = 360 }: { color?: string; height?: number }) {
-  return (
-    <LinearGradient
-      pointerEvents="none"
-      colors={[color ?? "rgba(173,191,202,0.13)", "rgba(173,191,202,0.0)"]}
-      style={{ position: "absolute", top: 0, left: 0, right: 0, height }}
-    />
-  );
+/** Kept for callers; the flat look has no top glow. */
+export function Glow(_: { color?: string; height?: number }) {
+  return null;
 }
 
 export function Screen({
