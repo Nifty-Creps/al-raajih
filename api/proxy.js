@@ -1,5 +1,5 @@
 /**
- * Forwards the web app's /api calls to the live API on Replit.
+ * Forwards the web app's /api calls (rewritten to /api/proxy in vercel.json) to the live API on Replit.
  *
  * The API refuses POST/PUT/PATCH/DELETE whose Origin is another site ("This request did
  * not come from this course site."), and al-raajih.vercel.app is another site to it. So
@@ -14,6 +14,9 @@ const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export default async function handler(request) {
   const url = new URL(request.url);
+  // vercel.json rewrites /api/<path> here as /api/proxy?__path=<path>.
+  const path = url.searchParams.get("__path") ?? "";
+  url.searchParams.delete("__path");
   const mutating = !SAFE.has(request.method);
   const origin = request.headers.get("origin");
 
@@ -32,7 +35,7 @@ export default async function handler(request) {
   const headers = new Headers(request.headers);
   for (const name of ["origin", "host", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-for", "x-real-ip"]) headers.delete(name);
 
-  const upstream = await fetch(UPSTREAM + url.pathname + url.search, {
+  const upstream = await fetch(`${UPSTREAM}/api/${path}${url.search}`, {
     method: request.method,
     headers,
     body: mutating ? request.body : undefined,
