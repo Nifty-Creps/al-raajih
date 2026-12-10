@@ -81,28 +81,42 @@ export function LandingHero() {
             <YouTube square id={INSTITUTE.introVideoId} title="Introduction to Al-Raajih Institute" />
           </View>
         </Animated.View>
-        <Animated.View entering={FadeInDown.duration(850).delay(380)} style={{ marginTop: wide ? 18 : 14 }}>
-          <PrivateFrame wide={wide} />
-        </Animated.View>
       </Plane>
     </View>
   );
 }
 
 /** The £10 private lessons offer, framed like the video card so the two read as a pair. */
+/** The £10 private lessons offer as a standalone curved card, placed after the study routes. */
+export function PrivateLessons() {
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  const { p, onLayout } = useArrival();
+  return (
+    <View onLayout={onLayout} style={{ paddingHorizontal: wide ? 32 : 18, paddingBottom: wide ? 72 : 52 }}>
+      <Arrive p={p} at={0} lift={36}>
+        <PrivateFrame wide={wide} />
+      </Arrive>
+    </View>
+  );
+}
+
 function PrivateFrame({ wide }: { wide: boolean }) {
   return (
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={`Private lessons, ${PRIVATE_LESSON_PRICE} per session`}
       onPress={() => router.push("/private-lessons")}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ padding: wide ? 13 : 9, borderWidth: 1, borderColor: hovered ? "rgba(207,220,226,0.34)" : "rgba(207,220,226,0.19)", borderTopColor: "rgba(207,220,226,0.42)", backgroundColor: "#1E2529", transform: [{ translateY: hovered || pressed ? -2 : 0 }] }) as never}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ borderRadius: wide ? 32 : 28, overflow: "hidden", backgroundColor: "#D7E0E4", transform: [{ translateY: hovered || pressed ? -3 : 0 }], ...Platform.select({ web: { boxShadow: hovered ? "0 26px 60px rgba(0,0,0,0.38)" : "0 18px 44px rgba(0,0,0,0.28)", transition: "transform .25s ease, box-shadow .25s ease" } as object, default: { shadowColor: "#000", shadowOpacity: 0.28, shadowRadius: 24, shadowOffset: { width: 0, height: 14 } } }) }) as never}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: 2, marginBottom: 11 }}>
-        <View style={{ width: 25, height: 1, backgroundColor: "#A9BDC8" }} />
-        <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#C4CFD4" }}>ONE-TO-ONE</Text>
+      {/* Soft curved arcs in the corner, echoing a mihrab, for depth without imagery. */}
+      <View pointerEvents="none" style={{ position: "absolute", width: wide ? 420 : 300, height: wide ? 420 : 300, borderRadius: 999, borderWidth: 1, borderColor: "rgba(27,34,38,0.09)", right: wide ? -170 : -150, top: wide ? -200 : -170 }} />
+      <View pointerEvents="none" style={{ position: "absolute", width: wide ? 300 : 210, height: wide ? 300 : 210, borderRadius: 999, borderWidth: 1, borderColor: "rgba(27,34,38,0.07)", right: wide ? -110 : -105, top: wide ? -120 : -100 }} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: wide ? 34 : 22, paddingTop: wide ? 28 : 22 }}>
+        <View style={{ width: 22, height: 1, backgroundColor: "#455D6B" }} />
+        <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 9.5 : 8.5, letterSpacing: 1.7, color: "#455D6B" }}>ONE-TO-ONE</Text>
       </View>
-      <View style={{ backgroundColor: "#D7E0E4", padding: wide ? 30 : 20, flexDirection: wide ? "row" : "column", gap: wide ? 28 : 14, alignItems: wide ? "center" : "stretch" }}>
+      <View style={{ padding: wide ? 34 : 22, paddingTop: wide ? 14 : 12, flexDirection: wide ? "row" : "column", gap: wide ? 28 : 14, alignItems: wide ? "center" : "stretch" }}>
         <View style={{ flex: wide ? 1 : undefined, gap: 8 }}>
           <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
             <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 30, lineHeight: wide ? 44 : 34, letterSpacing: wide ? -1.6 : -1, color: "#1B2226" }}>Private lessons</Text>
