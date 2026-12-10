@@ -21,7 +21,8 @@ export type PathKey = keyof typeof pathways;
 /** Where on screen the thread "is": a line a little above the middle of the window. */
 const LINE = 0.62;
 
-export function RoadmapHero({ pathKey, onPath }: { pathKey: PathKey; onPath: (k: PathKey) => void }) {
+/** Centred page opening in the landing hero's language; extra content (switches, buttons) goes in children. */
+export function PageHero({ eyebrow, lead, em, lede, children }: { eyebrow: string; lead: string; em: string; lede: string; children?: React.ReactNode }) {
   const H = useHero();
   const { vw } = useCraft();
   const wide = vw >= 700;
@@ -32,17 +33,29 @@ export function RoadmapHero({ pathKey, onPath }: { pathKey: PathKey; onPath: (k:
       <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: H.hairline }} />
       <Animated.View entering={FadeInDown.duration(600).delay(60)} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <View style={{ width: 27, height: 1, backgroundColor: H.rule }} />
-        <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: H.eyebrow }}>STUDY ROADMAP</Text>
+        <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9, letterSpacing: wide ? 2.4 : 1.8, color: H.eyebrow }}>{eyebrow}</Text>
       </Animated.View>
       <Animated.View entering={FadeInDown.duration(800).delay(160)} style={{ marginTop: wide ? 28 : 24 }}>
         <Text accessibilityRole="header" style={{ fontFamily: fonts.display, fontSize: size, lineHeight: Math.round(size * 1.06), letterSpacing: -size * 0.045, color: H.text, textAlign: "center" }}>
-          Your path to{"\n"}
-          <Text style={{ color: H.slate }}>excellence.</Text>
+          {lead}
+          {"\n"}
+          <Text style={{ color: H.slate }}>{em}</Text>
         </Text>
       </Animated.View>
       <Animated.Text entering={FadeInDown.duration(700).delay(300)} style={{ fontFamily: fonts.body, fontSize: wide ? 16 : 14, lineHeight: wide ? 27 : 24, color: H.lede, textAlign: "center", maxWidth: wide ? 460 : 300, marginTop: 20 }}>
-        Two pathways, one stage at a time — from the first letters to advanced study.
+        {lede}
       </Animated.Text>
+      {children}
+    </View>
+  );
+}
+
+export function RoadmapHero({ pathKey, onPath }: { pathKey: PathKey; onPath: (k: PathKey) => void }) {
+  const H = useHero();
+  const { vw } = useCraft();
+  const wide = vw >= 700;
+  return (
+    <PageHero eyebrow="STUDY ROADMAP" lead="Your path to" em="excellence." lede="Two pathways, one stage at a time — from the first letters to advanced study.">
       <Animated.View entering={FadeInDown.duration(700).delay(420)} style={{ marginTop: wide ? 40 : 34, flexDirection: "row", borderWidth: 1, borderColor: H.cardLine, backgroundColor: H.card }}>
         {(["quran", "arabic"] as const).map((k) => {
           const on = k === pathKey;
@@ -64,7 +77,7 @@ export function RoadmapHero({ pathKey, onPath }: { pathKey: PathKey; onPath: (k:
           );
         })}
       </Animated.View>
-    </View>
+    </PageHero>
   );
 }
 
