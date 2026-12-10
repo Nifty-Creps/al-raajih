@@ -6,10 +6,6 @@
   "outputDirectory": "mobile/dist",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "https://al-raajih.replit.app/api/$1"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
