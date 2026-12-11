@@ -90,9 +90,10 @@ export function FilmSection() {
   const portrait = vh > ww * 1.1;
   const wide = ww >= 700;
   const pad = wide ? 40 : 18;
-  const frameW = Math.round(Math.min(ww - pad * 2, ((vh - (wide ? 140 : 100)) * 16) / 9, 1200));
-  const filmH = Math.round((frameW * 9) / 16);
-  const height = portrait ? filmH + 120 : Math.min(vh, filmH + 160);
+  const frameW = portrait ? ww - pad * 2 : Math.round(Math.min(ww - pad * 2, ((vh - (wide ? 140 : 100)) * 16) / 9, 1200));
+  // Phones get a tall portrait frame (about 4:5) for a fuller view; the film is cropped to cover it.
+  const filmH = portrait ? Math.round(Math.min(frameW * 1.25, vh - 190)) : Math.round((frameW * 9) / 16);
+  const height = portrait ? filmH + 100 : Math.min(vh, filmH + 160);
   const top = useSharedValue(-1);
   const [active, setActive] = useState(false);
   const [seen, setSeen] = useState(false);
