@@ -721,6 +721,11 @@ export interface PrivateLessonInput {
      * @maxLength 2048
      */
   meetingUrl: string;
+  /**
+     * Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
+     * @maxLength 2048
+     */
+  secondMeetingUrl?: string;
   startsAt: string;
   /**
      * @minLength 1
@@ -746,6 +751,11 @@ export interface PrivateLesson {
   details: string;
   /** @pattern ^https:// */
   meetingUrl: string;
+  /**
+     * Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
+     * @maxLength 2048
+     */
+  secondMeetingUrl: string;
   startsAt: string;
   timeZone: string;
   durationMinutes: number;
@@ -874,6 +884,11 @@ export interface LiveSessionInput {
      * @pattern ^https://
      */
   meetingUrl: string;
+  /**
+     * Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
+     * @maxLength 2048
+     */
+  secondMeetingUrl?: string;
   startsAt: string;
   /**
      * @minLength 1
@@ -896,6 +911,11 @@ export interface LiveSession {
   details: string;
   /** @pattern ^https:// */
   meetingUrl: string;
+  /**
+     * Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
+     * @maxLength 2048
+     */
+  secondMeetingUrl: string;
   startsAt: string;
   timeZone: string;
   durationMinutes: number;

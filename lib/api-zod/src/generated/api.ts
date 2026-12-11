@@ -1193,6 +1193,8 @@ export const getPrivateLessonHomeResponseTeacherOneIdRegExp = new RegExp('^[0-9a
 export const getPrivateLessonHomeResponseSessionsItemStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const getPrivateLessonHomeResponseSessionsItemTeacherIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const getPrivateLessonHomeResponseSessionsItemMeetingUrlRegExp = new RegExp('^https:/');
+export const getPrivateLessonHomeResponseSessionsItemSecondMeetingUrlMax = 2048;
+
 
 
 export const GetPrivateLessonHomeResponse = zod.object({
@@ -1211,6 +1213,7 @@ export const GetPrivateLessonHomeResponse = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(getPrivateLessonHomeResponseSessionsItemMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(getPrivateLessonHomeResponseSessionsItemSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),
@@ -1239,6 +1242,8 @@ export const ListTeacherPrivateStudentsResponse = zod.array(ListTeacherPrivateSt
 export const listTeacherPrivateLessonsResponseStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const listTeacherPrivateLessonsResponseTeacherIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const listTeacherPrivateLessonsResponseMeetingUrlRegExp = new RegExp('^https:/');
+export const listTeacherPrivateLessonsResponseSecondMeetingUrlMax = 2048;
+
 
 
 export const ListTeacherPrivateLessonsResponseItem = zod.object({
@@ -1250,6 +1255,7 @@ export const ListTeacherPrivateLessonsResponseItem = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(listTeacherPrivateLessonsResponseMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(listTeacherPrivateLessonsResponseSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),
@@ -1269,6 +1275,8 @@ export const createTeacherPrivateLessonBodyDetailsMax = 2000;
 
 export const createTeacherPrivateLessonBodyMeetingUrlMax = 2048;
 
+export const createTeacherPrivateLessonBodySecondMeetingUrlMax = 2048;
+
 export const createTeacherPrivateLessonBodyTimeZoneMax = 100;
 
 export const createTeacherPrivateLessonBodyDurationMinutesMin = 15;
@@ -1281,6 +1289,7 @@ export const CreateTeacherPrivateLessonBody = zod.object({
   "title": zod.string().min(1).max(createTeacherPrivateLessonBodyTitleMax),
   "details": zod.string().max(createTeacherPrivateLessonBodyDetailsMax),
   "meetingUrl": zod.string().min(1).max(createTeacherPrivateLessonBodyMeetingUrlMax),
+  "secondMeetingUrl": zod.string().max(createTeacherPrivateLessonBodySecondMeetingUrlMax).optional().describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string().min(1).max(createTeacherPrivateLessonBodyTimeZoneMax),
   "durationMinutes": zod.number().min(createTeacherPrivateLessonBodyDurationMinutesMin).max(createTeacherPrivateLessonBodyDurationMinutesMax)
@@ -1289,6 +1298,8 @@ export const CreateTeacherPrivateLessonBody = zod.object({
 export const createTeacherPrivateLessonResponseStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const createTeacherPrivateLessonResponseTeacherIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const createTeacherPrivateLessonResponseMeetingUrlRegExp = new RegExp('^https:/');
+export const createTeacherPrivateLessonResponseSecondMeetingUrlMax = 2048;
+
 
 
 export const CreateTeacherPrivateLessonResponse = zod.object({
@@ -1300,6 +1311,7 @@ export const CreateTeacherPrivateLessonResponse = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(createTeacherPrivateLessonResponseMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(createTeacherPrivateLessonResponseSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),
@@ -1325,6 +1337,8 @@ export const updateTeacherPrivateLessonBodyDetailsMax = 2000;
 
 export const updateTeacherPrivateLessonBodyMeetingUrlMax = 2048;
 
+export const updateTeacherPrivateLessonBodySecondMeetingUrlMax = 2048;
+
 export const updateTeacherPrivateLessonBodyTimeZoneMax = 100;
 
 export const updateTeacherPrivateLessonBodyDurationMinutesMin = 15;
@@ -1337,6 +1351,7 @@ export const UpdateTeacherPrivateLessonBody = zod.object({
   "title": zod.string().min(1).max(updateTeacherPrivateLessonBodyTitleMax),
   "details": zod.string().max(updateTeacherPrivateLessonBodyDetailsMax),
   "meetingUrl": zod.string().min(1).max(updateTeacherPrivateLessonBodyMeetingUrlMax),
+  "secondMeetingUrl": zod.string().max(updateTeacherPrivateLessonBodySecondMeetingUrlMax).optional().describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string().min(1).max(updateTeacherPrivateLessonBodyTimeZoneMax),
   "durationMinutes": zod.number().min(updateTeacherPrivateLessonBodyDurationMinutesMin).max(updateTeacherPrivateLessonBodyDurationMinutesMax)
@@ -1345,6 +1360,8 @@ export const UpdateTeacherPrivateLessonBody = zod.object({
 export const updateTeacherPrivateLessonResponseStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const updateTeacherPrivateLessonResponseTeacherIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
 export const updateTeacherPrivateLessonResponseMeetingUrlRegExp = new RegExp('^https:/');
+export const updateTeacherPrivateLessonResponseSecondMeetingUrlMax = 2048;
+
 
 
 export const UpdateTeacherPrivateLessonResponse = zod.object({
@@ -1356,6 +1373,7 @@ export const UpdateTeacherPrivateLessonResponse = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(updateTeacherPrivateLessonResponseMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(updateTeacherPrivateLessonResponseSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),
@@ -1708,6 +1726,8 @@ export const ListUpcomingLiveSessionsQueryParams = zod.object({
 })
 
 export const listUpcomingLiveSessionsResponseMeetingUrlRegExp = new RegExp('^https:/');
+export const listUpcomingLiveSessionsResponseSecondMeetingUrlMax = 2048;
+
 
 
 export const ListUpcomingLiveSessionsResponseItem = zod.object({
@@ -1716,6 +1736,7 @@ export const ListUpcomingLiveSessionsResponseItem = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(listUpcomingLiveSessionsResponseMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(listUpcomingLiveSessionsResponseSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),
@@ -1734,6 +1755,8 @@ export const ListTeacherLiveSessionsQueryParams = zod.object({
 })
 
 export const listTeacherLiveSessionsResponseMeetingUrlRegExp = new RegExp('^https:/');
+export const listTeacherLiveSessionsResponseSecondMeetingUrlMax = 2048;
+
 
 
 export const ListTeacherLiveSessionsResponseItem = zod.object({
@@ -1742,6 +1765,7 @@ export const ListTeacherLiveSessionsResponseItem = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(listTeacherLiveSessionsResponseMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(listTeacherLiveSessionsResponseSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),
@@ -1763,6 +1787,8 @@ export const createLiveSessionBodyMeetingUrlMax = 2048;
 
 
 export const createLiveSessionBodyMeetingUrlRegExp = new RegExp('^https:/');
+export const createLiveSessionBodySecondMeetingUrlMax = 2048;
+
 export const createLiveSessionBodyTimeZoneMax = 80;
 
 export const createLiveSessionBodyDurationMinutesMin = 15;
@@ -1777,6 +1803,7 @@ export const CreateLiveSessionBody = zod.object({
   "title": zod.string().min(1).max(createLiveSessionBodyTitleMax),
   "details": zod.string().max(createLiveSessionBodyDetailsMax).optional(),
   "meetingUrl": zod.string().max(createLiveSessionBodyMeetingUrlMax).regex(createLiveSessionBodyMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(createLiveSessionBodySecondMeetingUrlMax).optional().describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string().min(1).max(createLiveSessionBodyTimeZoneMax),
   "durationMinutes": zod.number().min(createLiveSessionBodyDurationMinutesMin).max(createLiveSessionBodyDurationMinutesMax),
@@ -1784,6 +1811,8 @@ export const CreateLiveSessionBody = zod.object({
 })
 
 export const createLiveSessionResponseMeetingUrlRegExp = new RegExp('^https:/');
+export const createLiveSessionResponseSecondMeetingUrlMax = 2048;
+
 
 
 export const CreateLiveSessionResponse = zod.object({
@@ -1792,6 +1821,7 @@ export const CreateLiveSessionResponse = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(createLiveSessionResponseMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(createLiveSessionResponseSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),
@@ -1819,6 +1849,8 @@ export const updateLiveSessionBodyMeetingUrlMax = 2048;
 
 
 export const updateLiveSessionBodyMeetingUrlRegExp = new RegExp('^https:/');
+export const updateLiveSessionBodySecondMeetingUrlMax = 2048;
+
 export const updateLiveSessionBodyTimeZoneMax = 80;
 
 export const updateLiveSessionBodyDurationMinutesMin = 15;
@@ -1833,6 +1865,7 @@ export const UpdateLiveSessionBody = zod.object({
   "title": zod.string().min(1).max(updateLiveSessionBodyTitleMax),
   "details": zod.string().max(updateLiveSessionBodyDetailsMax).optional(),
   "meetingUrl": zod.string().max(updateLiveSessionBodyMeetingUrlMax).regex(updateLiveSessionBodyMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(updateLiveSessionBodySecondMeetingUrlMax).optional().describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string().min(1).max(updateLiveSessionBodyTimeZoneMax),
   "durationMinutes": zod.number().min(updateLiveSessionBodyDurationMinutesMin).max(updateLiveSessionBodyDurationMinutesMax),
@@ -1840,6 +1873,8 @@ export const UpdateLiveSessionBody = zod.object({
 })
 
 export const updateLiveSessionResponseMeetingUrlRegExp = new RegExp('^https:/');
+export const updateLiveSessionResponseSecondMeetingUrlMax = 2048;
+
 
 
 export const UpdateLiveSessionResponse = zod.object({
@@ -1848,6 +1883,7 @@ export const UpdateLiveSessionResponse = zod.object({
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(updateLiveSessionResponseMeetingUrlRegExp),
+  "secondMeetingUrl": zod.string().max(updateLiveSessionResponseSecondMeetingUrlMax).describe('Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.'),
   "startsAt": zod.coerce.date(),
   "timeZone": zod.string(),
   "durationMinutes": zod.number(),

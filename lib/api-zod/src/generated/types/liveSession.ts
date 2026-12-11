@@ -14,6 +14,11 @@ export interface LiveSession {
   details: string;
   /** @pattern ^https:// */
   meetingUrl: string;
+  /**
+     * Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
+     * @maxLength 2048
+     */
+  secondMeetingUrl: string;
   startsAt: Date;
   timeZone: string;
   durationMinutes: number;

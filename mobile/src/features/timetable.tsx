@@ -21,6 +21,7 @@ import {
 import { useColors } from "@/components/theme";
 import { Button, Glass, Tappable, Txt, tap } from "@/components/ui";
 import { countdown, meetingProviderName } from "@/lib/format";
+import { JoinButtons } from "./live";
 import { useAuth } from "@/providers/auth";
 import { accentFor, fonts, radius, space } from "@/theme";
 
@@ -35,6 +36,7 @@ export type TimetableEvent = {
   who: string;
   color: string;
   meetingUrl: string;
+  secondMeetingUrl: string;
 };
 
 const PRIVATE_COLOR = "#8FB7EA";
@@ -76,6 +78,7 @@ export function useTimetable() {
           who: isTeacher ? "Your class" : s.teacherName || course.instructorName,
           color: accentFor(course.id).accent,
           meetingUrl: s.meetingUrl,
+          secondMeetingUrl: s.secondMeetingUrl ?? "",
         });
       }
     });
@@ -91,6 +94,7 @@ export function useTimetable() {
         who: isTeacher ? p.studentName : p.teacherName,
         color: PRIVATE_COLOR,
         meetingUrl: p.meetingUrl,
+        secondMeetingUrl: p.secondMeetingUrl ?? "",
       });
     }
     return out.sort((a, b) => a.start.getTime() - b.start.getTime());
@@ -200,7 +204,7 @@ export function TimelineItem({ event, isTeacher, last, index }: { event: Timetab
             </View>
             <Txt variant="heading" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>{event.title}</Txt>
             <Txt variant="small" muted numberOfLines={1}>{timeLabel(event.start)} – {timeLabel(end)} · {event.who}</Txt>
-            {live ? <Button label={`Join on ${meetingProviderName(event.meetingUrl)}`} icon="video" compact style={{ marginTop: space.sm }} onPress={() => void Linking.openURL(event.meetingUrl)} /> : null}
+            {live ? <JoinButtons compact url={event.meetingUrl} second={event.secondMeetingUrl} style={{ marginTop: space.sm }} /> : null}
           </Glass>
         </Tappable>
       </View>

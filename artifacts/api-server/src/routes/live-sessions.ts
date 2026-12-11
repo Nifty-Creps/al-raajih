@@ -24,6 +24,7 @@ const sessionColumns = {
   title: courseLiveSessionsTable.title,
   details: courseLiveSessionsTable.details,
   meetingUrl: courseLiveSessionsTable.meetingUrl,
+  secondMeetingUrl: courseLiveSessionsTable.secondMeetingUrl,
   startsAt: courseLiveSessionsTable.startsAt,
   timeZone: courseLiveSessionsTable.timeZone,
   durationMinutes: courseLiveSessionsTable.durationMinutes,
@@ -64,12 +65,25 @@ function parseSessionInput(body: unknown, schema: typeof CreateLiveSessionBody |
     return { error: "Enter a valid secure class link and time zone." } as const;
   }
 
+  const second = input.secondMeetingUrl?.trim() ?? "";
+  if (second) {
+    try {
+      const url = new URL(second);
+      const host = url.hostname.toLowerCase();
+      const ok = url.protocol === "https:" && (host === "meet.google.com" || host === "zoom.us" || host.endsWith(".zoom.us"));
+      if (!ok) return { error: "The second link must be a secure Google Meet or Zoom link." } as const;
+    } catch {
+      return { error: "Enter a valid second class link, or leave it empty." } as const;
+    }
+  }
+
   return {
     data: {
       ...input,
       title: input.title.trim(),
       details: input.details?.trim() ?? "",
       meetingUrl: input.meetingUrl.trim(),
+      secondMeetingUrl: second,
       accessDetails: input.accessDetails?.trim() ?? "",
     },
   } as const;

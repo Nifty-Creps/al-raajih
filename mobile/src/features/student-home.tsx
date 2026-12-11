@@ -22,7 +22,7 @@ import { images } from "@/lib/content";
 import { countdown, formatSessionTime, meetingProviderName } from "@/lib/format";
 import { accentFor, palette, radius, space } from "@/theme";
 import { useCourseProgress } from "./course-progress";
-import { SessionCard } from "./live";
+import { JoinButtons, SessionCard } from "./live";
 import { PrivateMessages } from "./messages";
 import { HomeGreeting } from "./space-header";
 import { HifzTodayCard } from "./hifz";
@@ -146,7 +146,7 @@ function NextLiveCard({ session, course }: { session: LiveSession; course: Cours
           <Txt variant="small" muted numberOfLines={1}>{time.time} · {course.title}</Txt>
         </View>
       </View>
-      {live ? <Button label={`Join on ${meetingProviderName(session.meetingUrl)}`} icon="video" style={{ marginTop: space.lg }} onPress={() => void Linking.openURL(session.meetingUrl)} /> : null}
+      {live ? <JoinButtons url={session.meetingUrl} second={session.secondMeetingUrl} style={{ marginTop: space.lg }} /> : null}
     </Card>
   );
 }

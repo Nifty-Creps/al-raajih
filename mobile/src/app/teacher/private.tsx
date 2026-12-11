@@ -38,7 +38,7 @@ export default function TeacherPrivateScreen() {
       setDraft(emptySessionDraft());
       setStudentId(students.data?.[0]?.id ?? null);
     } else {
-      setDraft({ title: session.title, details: session.details, meetingUrl: session.meetingUrl, startsAt: new Date(session.startsAt), durationMinutes: String(session.durationMinutes), accessDetails: "", timeZone: session.timeZone });
+      setDraft({ title: session.title, details: session.details, meetingUrl: session.meetingUrl, secondMeetingUrl: session.secondMeetingUrl ?? "", startsAt: new Date(session.startsAt), durationMinutes: String(session.durationMinutes), accessDetails: "", timeZone: session.timeZone });
       setStudentId(session.studentId);
     }
     setEditing(session);
@@ -48,7 +48,7 @@ export default function TeacherPrivateScreen() {
     const problem = validateSession(draft);
     if (problem) return setError(problem);
     if (!studentId) return setError("Choose a learner.");
-    const data = { studentId, title: draft.title.trim(), details: draft.details.trim(), meetingUrl: draft.meetingUrl.trim(), startsAt: draft.startsAt.toISOString(), timeZone: draft.timeZone, durationMinutes: Number(draft.durationMinutes) };
+    const data = { studentId, title: draft.title.trim(), details: draft.details.trim(), meetingUrl: draft.meetingUrl.trim(), secondMeetingUrl: draft.secondMeetingUrl.trim(), startsAt: draft.startsAt.toISOString(), timeZone: draft.timeZone, durationMinutes: Number(draft.durationMinutes) };
     try {
       if (editing === "new") await create.mutateAsync({ data });
       else if (editing) await update.mutateAsync({ id: editing.id, data });

@@ -16,6 +16,7 @@ export const privateLessonsTable = pgTable(
     title: text("title").notNull(),
     details: text("details").notNull().default(""),
     meetingUrl: text("meeting_url").notNull(),
+    secondMeetingUrl: text("second_meeting_url").notNull().default(""),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     timeZone: text("time_zone").notNull(),
     durationMinutes: integer("duration_minutes").notNull().default(60),

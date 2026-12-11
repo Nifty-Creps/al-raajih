@@ -7,6 +7,7 @@ import { formatSessionTime, meetingProviderName } from "@/lib/format";
 import { radius, space } from "@/theme";
 
 type Session = Pick<LiveSession, "title" | "startsAt" | "timeZone" | "durationMinutes" | "meetingUrl"> & {
+  secondMeetingUrl?: string;
   details?: string;
   accessDetails?: string;
   teacherName?: string;
@@ -43,10 +44,27 @@ export function SessionCard({ session, actions, perspective = "student" }: { ses
           {perspective === "teacher" && s.studentName ? `With ${s.studentName}` : s.teacherName ? `With ${s.teacherName}` : ""}
         </Txt>
         <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap", marginTop: 4 }}>
-          <Button compact label={`Join on ${meetingProviderName(session.meetingUrl)}`} icon="video" kind={live ? "primary" : "secondary"} onPress={() => void Linking.openURL(session.meetingUrl)} />
+          <JoinButtons compact url={session.meetingUrl} second={s.secondMeetingUrl} kind={live ? "primary" : "secondary"} />
           {actions}
         </View>
       </View>
+    </View>
+  );
+}
+
+/**
+ * "Join on Zoom", or "Join part 1" + "Join part 2" when the teacher added a second link
+ * (for example because a free Zoom meeting stops after 40 minutes).
+ */
+export function JoinButtons({ url, second, compact, kind = "primary", style }: { url: string; second?: string | null; compact?: boolean; kind?: "primary" | "secondary"; style?: object }) {
+  const provider = meetingProviderName(url);
+  if (!second) {
+    return <Button compact={compact} label={`Join on ${provider}`} icon="video" kind={kind} style={style} onPress={() => void Linking.openURL(url)} />;
+  }
+  return (
+    <View style={[{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }, style]}>
+      <Button compact={compact} label="Join part 1" icon="video" kind={kind} onPress={() => void Linking.openURL(url)} />
+      <Button compact={compact} label="Join part 2" icon="video" kind="secondary" onPress={() => void Linking.openURL(second)} />
     </View>
   );
 }

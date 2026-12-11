@@ -66,6 +66,7 @@ async function listPrivateLessonRows(where: SQL) {
       title: privateLessonsTable.title,
       details: privateLessonsTable.details,
       meetingUrl: privateLessonsTable.meetingUrl,
+      secondMeetingUrl: privateLessonsTable.secondMeetingUrl,
       startsAt: privateLessonsTable.startsAt,
       timeZone: privateLessonsTable.timeZone,
       durationMinutes: privateLessonsTable.durationMinutes,
@@ -107,12 +108,25 @@ async function parsePrivateLessonInput(body: unknown, schema: typeof CreateTeach
     return { error: "Enter a valid date, time zone, and secure class link." } as const;
   }
 
+  const second = input.secondMeetingUrl?.trim() ?? "";
+  if (second) {
+    try {
+      const url = new URL(second);
+      const host = url.hostname.toLowerCase();
+      const ok = url.protocol === "https:" && (host === "meet.google.com" || host === "zoom.us" || host.endsWith(".zoom.us"));
+      if (!ok) return { error: "The second link must be a secure Google Meet or Zoom link." } as const;
+    } catch {
+      return { error: "Enter a valid second class link, or leave it empty." } as const;
+    }
+  }
+
   return {
     data: {
       studentId: input.studentId,
       title: input.title.trim(),
       details: input.details.trim(),
       meetingUrl: input.meetingUrl.trim(),
+      secondMeetingUrl: second,
       startsAt,
       timeZone: input.timeZone,
       durationMinutes: input.durationMinutes,

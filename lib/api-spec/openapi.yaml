@@ -2306,6 +2306,10 @@ components:
           type: string
           minLength: 1
           maxLength: 2048
+        secondMeetingUrl:
+          type: string
+          maxLength: 2048
+          description: Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
         startsAt:
           type: string
           format: date-time
@@ -2320,7 +2324,7 @@ components:
       additionalProperties: false
     PrivateLesson:
       type: object
-      required: [id, studentId, studentName, teacherId, teacherName, title, details, meetingUrl, startsAt, timeZone, durationMinutes, createdAt, updatedAt]
+      required: [id, studentId, studentName, teacherId, teacherName, title, details, meetingUrl, secondMeetingUrl, startsAt, timeZone, durationMinutes, createdAt, updatedAt]
       properties:
         id:
           type: integer
@@ -2341,6 +2345,10 @@ components:
         meetingUrl:
           type: string
           pattern: "^https://"
+        secondMeetingUrl:
+          type: string
+          maxLength: 2048
+          description: Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
         startsAt:
           type: string
           format: date-time
@@ -2477,6 +2485,10 @@ components:
           type: string
           pattern: "^https://"
           maxLength: 2048
+        secondMeetingUrl:
+          type: string
+          maxLength: 2048
+          description: Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
         startsAt:
           type: string
           format: date-time
@@ -2493,7 +2505,7 @@ components:
           maxLength: 500
     LiveSession:
       type: object
-      required: [id, courseId, title, details, meetingUrl, startsAt, timeZone, durationMinutes, accessDetails, teacherName, createdAt]
+      required: [id, courseId, title, details, meetingUrl, secondMeetingUrl, startsAt, timeZone, durationMinutes, accessDetails, teacherName, createdAt]
       properties:
         id:
           type: integer
@@ -2506,6 +2518,10 @@ components:
         meetingUrl:
           type: string
           pattern: "^https://"
+        secondMeetingUrl:
+          type: string
+          maxLength: 2048
+          description: Optional second link, for example when a free Zoom meeting ends after 40 minutes. Empty when not used.
         startsAt:
           type: string
           format: date-time
