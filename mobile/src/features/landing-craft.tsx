@@ -42,7 +42,7 @@ export function LandingHero() {
   const [box, setBox] = useState({ width: 0, height: 0 });
   const light = HERO === HERO_SCHEMES.light;
   const { y, still } = useCraft();
-  // The hero opens on the words alone. Three seconds in, the words fade out as the film
+  // The hero opens on the words alone. A second and a half in, the words fade out as the film
   // fades in with its sound (as soon as the browser allows sound). After that the film keeps
   // plays (with sound) while the words are away. A tap or click turns the sound on where the
   // browser held it back; a scroll brings the words back and the film steps aside.
@@ -60,7 +60,7 @@ export function LandingHero() {
   const started = useRef(Date.now());
   useEffect(() => {
     // First time round, count the reading time from when the page opened.
-    wake(Math.max(800, 3000 - (Date.now() - started.current)));
+    wake(Math.max(300, 1500 - (Date.now() - started.current)));
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
