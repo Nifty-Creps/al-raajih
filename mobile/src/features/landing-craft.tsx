@@ -9,7 +9,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, Extrapolation, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, Extrapolation, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
@@ -44,8 +44,8 @@ export function LandingHero() {
   const { y, still } = useCraft();
   // The hero opens on the words alone. Three seconds in, the words fade out as the film
   // fades in with its sound (as soon as the browser allows sound). After that the film keeps
-  // running; a scroll, tap or click brings the words back over it, and the sound is muted
-  // whenever the hero is scrolled out of view.
+  // plays (with sound) while the words are away. A tap or click turns the sound on where the
+  // browser held it back; a scroll brings the words back and the film steps aside.
   // Only when the film is really playing: a phone that blocks autoplay just keeps the words.
   const [quiet, setQuiet] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -67,19 +67,6 @@ export function LandingHero() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [still, playing]);
   const onMove = () => wake();
-  // Once the film has taken over the first time it stays, under the words when they return.
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (quiet) setShown(true);
-  }, [quiet]);
-  const [inView, setInView] = useState(true);
-  const heroH = box.height || 600;
-  useAnimatedReaction(
-    () => y.value < heroH * 0.6,
-    (now, before) => {
-      if (now !== before) runOnJS(setInView)(now);
-    },
-  );
   useAnimatedReaction(
     () => Math.round(y.value / 12),
     (now, before) => {
@@ -87,26 +74,26 @@ export function LandingHero() {
     },
   );
   const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1400 : 450 }) }));
-  const film = useAnimatedStyle(() => ({ opacity: withTiming(shown || quiet ? 1 : 0, { duration: 2200 }) }));
-  const wash = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0.18 : 1, { duration: quiet ? 1800 : 450 }) }));
+  // The film sits in its own rounded frame: it eases in (fade + a slight grow) a beat after
+  // the words start to leave, and slips away just as quickly when they come back.
+  const film = useAnimatedStyle(() => ({
+    opacity: withDelay(quiet ? 500 : 0, withTiming(quiet ? 1 : 0, { duration: quiet ? 1400 : 380 })),
+    transform: [{ scale: withDelay(quiet ? 500 : 0, withTiming(quiet ? 1 : 0.965, { duration: quiet ? 1600 : 380 })) }],
+  }));
+  const padX = wide ? 40 : 18;
+  const frameW = Math.max(0, Math.min(box.width - padX * 2, ((box.height - (wide ? 120 : 96)) * 16) / 9, 1120));
+  const frameH = (frameW * 9) / 16;
   return (
-    <View onTouchStart={onMove} onPointerDown={onMove} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
+    <View onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? (
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
-          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} sound={shown && inView} />
-        </Animated.View>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
+          <Animated.View style={[{ width: frameW, height: frameH, borderRadius: wide ? 18 : 14, overflow: "hidden", borderWidth: 1, borderColor: HERO.rule, backgroundColor: "#0B0E10" }, Platform.OS === "web" ? ({ boxShadow: "0 30px 80px rgba(0,0,0,0.35)" } as object) : null, film]}>
+            <HeroVideo id={INSTITUTE.introVideoId} width={frameW} height={frameH} zoom={1.04} onPlaying={setPlaying} sound={quiet} />
+          </Animated.View>
+        </View>
       ) : null}
-      {/* A wash over the video so the words stay easy to read; light in the light theme. */}
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, wash]}>
-      <LinearGradient
-        pointerEvents="none"
-        colors={light ? ["rgba(233,237,239,0.72)", "rgba(233,237,239,0.80)", "rgba(233,237,239,0.96)"] : ["rgba(17,21,24,0.70)", "rgba(17,21,24,0.78)", "rgba(17,21,24,0.95)"]}
-        locations={[0, 0.55, 1]}
-        style={StyleSheet.absoluteFill}
-      />
-      </Animated.View>
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
-        <Animated.View style={[{ width: "100%", alignItems: "center" }, words]}>
+        <Animated.View pointerEvents={quiet ? "none" : "auto"} style={[{ width: "100%", alignItems: "center" }, words]}>
         <Animated.View entering={FadeInDown.duration(600).delay(60)}>
           <Pressable accessibilityRole="link" onPress={() => router.navigate("/roadmap")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ width: 27, height: 1, backgroundColor: HERO.rule }} />

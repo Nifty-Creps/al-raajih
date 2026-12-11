@@ -3,7 +3,7 @@ import { createElement, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "react-native-reanimated";
 import { View } from "react-native";
 
-type Props = { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean };
+type Props = { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean; zoom?: number };
 
 /**
  * Silent looping YouTube video used as a backdrop. It is cropped to cover its box
@@ -11,7 +11,7 @@ type Props = { id: string; width: number; height: number; onPlaying?: (playing: 
  * video's own thumbnail until YouTube reports that it is really playing, so a phone that
  * refuses autoplay never shows YouTube's play button or a paused frame.
  */
-export function HeroVideo({ id, width, height, onPlaying, sound = false }: Props) {
+export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 1.18 }: Props) {
   const still = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -101,7 +101,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false }: Props
   }, [sound, still]);
 
   // Oversize the 16:9 player so it covers the box, plus a margin that hides YouTube's own chrome.
-  const scale = 1.18;
+  const scale = zoom;
   const w = Math.max(width, (height * 16) / 9) * scale;
   const h = (w * 9) / 16;
   const origin = typeof window === "undefined" ? "" : `&origin=${encodeURIComponent(window.location.origin)}`;

@@ -5,7 +5,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 
 /** Native version of the silent looping hero video (see hero-video.web.tsx). */
-export function HeroVideo({ id, width, height, onPlaying, sound = false }: { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean }) {
+export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 1.18 }: { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean; zoom?: number }) {
   const still = useReducedMotion();
   const [shown, setShown] = useState(false);
   const report = useRef(onPlaying);
@@ -16,7 +16,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false }: { id:
     const func = sound ? "unMute" : "mute";
     view.current?.injectJavaScript(`try{document.getElementById('v').contentWindow.postMessage(JSON.stringify({event:'command',func:'${func}',args:[]}),'*')}catch(_){};true;`);
   }, [sound]);
-  const scale = 1.18;
+  const scale = zoom;
   const w = Math.max(width, (height * 16) / 9) * scale;
   const h = (w * 9) / 16;
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#0B0E10;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none}</style></head><body><iframe id="v" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&cc_load_policy=0&enablejsapi=1" allow="autoplay; encrypted-media"></iframe><script>var f=document.getElementById('v'),on=false;function l(){f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'hero'}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func:'unloadModule',args:['captions']}),'*')}[500,1200,2000,3000,4500,7000,10000].forEach(function(t){setTimeout(l,t)});addEventListener('message',function(e){if(e.source!==f.contentWindow)return;try{var m=JSON.parse(e.data);var s=m&&m.info&&m.info.playerState;if(typeof s!=='number')return;var n=s===1||(s===3&&on);if(n!==on){on=n;window.ReactNativeWebView.postMessage(n?'1':'0')}}catch(_){}})</script></body></html>`;
