@@ -7,9 +7,9 @@ import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, Extrapolation, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, Extrapolation, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
@@ -41,17 +41,45 @@ export function LandingHero() {
   const range = Math.max(560, vh * 0.8);
   const [box, setBox] = useState({ width: 0, height: 0 });
   const light = HERO === HERO_SCHEMES.light;
+  const { y, still } = useCraft();
+  // After a few quiet seconds the words and the wash fade, leaving the film; any scroll,
+  // tap or mouse move brings them straight back.
+  const [quiet, setQuiet] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wake = () => {
+    setQuiet(false);
+    if (timer.current) clearTimeout(timer.current);
+    if (!still) timer.current = setTimeout(() => setQuiet(true), 6500);
+  };
+  useEffect(() => {
+    wake();
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [still]);
+  useAnimatedReaction(
+    () => Math.round(y.value / 12),
+    (now, before) => {
+      if (before !== null && now !== before) runOnJS(wake)();
+    },
+  );
+  const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1600 : 450 }) }));
+  const wash = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0.18 : 1, { duration: quiet ? 1800 : 450 }) }));
   return (
-    <View onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
+    <View onPointerMove={wake} onTouchStart={wake} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} /> : null}
       {/* A wash over the video so the words stay easy to read; light in the light theme. */}
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, wash]}>
       <LinearGradient
         pointerEvents="none"
         colors={light ? ["rgba(233,237,239,0.72)", "rgba(233,237,239,0.80)", "rgba(233,237,239,0.96)"] : ["rgba(17,21,24,0.62)", "rgba(17,21,24,0.72)", "rgba(17,21,24,0.94)"]}
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
+      </Animated.View>
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
+        <Animated.View style={[{ width: "100%", alignItems: "center" }, words]}>
         <Animated.View entering={FadeInDown.duration(600).delay(60)}>
           <Pressable accessibilityRole="link" onPress={() => router.navigate("/roadmap")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ width: 27, height: 1, backgroundColor: HERO.rule }} />
@@ -93,6 +121,7 @@ export function LandingHero() {
             <Feather name="volume-2" size={14} color={HERO.eyebrow} />
             <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10 : 9, letterSpacing: 1.6, color: HERO.eyebrow }}>WATCH WITH SOUND</Text>
           </Pressable>
+        </Animated.View>
         </Animated.View>
       </Plane>
     </View>
