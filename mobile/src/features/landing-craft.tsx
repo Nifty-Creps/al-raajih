@@ -84,11 +84,14 @@ export function LandingHero() {
  * once you scroll on. Phones show the whole film full width, its edges melting into the page.
  */
 export function FilmSection() {
-  const page = useSite().bg;
+  const line = useHero().rule;
   const { y, vh, vw, ww, still } = useCraft();
   const portrait = vh > ww * 1.1;
-  const filmH = portrait ? Math.round(ww * 0.62) : vh;
-  const height = portrait ? filmH + 140 : vh;
+  const wide = ww >= 700;
+  const pad = wide ? 40 : 18;
+  const frameW = Math.round(Math.min(ww - pad * 2, ((vh - (wide ? 140 : 100)) * 16) / 9, 1200));
+  const filmH = Math.round((frameW * 9) / 16);
+  const height = portrait ? filmH + 120 : Math.min(vh, filmH + 160);
   const top = useSharedValue(-1);
   const [active, setActive] = useState(false);
   const [seen, setSeen] = useState(false);
@@ -116,17 +119,8 @@ export function FilmSection() {
   }));
   return (
     <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, overflow: "hidden", justifyContent: "center" }}>
-      <Animated.View pointerEvents="none" style={[{ width: ww, height: filmH }, film]}>
-        <HeroVideo id={INSTITUTE.introVideoId} width={ww} height={filmH} zoom={portrait ? 1.06 : 1.2} sound={active} />
-        <LinearGradient
-          pointerEvents="none"
-          colors={[page, `${page.slice(0, 7)}00`, `${page.slice(0, 7)}00`, page]}
-          locations={portrait ? [0, 0.24, 0.76, 1] : [0, 0.14, 0.86, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-        {Platform.OS === "web" ? (
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: "radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,0.35) 100%)" } as object]} />
-        ) : null}
+      <Animated.View pointerEvents="none" style={[{ alignSelf: "center", width: frameW, height: filmH, borderRadius: wide ? 18 : 14, overflow: "hidden", borderWidth: 1, borderColor: line, backgroundColor: "#0B0E10" }, Platform.OS === "web" ? ({ boxShadow: "0 30px 80px rgba(0,0,0,0.35)" } as object) : null, film]}>
+        <HeroVideo id={INSTITUTE.introVideoId} width={frameW} height={filmH} zoom={1.04} sound={active} />
       </Animated.View>
     </View>
   );
