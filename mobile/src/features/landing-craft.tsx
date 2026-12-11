@@ -85,6 +85,7 @@ export function LandingHero() {
  */
 export function FilmSection() {
   const line = useHero().rule;
+  const light = useSite().light;
   const { y, vh, vw, ww, still } = useCraft();
   const portrait = vh > ww * 1.1;
   const wide = ww >= 700;
@@ -95,6 +96,7 @@ export function FilmSection() {
   const top = useSharedValue(-1);
   const [active, setActive] = useState(false);
   const [seen, setSeen] = useState(false);
+  const [paused, setPaused] = useState(false);
   useAnimatedReaction(
     () => {
       if (top.value < 0) return false;
@@ -118,9 +120,20 @@ export function FilmSection() {
     transform: [{ scale: withTiming(show ? 1 : 1.05, { duration: 2200, easing: Easing.out(Easing.cubic) }) }],
   }));
   return (
-    <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, overflow: "hidden", justifyContent: "center" }}>
-      <Animated.View pointerEvents="none" style={[{ alignSelf: "center", width: frameW, height: filmH, borderRadius: wide ? 18 : 14, overflow: "hidden", borderWidth: 1, borderColor: line, backgroundColor: "#0B0E10" }, Platform.OS === "web" ? ({ boxShadow: "0 30px 80px rgba(0,0,0,0.35)" } as object) : null, film]}>
-        <HeroVideo id={INSTITUTE.introVideoId} width={frameW} height={filmH} zoom={1.04} sound={active} />
+    <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, justifyContent: "center" }}>
+      <Animated.View style={[{ alignSelf: "center", width: frameW, height: filmH, borderRadius: wide ? 18 : 14, overflow: "hidden", borderWidth: 1, borderColor: line, backgroundColor: "#0B0E10" }, Platform.OS === "web" ? ({ boxShadow: light ? "0 24px 60px rgba(27,34,38,0.16)" : "0 30px 80px rgba(0,0,0,0.35)" } as object) : null, film]}>
+        <HeroVideo id={INSTITUTE.introVideoId} width={frameW} height={filmH} zoom={1.04} sound={active && !paused} paused={paused} />
+        {/* Tap the film, or the button, to pause or play. */}
+        <Pressable accessibilityRole="button" accessibilityLabel={paused ? "Play the film" : "Pause the film"} onPress={() => setPaused((v) => !v)} style={StyleSheet.absoluteFill} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={paused ? "Play the film" : "Pause the film"}
+          onPress={() => setPaused((v) => !v)}
+          hitSlop={8}
+          style={(({ hovered }: { hovered?: boolean }) => ({ position: "absolute", left: wide ? 18 : 12, bottom: wide ? 18 : 12, width: wide ? 44 : 38, height: wide ? 44 : 38, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: hovered ? "rgba(233,238,240,1)" : "rgba(233,238,240,0.88)" })) as never}
+        >
+          <Feather name={paused ? "play" : "pause"} size={wide ? 17 : 15} color="#1B2226" style={paused ? { marginLeft: 2 } : undefined} />
+        </Pressable>
       </Animated.View>
     </View>
   );

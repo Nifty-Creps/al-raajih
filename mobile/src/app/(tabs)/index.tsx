@@ -34,7 +34,6 @@ function PublicHome() {
         <Animated.ScrollView ref={ref} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6, paddingBottom: TAB_BAR_SPACE + insets.bottom * 0.5 + 8 }}>
           <LandingHero />
           <FilmSection />
-          <View style={{ height: 56 }} />
           {/* What we teach → who stands behind it → how it fits together → ways to begin (the institute film gets its own full-screen moment after the hero) */}
           <CoursePan />
           <ScholarsSection />

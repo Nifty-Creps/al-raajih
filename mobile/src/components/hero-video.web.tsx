@@ -3,7 +3,7 @@ import { createElement, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "react-native-reanimated";
 import { View } from "react-native";
 
-type Props = { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean; zoom?: number };
+type Props = { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean; zoom?: number; paused?: boolean };
 
 /**
  * Silent looping YouTube video used as a backdrop. It is cropped to cover its box
@@ -20,10 +20,14 @@ function captionsOff(win: Window | null | undefined) {
   send("unloadModule", ["cc"]);
 }
 
-export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 1.18 }: Props) {
+export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 1.18, paused = false }: Props) {
   const still = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLIFrameElement | null>(null);
+  const everPlayed = useRef(false);
+  if (playing) everPlayed.current = true;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const lastTime = useRef(0);
   const report = useRef(onPlaying);
   report.current = onPlaying;
@@ -53,7 +57,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
       // ask the muted player to play (allowed for muted video).
       // (A browser that refuses sound pauses the film; it then carries on silently until the
       // visitor's next tap or click, which turns the sound back on.)
-      if (win && (state === 2 || state === -1 || state === 5)) {
+      if (win && !pausedRef.current && (state === 2 || state === -1 || state === 5)) {
         win.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
         win.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
       }
@@ -114,6 +118,12 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
     };
   }, [sound, still]);
 
+  // The visitor's own pause / play.
+  useEffect(() => {
+    if (still) return;
+    frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: paused ? "pauseVideo" : "playVideo", args: [] }), "*");
+  }, [paused, still]);
+
   // Oversize the 16:9 player so it covers the box, plus a margin that hides YouTube's own chrome.
   const scale = zoom;
   const w = Math.max(width, (height * 16) / 9) * scale;
@@ -124,7 +134,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
     <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden", backgroundColor: "#0B0E10" }}>
       <Image source={{ uri: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={400} />
       {still ? null : (
-        <View style={{ position: "absolute", left: (width - w) / 2, top: (height - h) / 2, width: w, height: h, opacity: playing ? 1 : 0, transitionProperty: "opacity", transitionDuration: "1200ms" } as object}>
+        <View style={{ position: "absolute", left: (width - w) / 2, top: (height - h) / 2, width: w, height: h, opacity: playing || (paused && everPlayed.current) ? 1 : 0, transitionProperty: "opacity", transitionDuration: "1200ms" } as object}>
           {createElement("iframe", {
             src,
             ref: frame,

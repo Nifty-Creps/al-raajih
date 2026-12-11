@@ -5,7 +5,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 
 /** Native version of the silent looping hero video (see hero-video.web.tsx). */
-export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 1.18 }: { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean; zoom?: number }) {
+export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 1.18, paused = false }: { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean; zoom?: number; paused?: boolean }) {
   const still = useReducedMotion();
   const [shown, setShown] = useState(false);
   const report = useRef(onPlaying);
@@ -16,6 +16,10 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
     const func = sound ? "unMute" : "mute";
     view.current?.injectJavaScript(`try{document.getElementById('v').contentWindow.postMessage(JSON.stringify({event:'command',func:'${func}',args:[]}),'*')}catch(_){};true;`);
   }, [sound]);
+  useEffect(() => {
+    const func = paused ? "pauseVideo" : "playVideo";
+    view.current?.injectJavaScript(`try{document.getElementById('v').contentWindow.postMessage(JSON.stringify({event:'command',func:'${func}',args:[]}),'*')}catch(_){};true;`);
+  }, [paused]);
   const scale = zoom;
   const w = Math.max(width, (height * 16) / 9) * scale;
   const h = (w * 9) / 16;
