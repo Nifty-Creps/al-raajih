@@ -44,12 +44,16 @@ export function LandingHero() {
   const { y, still } = useCraft();
   // After a few quiet seconds the words and the wash fade, leaving the film; any scroll,
   // tap or mouse move brings them straight back.
+  // Only while the film is really playing: a phone that blocks autoplay keeps the words.
   const [quiet, setQuiet] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const live = useRef(false);
+  live.current = playing && !still;
   const wake = () => {
     setQuiet(false);
     if (timer.current) clearTimeout(timer.current);
-    if (!still) timer.current = setTimeout(() => setQuiet(true), 6500);
+    if (live.current) timer.current = setTimeout(() => setQuiet(true), 6500);
   };
   useEffect(() => {
     wake();
@@ -57,7 +61,7 @@ export function LandingHero() {
       if (timer.current) clearTimeout(timer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still]);
+  }, [still, playing]);
   useAnimatedReaction(
     () => Math.round(y.value / 12),
     (now, before) => {
@@ -68,7 +72,7 @@ export function LandingHero() {
   const wash = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0.18 : 1, { duration: quiet ? 1800 : 450 }) }));
   return (
     <View onPointerMove={wake} onTouchStart={wake} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
-      {box.width ? <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} /> : null}
+      {box.width ? <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} /> : null}
       {/* A wash over the video so the words stay easy to read; light in the light theme. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, wash]}>
       <LinearGradient

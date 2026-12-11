@@ -1,22 +1,20 @@
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 
 /** Native version of the silent looping hero video (see hero-video.web.tsx). */
-export function HeroVideo({ id, width, height }: { id: string; width: number; height: number }) {
+export function HeroVideo({ id, width, height, onPlaying }: { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void }) {
   const still = useReducedMotion();
   const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (still) return;
-    const t = setTimeout(() => setShown(true), 2600);
-    return () => clearTimeout(t);
-  }, [still]);
+  const report = useRef(onPlaying);
+  report.current = onPlaying;
+  useEffect(() => () => report.current?.(false), []);
   const scale = 1.18;
   const w = Math.max(width, (height * 16) / 9) * scale;
   const h = (w * 9) / 16;
-  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#0B0E10;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none}</style></head><body><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&cc_load_policy=0" allow="autoplay; encrypted-media"></iframe></body></html>`;
+  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#0B0E10;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none}</style></head><body><iframe id="v" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&cc_load_policy=0&enablejsapi=1" allow="autoplay; encrypted-media"></iframe><script>var f=document.getElementById('v'),on=false;function l(){f.contentWindow.postMessage(JSON.stringify({event:'listening',id:'hero'}),'*');f.contentWindow.postMessage(JSON.stringify({event:'command',func:'unloadModule',args:['captions']}),'*')}[500,1200,2000,3000,4500,7000,10000].forEach(function(t){setTimeout(l,t)});addEventListener('message',function(e){if(e.source!==f.contentWindow)return;try{var m=JSON.parse(e.data);var s=m&&m.info&&m.info.playerState;if(typeof s!=='number')return;var n=s===1||(s===3&&on);if(n!==on){on=n;window.ReactNativeWebView.postMessage(n?'1':'0')}}catch(_){}})</script></body></html>`;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden", backgroundColor: "#0B0E10" }}>
       <Image source={{ uri: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={400} />
@@ -27,6 +25,11 @@ export function HeroVideo({ id, width, height }: { id: string; width: number; he
             allowsInlineMediaPlayback
             mediaPlaybackRequiresUserAction={false}
             scrollEnabled={false}
+            onMessage={(e) => {
+              const on = e.nativeEvent.data === "1";
+              setShown(on);
+              report.current?.(on);
+            }}
             style={{ flex: 1, backgroundColor: "transparent" }}
           />
         </View>
