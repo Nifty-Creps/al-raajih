@@ -14,7 +14,8 @@ import {
 import { useColors } from "@/components/theme";
 import { Avatar, Button, EmptyState, ErrorState, Gap, Headline, Loading, Notice, Screen, Segmented, Sheet, tap, TopBar, Txt } from "@/components/ui";
 import { SessionCard } from "@/features/live";
-import { emptySessionDraft, SessionForm, validateSession, type SessionDraft } from "@/features/live-editor";
+import { emptySessionDraft, SessionForm, validateSession, weeklyStarts, type SessionDraft } from "@/features/live-editor";
+import type { Booked } from "@/components/lesson-time";
 import { PrivateMessages } from "@/features/messages";
 import { errorMessage } from "@/lib/api";
 import { fonts, radius, space } from "@/theme";
@@ -50,7 +51,9 @@ export default function TeacherPrivateScreen() {
   const remove = useDeleteTeacherPrivateLesson();
   const [editing, setEditing] = useState<PrivateLesson | "new" | null>(null);
   const [draft, setDraft] = useState<SessionDraft>(emptySessionDraft());
-  const [studentId, setStudentId] = useState<string | null>(null);
+  /** One learner when editing; one or more when scheduling (e.g. siblings taught together). */
+  const [studentIds, setStudentIds] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [prefilled, setPrefilled] = useState(false);
 
@@ -69,11 +72,16 @@ export default function TeacherPrivateScreen() {
   };
 
   const chooseLearner = (learnerId: string) => {
-    setStudentId(learnerId);
-    if (editing !== "new") return;
-    const next = draftFor(learnerId);
-    setDraft(next.draft);
-    setPrefilled(next.fromLast);
+    setError("");
+    if (editing !== "new") return setStudentIds([learnerId]);
+    const next = studentIds.includes(learnerId) ? studentIds.filter((id) => id !== learnerId) : [...studentIds, learnerId];
+    setStudentIds(next);
+    // The first learner picked brings their usual slot with them.
+    if (studentIds.length === 0 && next.length === 1) {
+      const filled = draftFor(learnerId);
+      setDraft({ ...filled.draft, repeatWeeks: draft.repeatWeeks });
+      setPrefilled(filled.fromLast);
+    }
   };
 
   const open = (session: PrivateLesson | "new") => {
@@ -83,29 +91,46 @@ export default function TeacherPrivateScreen() {
       const next = draftFor(learner);
       setDraft(next.draft);
       setPrefilled(next.fromLast);
-      setStudentId(learner);
+      setStudentIds(learner ? [learner] : []);
     } else {
-      setDraft({ title: session.title, details: session.details, meetingUrl: session.meetingUrl, secondMeetingUrl: session.secondMeetingUrl ?? "", startsAt: new Date(session.startsAt), durationMinutes: String(session.durationMinutes), accessDetails: "", timeZone: session.timeZone });
-      setStudentId(session.studentId);
+      setDraft({ title: session.title, details: session.details, meetingUrl: session.meetingUrl, secondMeetingUrl: session.secondMeetingUrl ?? "", startsAt: new Date(session.startsAt), durationMinutes: String(session.durationMinutes), accessDetails: "", timeZone: session.timeZone, repeatWeeks: 1 });
+      setStudentIds([session.studentId]);
       setPrefilled(false);
     }
     setEditing(session);
   };
 
   const save = async () => {
-    if (!studentId) return setError("Choose a learner.");
+    if (!studentIds.length) return setError("Choose a learner.");
     const problem = validateSession(draft, { titleOptional: true });
     if (problem) return setError(problem);
-    const data = { studentId, title: draft.title.trim() || PRIVATE_TITLE, details: draft.details.trim(), meetingUrl: draft.meetingUrl.trim(), secondMeetingUrl: draft.secondMeetingUrl.trim(), startsAt: draft.startsAt.toISOString(), timeZone: draft.timeZone, durationMinutes: Number(draft.durationMinutes) };
+    const base = { title: draft.title.trim() || PRIVATE_TITLE, details: draft.details.trim(), meetingUrl: draft.meetingUrl.trim(), secondMeetingUrl: draft.secondMeetingUrl.trim(), timeZone: draft.timeZone, durationMinutes: Number(draft.durationMinutes) };
+    setSaving(true);
+    let made = 0;
     try {
-      if (editing === "new") await create.mutateAsync({ data });
-      else if (editing) await update.mutateAsync({ id: editing.id, data });
-      await queryClient.invalidateQueries({ queryKey: key });
+      if (editing === "new") {
+        for (const start of weeklyStarts(draft)) {
+          for (const studentId of studentIds) {
+            await create.mutateAsync({ data: { ...base, studentId, startsAt: start.toISOString() } });
+            made++;
+          }
+        }
+      } else if (editing) {
+        await update.mutateAsync({ id: editing.id, data: { ...base, studentId: studentIds[0], startsAt: draft.startsAt.toISOString() } });
+      }
       setEditing(null);
     } catch (e) {
-      setError(errorMessage(e));
+      setError(made ? `${made} lesson${made === 1 ? "" : "s"} saved, then: ${errorMessage(e)}` : errorMessage(e));
+    } finally {
+      setSaving(false);
+      await queryClient.invalidateQueries({ queryKey: key });
     }
   };
+
+  const booked: Booked[] = (sessions.data ?? [])
+    .filter((s) => !(editing && editing !== "new" && s.id === editing.id))
+    .map((s) => ({ start: new Date(s.startsAt), minutes: s.durationMinutes, label: s.studentName }));
+  const count = editing === "new" ? Math.max(1, studentIds.length) * Math.max(1, draft.repeatWeeks) : 1;
 
   const destroy = () => {
     if (!editing || editing === "new") return;
@@ -152,17 +177,23 @@ export default function TeacherPrivateScreen() {
         </View>
       )}
       {editing ? (
-        <Sheet visible onClose={() => setEditing(null)} kicker="Private lesson" title={editing === "new" ? "Schedule a session" : "Edit session"} footer={<Button label={editing === "new" ? "Schedule" : "Save changes"} loading={create.isPending || update.isPending} onPress={() => void save()} />}>
+        <Sheet visible onClose={() => setEditing(null)} kicker="Private lesson" title={editing === "new" ? "Schedule a session" : "Edit session"} footer={<Button label={editing === "new" ? (count > 1 ? `Schedule ${count} lessons` : "Schedule") : "Save changes"} loading={saving} onPress={() => void save()} />}>
           <View style={{ gap: space.md }}>
             <Txt variant="kicker" muted>Learner</Txt>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
               {(students.data ?? []).map((s) => (
-                <LearnerChip key={s.id} name={s.fullName} active={studentId === s.id} onPress={() => chooseLearner(s.id)} />
+                <LearnerChip key={s.id} name={s.fullName} active={studentIds.includes(s.id)} onPress={() => chooseLearner(s.id)} />
               ))}
             </View>
-            {prefilled ? <Txt variant="small" faint>Same time, length and link as their last lesson, one week on. Change anything below.</Txt> : null}
+            {editing === "new" && studentIds.length > 1 ? (
+              <Txt variant="small" faint>Taught together: each learner gets the same time and link.</Txt>
+            ) : prefilled ? (
+              <Txt variant="small" faint>Their usual slot, one week on, with the same length and link. Change anything below.</Txt>
+            ) : editing === "new" && (students.data?.length ?? 0) > 1 ? (
+              <Txt variant="small" faint>Pick one learner, or several taught together.</Txt>
+            ) : null}
           </View>
-          <SessionForm draft={draft} onChange={setDraft} showAccess={false} showTitle={false} error={error} onDelete={editing === "new" ? undefined : destroy} deleting={remove.isPending} />
+          <SessionForm draft={draft} onChange={setDraft} showAccess={false} showTitle={false} booked={booked} allowRepeat={editing === "new"} error={error} onDelete={editing === "new" ? undefined : destroy} deleting={remove.isPending} />
         </Sheet>
       ) : null}
     </Screen>

@@ -27,7 +27,8 @@ import { Ambient, Button, Chip, EmptyState, ErrorState, Field, Gap, GlassBar, Ic
 import { images } from "@/lib/content";
 import { CommunityFeed } from "@/features/community";
 import { SessionCard } from "@/features/live";
-import { emptySessionDraft, SessionForm, validateSession, type SessionDraft } from "@/features/live-editor";
+import { emptySessionDraft, SessionForm, validateSession, weeklyStarts, type SessionDraft } from "@/features/live-editor";
+import type { Booked } from "@/components/lesson-time";
 import { ClassMessages } from "@/features/messages";
 import { ResourceLibrary } from "@/features/resources";
 import { errorMessage } from "@/lib/api";
@@ -124,6 +125,7 @@ function toDraft(session: LiveSession): SessionDraft {
     durationMinutes: String(session.durationMinutes),
     accessDetails: session.accessDetails,
     timeZone: session.timeZone,
+    repeatWeeks: 1,
   };
 }
 
@@ -138,6 +140,7 @@ function LivePanel({ courseId, autoNew }: { courseId: CourseId; autoNew?: boolea
   const [editing, setEditing] = useState<LiveSession | "new" | null>(autoNew ? "new" : null);
   const [draft, setDraft] = useState<SessionDraft>(emptySessionDraft());
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const open = (session: LiveSession | "new") => {
     setError("");
@@ -159,15 +162,27 @@ function LivePanel({ courseId, autoNew }: { courseId: CourseId; autoNew?: boolea
       durationMinutes: Number(draft.durationMinutes),
       accessDetails: draft.accessDetails.trim(),
     };
+    setSaving(true);
+    let made = 0;
     try {
-      if (editing === "new") await create.mutateAsync({ data });
-      else if (editing) await update.mutateAsync({ id: editing.id, data });
-      await queryClient.invalidateQueries({ queryKey: key });
+      if (editing === "new") {
+        // One timing for the whole class; repeat it weekly if asked.
+        for (const start of weeklyStarts(draft)) {
+          await create.mutateAsync({ data: { ...data, startsAt: start.toISOString() } });
+          made++;
+        }
+      } else if (editing) await update.mutateAsync({ id: editing.id, data });
       setEditing(null);
     } catch (e) {
-      setError(errorMessage(e));
+      setError(made ? `${made} class${made === 1 ? "" : "es"} saved, then: ${errorMessage(e)}` : errorMessage(e));
+    } finally {
+      setSaving(false);
+      await queryClient.invalidateQueries({ queryKey: key });
     }
   };
+  const booked: Booked[] = (query.data ?? [])
+    .filter((s) => !(editing && editing !== "new" && s.id === editing.id))
+    .map((s) => ({ start: new Date(s.startsAt), minutes: s.durationMinutes, label: s.title }));
 
   const destroy = () => {
     if (!editing || editing === "new") return;
@@ -207,9 +222,9 @@ function LivePanel({ courseId, autoNew }: { courseId: CourseId; autoNew?: boolea
           onClose={() => setEditing(null)}
           kicker="Live teaching"
           title={editing === "new" ? "Schedule a class" : "Edit live class"}
-          footer={<Button label={editing === "new" ? "Schedule" : "Save changes"} loading={create.isPending || update.isPending} onPress={() => void save()} />}
+          footer={<Button label={editing === "new" ? (draft.repeatWeeks > 1 ? `Schedule ${draft.repeatWeeks} classes` : "Schedule") : "Save changes"} loading={saving} onPress={() => void save()} />}
         >
-          <SessionForm draft={draft} onChange={setDraft} error={error} onDelete={editing === "new" ? undefined : destroy} deleting={remove.isPending} />
+          <SessionForm draft={draft} onChange={setDraft} booked={booked} allowRepeat={editing === "new"} maxMinutes={480} error={error} onDelete={editing === "new" ? undefined : destroy} deleting={remove.isPending} />
         </Sheet>
       ) : null}
     </View>

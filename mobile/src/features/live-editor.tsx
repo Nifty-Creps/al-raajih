@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { LessonTimePicker } from "@/components/lesson-time";
+import { LessonTimePicker, type Booked } from "@/components/lesson-time";
 import { Button, Field, Notice, Txt } from "@/components/ui";
 import { deviceTimeZone } from "@/lib/format";
 import { space } from "@/theme";
@@ -15,13 +15,15 @@ export type SessionDraft = {
   durationMinutes: string;
   accessDetails: string;
   timeZone: string;
+  /** New sessions only: how many weeks in a row to schedule (1 = once). */
+  repeatWeeks: number;
 };
 
 export function emptySessionDraft(): SessionDraft {
   const start = new Date();
   start.setDate(start.getDate() + 1);
   start.setHours(18, 0, 0, 0);
-  return { title: "", details: "", meetingUrl: "", secondMeetingUrl: "", startsAt: start, durationMinutes: "60", accessDetails: "", timeZone: deviceTimeZone() };
+  return { title: "", details: "", meetingUrl: "", secondMeetingUrl: "", startsAt: start, durationMinutes: "60", accessDetails: "", timeZone: deviceTimeZone(), repeatWeeks: 1 };
 }
 
 function isMeetingLink(value: string) {
@@ -52,8 +54,18 @@ export function validateSession(draft: SessionDraft, { titleOptional = false } =
   return null;
 }
 
+/** The draft's start time, moved on by whole weeks (local time, so clocks changing doesn't shift the lesson). */
+export function weeklyStarts(draft: SessionDraft): Date[] {
+  const weeks = Math.max(1, draft.repeatWeeks || 1);
+  return Array.from({ length: weeks }, (_, i) => {
+    const d = new Date(draft.startsAt);
+    d.setDate(d.getDate() + i * 7);
+    return d;
+  });
+}
+
 /** Shared form for course live classes and private lessons. */
-export function SessionForm({ draft, onChange, showAccess = true, showTitle = true, maxMinutes = 240, error, onDelete, deleting }: { draft: SessionDraft; onChange: (d: SessionDraft) => void; showAccess?: boolean; showTitle?: boolean; maxMinutes?: number; error?: string; onDelete?: () => void; deleting?: boolean }) {
+export function SessionForm({ draft, onChange, showAccess = true, showTitle = true, maxMinutes = 240, booked, allowRepeat, error, onDelete, deleting }: { draft: SessionDraft; onChange: (d: SessionDraft) => void; showAccess?: boolean; showTitle?: boolean; maxMinutes?: number; booked?: Booked[]; allowRepeat?: boolean; error?: string; onDelete?: () => void; deleting?: boolean }) {
   const set = <K extends keyof SessionDraft>(key: K, value: SessionDraft[K]) => onChange({ ...draft, [key]: value });
   return (
     <View style={{ gap: space.xl }}>
@@ -64,6 +76,9 @@ export function SessionForm({ draft, onChange, showAccess = true, showTitle = tr
         minutes={Number(draft.durationMinutes) || 60}
         onMinutesChange={(m) => set("durationMinutes", String(m))}
         maxMinutes={maxMinutes}
+        booked={booked}
+        repeat={allowRepeat ? draft.repeatWeeks : undefined}
+        onRepeatChange={(w) => set("repeatWeeks", w)}
       />
       <Field label="Meeting link" value={draft.meetingUrl} onChangeText={(v) => set("meetingUrl", v)} autoCapitalize="none" keyboardType="url" placeholder="https://meet.google.com/…" />
       <View style={{ gap: 6 }}>
