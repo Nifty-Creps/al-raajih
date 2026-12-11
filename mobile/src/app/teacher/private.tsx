@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Alert, Platform, View } from "react-native";
+import { Alert, Platform, Pressable, Text, View } from "react-native";
 import {
   getListTeacherPrivateLessonsQueryKey,
   getListTeacherPrivateStudentsQueryKey,
@@ -11,12 +11,33 @@ import {
   useUpdateTeacherPrivateLesson,
   type PrivateLesson,
 } from "@workspace/api-client-react";
-import { Button, EmptyState, ErrorState, Gap, Headline, Loading, Notice, OptionList, Screen, Segmented, Sheet, TopBar, Txt } from "@/components/ui";
+import { useColors } from "@/components/theme";
+import { Avatar, Button, EmptyState, ErrorState, Gap, Headline, Loading, Notice, Screen, Segmented, Sheet, tap, TopBar, Txt } from "@/components/ui";
 import { SessionCard } from "@/features/live";
 import { emptySessionDraft, SessionForm, validateSession, type SessionDraft } from "@/features/live-editor";
 import { PrivateMessages } from "@/features/messages";
 import { errorMessage } from "@/lib/api";
-import { space } from "@/theme";
+import { fonts, radius, space } from "@/theme";
+
+const PRIVATE_TITLE = "1-to-1 lesson";
+
+function LearnerChip({ name, active, onPress }: { name: string; active: boolean; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 44, paddingLeft: 4, paddingRight: 14, borderRadius: radius.pill, backgroundColor: active ? c.gradient[0] : c.surface, borderWidth: 1, borderColor: active ? c.gradient[0] : c.line }}
+    >
+      <Avatar name={name} size={34} />
+      <Text style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 15, color: active ? c.onAccent : c.text }}>{name}</Text>
+    </Pressable>
+  );
+}
 
 export default function TeacherPrivateScreen() {
   const queryClient = useQueryClient();
@@ -31,24 +52,51 @@ export default function TeacherPrivateScreen() {
   const [draft, setDraft] = useState<SessionDraft>(emptySessionDraft());
   const [studentId, setStudentId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [prefilled, setPrefilled] = useState(false);
+
+  /** A new lesson starts from this learner's last one: same weekday and time next week, same length and links. */
+  const draftFor = (learnerId: string | null): { draft: SessionDraft; fromLast: boolean } => {
+    const base = emptySessionDraft();
+    const last = [...(sessions.data ?? [])].filter((s) => s.studentId === learnerId).sort((a, b) => b.startsAt.localeCompare(a.startsAt))[0];
+    if (!last) return { draft: { ...base, title: PRIVATE_TITLE }, fromLast: false };
+    const start = new Date(last.startsAt);
+    start.setDate(start.getDate() + 7);
+    while (start.getTime() < Date.now()) start.setDate(start.getDate() + 7);
+    return {
+      draft: { ...base, title: PRIVATE_TITLE, startsAt: start, durationMinutes: String(last.durationMinutes), meetingUrl: last.meetingUrl, secondMeetingUrl: last.secondMeetingUrl ?? "" },
+      fromLast: true,
+    };
+  };
+
+  const chooseLearner = (learnerId: string) => {
+    setStudentId(learnerId);
+    if (editing !== "new") return;
+    const next = draftFor(learnerId);
+    setDraft(next.draft);
+    setPrefilled(next.fromLast);
+  };
 
   const open = (session: PrivateLesson | "new") => {
     setError("");
     if (session === "new") {
-      setDraft(emptySessionDraft());
-      setStudentId(students.data?.[0]?.id ?? null);
+      const learner = students.data?.length === 1 ? students.data[0].id : null;
+      const next = draftFor(learner);
+      setDraft(next.draft);
+      setPrefilled(next.fromLast);
+      setStudentId(learner);
     } else {
       setDraft({ title: session.title, details: session.details, meetingUrl: session.meetingUrl, secondMeetingUrl: session.secondMeetingUrl ?? "", startsAt: new Date(session.startsAt), durationMinutes: String(session.durationMinutes), accessDetails: "", timeZone: session.timeZone });
       setStudentId(session.studentId);
+      setPrefilled(false);
     }
     setEditing(session);
   };
 
   const save = async () => {
-    const problem = validateSession(draft);
-    if (problem) return setError(problem);
     if (!studentId) return setError("Choose a learner.");
-    const data = { studentId, title: draft.title.trim(), details: draft.details.trim(), meetingUrl: draft.meetingUrl.trim(), secondMeetingUrl: draft.secondMeetingUrl.trim(), startsAt: draft.startsAt.toISOString(), timeZone: draft.timeZone, durationMinutes: Number(draft.durationMinutes) };
+    const problem = validateSession(draft, { titleOptional: true });
+    if (problem) return setError(problem);
+    const data = { studentId, title: draft.title.trim() || PRIVATE_TITLE, details: draft.details.trim(), meetingUrl: draft.meetingUrl.trim(), secondMeetingUrl: draft.secondMeetingUrl.trim(), startsAt: draft.startsAt.toISOString(), timeZone: draft.timeZone, durationMinutes: Number(draft.durationMinutes) };
     try {
       if (editing === "new") await create.mutateAsync({ data });
       else if (editing) await update.mutateAsync({ id: editing.id, data });
@@ -105,9 +153,16 @@ export default function TeacherPrivateScreen() {
       )}
       {editing ? (
         <Sheet visible onClose={() => setEditing(null)} kicker="Private lesson" title={editing === "new" ? "Schedule a session" : "Edit session"} footer={<Button label={editing === "new" ? "Schedule" : "Save changes"} loading={create.isPending || update.isPending} onPress={() => void save()} />}>
-          <Txt variant="kicker" muted>Learner</Txt>
-          <OptionList options={(students.data ?? []).map((s) => ({ value: s.id, label: s.fullName }))} value={studentId} onChange={setStudentId} />
-          <SessionForm draft={draft} onChange={setDraft} showAccess={false} error={error} onDelete={editing === "new" ? undefined : destroy} deleting={remove.isPending} />
+          <View style={{ gap: space.md }}>
+            <Txt variant="kicker" muted>Learner</Txt>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
+              {(students.data ?? []).map((s) => (
+                <LearnerChip key={s.id} name={s.fullName} active={studentId === s.id} onPress={() => chooseLearner(s.id)} />
+              ))}
+            </View>
+            {prefilled ? <Txt variant="small" faint>Same time, length and link as their last lesson, one week on. Change anything below.</Txt> : null}
+          </View>
+          <SessionForm draft={draft} onChange={setDraft} showAccess={false} showTitle={false} error={error} onDelete={editing === "new" ? undefined : destroy} deleting={remove.isPending} />
         </Sheet>
       ) : null}
     </Screen>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { DateTimeField } from "@/components/datetime";
+import { LessonTimePicker } from "@/components/lesson-time";
 import { Button, Field, Notice, Txt } from "@/components/ui";
 import { deviceTimeZone } from "@/lib/format";
 import { space } from "@/theme";
@@ -34,8 +34,8 @@ function isMeetingLink(value: string) {
   }
 }
 
-export function validateSession(draft: SessionDraft): string | null {
-  if (!draft.title.trim()) return "Give the session a title.";
+export function validateSession(draft: SessionDraft, { titleOptional = false } = {}): string | null {
+  if (!titleOptional && !draft.title.trim()) return "Give the session a title.";
   try {
     const url = new URL(draft.meetingUrl.trim());
     const host = url.hostname.toLowerCase();
@@ -53,20 +53,24 @@ export function validateSession(draft: SessionDraft): string | null {
 }
 
 /** Shared form for course live classes and private lessons. */
-export function SessionForm({ draft, onChange, showAccess = true, error, onDelete, deleting }: { draft: SessionDraft; onChange: (d: SessionDraft) => void; showAccess?: boolean; error?: string; onDelete?: () => void; deleting?: boolean }) {
+export function SessionForm({ draft, onChange, showAccess = true, showTitle = true, maxMinutes = 240, error, onDelete, deleting }: { draft: SessionDraft; onChange: (d: SessionDraft) => void; showAccess?: boolean; showTitle?: boolean; maxMinutes?: number; error?: string; onDelete?: () => void; deleting?: boolean }) {
   const set = <K extends keyof SessionDraft>(key: K, value: SessionDraft[K]) => onChange({ ...draft, [key]: value });
   return (
-    <View style={{ gap: space.lg }}>
-      <Field label="Title" value={draft.title} onChangeText={(v) => set("title", v)} maxLength={160} placeholder="e.g. Noon sākinah and tanwīn" />
-      <DateTimeField label="Starts" value={draft.startsAt} onChange={(d) => set("startsAt", d)} />
-      <Txt variant="small" faint>Time zone: {draft.timeZone}</Txt>
-      <Field label="Duration (minutes)" value={draft.durationMinutes} onChangeText={(v) => set("durationMinutes", v.replace(/[^0-9]/g, ""))} keyboardType="number-pad" />
+    <View style={{ gap: space.xl }}>
+      {showTitle ? <Field label="Title" value={draft.title} onChangeText={(v) => set("title", v)} maxLength={160} placeholder="e.g. Noon sākinah and tanwīn" /> : null}
+      <LessonTimePicker
+        value={draft.startsAt}
+        onChange={(d) => set("startsAt", d)}
+        minutes={Number(draft.durationMinutes) || 60}
+        onMinutesChange={(m) => set("durationMinutes", String(m))}
+        maxMinutes={maxMinutes}
+      />
       <Field label="Meeting link" value={draft.meetingUrl} onChangeText={(v) => set("meetingUrl", v)} autoCapitalize="none" keyboardType="url" placeholder="https://meet.google.com/…" />
       <View style={{ gap: 6 }}>
         <Field label="Second link (optional)" value={draft.secondMeetingUrl} onChangeText={(v) => set("secondMeetingUrl", v)} autoCapitalize="none" keyboardType="url" placeholder="https://zoom.us/j/…" />
         <Txt variant="small" faint>For lessons that need a new link partway, like free Zoom, which stops after 40 minutes. Learners see “Join part 1” and “Join part 2”.</Txt>
       </View>
-      <Field label="Details" value={draft.details} onChangeText={(v) => set("details", v)} multiline placeholder="What to prepare, pages to bring…" />
+      <Field label="Details" value={draft.details} onChangeText={(v) => set("details", v)} multiline placeholder={showTitle ? "What to prepare, pages to bring…" : "Notes for the learner (optional)"} />
       {showAccess ? <Field label="Access details" value={draft.accessDetails} onChangeText={(v) => set("accessDetails", v)} placeholder="Passcode or joining notes (optional)" /> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {onDelete ? <Button label="Delete session" kind="danger" icon="trash-2" loading={deleting} onPress={onDelete} /> : null}

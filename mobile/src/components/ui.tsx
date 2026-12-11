@@ -22,6 +22,7 @@ import {
   type PressableProps,
   type StyleProp,
   type TextInputProps,
+  useWindowDimensions,
   type TextProps,
   type TextStyle,
   type ViewStyle,
@@ -875,10 +876,14 @@ export function Sheet({ visible, onClose, title, kicker, children, footer }: { v
   const tone = useTone();
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  // On wide web screens a sheet is a centred panel instead of a full-width page.
+  const panel = Platform.OS === "web" && width >= 760;
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} transparent={Platform.OS === "web"}>
+    <Modal visible={visible} animationType={panel ? "fade" : "slide"} presentationStyle="pageSheet" onRequestClose={onClose} transparent={Platform.OS === "web"}>
       <ToneProvider tone={tone}>
-        <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.solid }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        {panel ? <Pressable accessibilityLabel="Close" onPress={onClose} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(10,13,15,0.55)" }} /> : null}
+        <KeyboardAvoidingView style={panel ? { width: 620, height: "90%", marginTop: "3%", alignSelf: "center", borderRadius: radius.xl, overflow: "hidden", backgroundColor: c.solid, borderWidth: 1, borderColor: c.line } : { flex: 1, backgroundColor: c.solid }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <Ambient />
           <Glow height={220} />
           <View style={{ paddingTop: Platform.OS === "android" ? insets.top : 0 }}>
