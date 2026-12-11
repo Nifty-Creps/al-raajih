@@ -9,7 +9,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, Extrapolation, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
@@ -73,7 +73,35 @@ export function LandingHero() {
           </Pressable>
         </Animated.View>
       </Plane>
+      <ScrollHint color={HERO.eyebrow} line={HERO.rule} />
     </View>
+  );
+}
+
+/** A quiet "there's more" cue at the foot of the hero: a hairline with a bead drifting down it. Fades once you scroll. */
+function ScrollHint({ color, line }: { color: string; line: string }) {
+  const { y, still, vh } = useCraft();
+  const bead = useSharedValue(0);
+  useEffect(() => {
+    if (still) return;
+    bead.value = withDelay(1800, withRepeat(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.cubic) }), -1, false));
+  }, [still, bead]);
+  const wrap = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, 80], [1, 0], Extrapolation.CLAMP) }));
+  const room = vh >= 620; // very short screens have no room under the button
+  const dot = useAnimatedStyle(() => ({
+    opacity: interpolate(bead.value, [0, 0.15, 0.8, 1], [0, 1, 1, 0]),
+    transform: [{ translateY: bead.value * 30 }],
+  }));
+  if (!room) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", bottom: 22, left: 0, right: 0, alignItems: "center", gap: 10 }, wrap]}>
+      <Animated.View entering={FadeIn.duration(900).delay(1400)} style={{ alignItems: "center", gap: 10 }}>
+        <Text style={{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 2.2, color, opacity: 0.75 }}>SCROLL</Text>
+        <View style={{ width: 1, height: 36, backgroundColor: line, opacity: 0.35, overflow: "hidden" }}>
+          <Animated.View style={[{ width: 1, height: 8, backgroundColor: color }, dot]} />
+        </View>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
