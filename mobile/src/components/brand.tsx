@@ -5,6 +5,7 @@ import { useContentWidth, useFrame } from "@/features/frame";
 import { images } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
 import { fonts, space } from "@/theme";
+import { MenuButton } from "./side-menu";
 import { Avatar, Icon, Txt, tap } from "./ui";
 import { useColors, useScheme } from "./theme";
 
@@ -13,7 +14,7 @@ export function BrandBar() {
   const c = useColors();
   const { user } = useAuth();
   const { scheme, setMode } = useScheme();
-  const { siteNav } = useFrame();
+  const { siteNav, sideMenu } = useFrame();
   const { gutter } = useContentWidth();
   return (
     <View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xl, paddingVertical: space.md }, siteNav ? { paddingHorizontal: gutter + 32, paddingVertical: 18 } : null]}>
@@ -21,6 +22,9 @@ export function BrandBar() {
         <Image source={scheme === "light" ? images.logoForest : images.logo} tintColor={scheme === "light" ? "#1B2226" : undefined} style={{ width: 150, height: 39 }} contentFit="contain" />
       </Pressable>
       {siteNav ? <SiteNav /> : null}
+      {sideMenu && !user ? (
+        <MenuButton />
+      ) : (
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
       <Pressable
         accessibilityRole="button"
@@ -58,6 +62,7 @@ export function BrandBar() {
         <Txt variant="caption" style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{user ? "Profile" : "Sign in"}</Txt>
       </Pressable>
       </View>
+      )}
     </View>
   );
 }

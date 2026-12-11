@@ -65,7 +65,8 @@ function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label:
 function FloatingTabBar(props: BottomTabBarProps) {
   const { width } = useWindowDimensions();
   // The full-width public site has its own top navigation (components/brand.tsx).
-  if (useFrame().siteNav) return null;
+  const frame = useFrame();
+  if (frame.siteNav || frame.sideMenu) return null;
   if (Platform.OS === "web" && width >= COLUMN + 2 * (RAIL + 40)) return <SideRail {...props} />;
   return <BottomBar {...props} />;
 }

@@ -20,9 +20,11 @@ type Frame = {
   framed: boolean;
   /** Full-width public site with a top nav (web, signed out, wide screen). */
   siteNav: boolean;
+  /** Signed-out public pages below the top-nav width: a menu button and side panel instead of the tab bar. */
+  sideMenu: boolean;
 };
 
-export const FrameContext = createContext<Frame>({ framed: false, siteNav: false });
+export const FrameContext = createContext<Frame>({ framed: false, siteNav: false, sideMenu: false });
 
 export function useFrame() {
   return useContext(FrameContext);
@@ -34,6 +36,7 @@ export function computeFrame(width: number, pathname: string, signedIn: boolean)
   return {
     framed: width > APP_MAX_WIDTH + 40 && !authPage && !site,
     siteNav: Platform.OS === "web" && site && width >= SITE_NAV_MIN,
+    sideMenu: site && !(Platform.OS === "web" && width >= SITE_NAV_MIN),
   };
 }
 
