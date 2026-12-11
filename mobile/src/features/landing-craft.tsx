@@ -84,7 +84,7 @@ export function LandingHero() {
  * once you scroll on. Phones show the whole film full width, its edges melting into the page.
  */
 export function FilmSection() {
-  const HERO = useHero();
+  const page = useSite().bg;
   const { y, vh, vw, ww, still } = useCraft();
   const portrait = vh > ww * 1.1;
   const filmH = portrait ? Math.round(ww * 0.62) : vh;
@@ -115,12 +115,12 @@ export function FilmSection() {
     transform: [{ scale: withTiming(show ? 1 : 1.05, { duration: 2200, easing: Easing.out(Easing.cubic) }) }],
   }));
   return (
-    <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, backgroundColor: HERO.bg, overflow: "hidden", justifyContent: "center" }}>
+    <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, overflow: "hidden", justifyContent: "center" }}>
       <Animated.View pointerEvents="none" style={[{ width: ww, height: filmH }, film]}>
         <HeroVideo id={INSTITUTE.introVideoId} width={ww} height={filmH} zoom={portrait ? 1.06 : 1.2} sound={active} />
         <LinearGradient
           pointerEvents="none"
-          colors={[HERO.bg, `${HERO.bg}00`, `${HERO.bg}00`, HERO.bg]}
+          colors={[page, `${page.slice(0, 7)}00`, `${page.slice(0, 7)}00`, page]}
           locations={portrait ? [0, 0.24, 0.76, 1] : [0, 0.14, 0.86, 1]}
           style={StyleSheet.absoluteFill}
         />
