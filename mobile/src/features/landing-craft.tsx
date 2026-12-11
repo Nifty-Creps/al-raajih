@@ -558,18 +558,18 @@ export function RoutesSection() {
               accessibilityRole="link"
               accessibilityLabel={`${r.name} roadmap, ${r.n} stages`}
               onPress={() => router.navigate({ pathname: "/roadmap", params: { path: r.path } })}
-              style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 16, paddingVertical: wide ? 28 : 26, borderTopWidth: 1, borderBottomWidth: i === ROUTES.length - 1 ? 1 : 0, borderColor: p.line, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
+              style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 20, paddingVertical: wide ? 28 : 30, borderTopWidth: 1, borderBottomWidth: i === ROUTES.length - 1 ? 1 : 0, borderColor: p.line, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
             >
-              <View style={{ width: wide ? 96 : 62 }}>
-                <Text style={{ fontFamily: fonts.display, fontSize: wide ? 44 : 28, lineHeight: wide ? 48 : 32, letterSpacing: -1.2, color: p.accent }}>{r.n}</Text>
-                <Text style={{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1.4, color: p.muted }}>{r.unit}</Text>
-              </View>
-              <View style={{ flex: 1, gap: 6 }}>
-                <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-                  <Text style={{ fontFamily: fonts.display, fontSize: wide ? 34 : 23, lineHeight: wide ? 40 : 28, letterSpacing: -0.7, color: p.text }}>{r.name}</Text>
-                  <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 24 : 17, lineHeight: wide ? 40 : 30, color: p.muted, writingDirection: "rtl" }}>{r.arabic}</Text>
+              {wide ? (
+                <View style={{ width: 96 }}>
+                  <Text style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.2, color: p.accent }}>{r.n}</Text>
+                  <Text style={{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1.4, color: p.muted }}>{r.unit}</Text>
                 </View>
-                <Text style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 23 : 20, color: p.muted }}>{r.detail}</Text>
+              ) : null}
+              <View style={{ flex: 1, gap: wide ? 6 : 8 }}>
+                {wide ? null : <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.6, color: p.accent }}>{r.n} {r.unit}</Text>}
+                <Text style={{ fontFamily: fonts.display, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31, letterSpacing: -0.7, color: p.text }}>{r.name}</Text>
+                <Text style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 14, lineHeight: wide ? 23 : 21, color: p.muted, maxWidth: 420 }}>{r.detail}</Text>
               </View>
               <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: p.line, alignItems: "center", justifyContent: "center" }}>
                 <Feather name="arrow-up-right" size={16} color={p.text} />
