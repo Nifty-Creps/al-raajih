@@ -115,10 +115,25 @@ export function FilmSection() {
     },
   );
   const show = seen || still;
-  const film = useAnimatedStyle(() => ({
-    opacity: withTiming(show ? 1 : 0, { duration: 1400 }),
-    transform: [{ scale: withTiming(show ? 1 : 1.05, { duration: 2200, easing: Easing.out(Easing.cubic) }) }],
-  }));
+  // Scroll-linked: the frame rises and opens out as it arrives (growing from a smaller,
+  // rounder card, unveiling from the middle on the web), holds while it fills the screen,
+  // then sinks back and dims as you scroll on to the courses.
+  const radius = wide ? 18 : 14;
+  const film = useAnimatedStyle(() => {
+    if (still || top.value < 0) return { opacity: show ? 1 : 0 };
+    const t = (y.value + vh - top.value) / (vh + height);
+    const k = [0.05, 0.42, 0.62, 1];
+    const inset = interpolate(t, [0.05, 0.4], [18, 0], Extrapolation.CLAMP);
+    return {
+      opacity: interpolate(t, k, [0, 1, 1, 0.15], Extrapolation.CLAMP),
+      borderRadius: interpolate(t, k, [radius * 2.4, radius, radius, radius * 1.8], Extrapolation.CLAMP),
+      transform: [
+        { translateY: interpolate(t, k, [90, 0, 0, -50], Extrapolation.CLAMP) },
+        { scale: interpolate(t, k, [0.8, 1, 1, 0.9], Extrapolation.CLAMP) },
+      ],
+      ...(Platform.OS === "web" ? { clipPath: inset > 0.2 ? `inset(${inset}% ${inset}% ${inset}% ${inset}% round ${radius * 2}px)` : "none" } : null),
+    } as object;
+  });
   return (
     <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, justifyContent: "center" }}>
       <Animated.View style={[{ alignSelf: "center", width: frameW, height: filmH, borderRadius: wide ? 18 : 14, overflow: "hidden", borderWidth: 1, borderColor: line, backgroundColor: "#0B0E10" }, Platform.OS === "web" ? ({ boxShadow: light ? "0 24px 60px rgba(27,34,38,0.16)" : "0 30px 80px rgba(0,0,0,0.35)" } as object) : null, film]}>
