@@ -185,7 +185,7 @@ export function PrivateLessons() {
   const { p, onLayout } = useArrival();
   return (
     <View onLayout={onLayout} style={{ paddingHorizontal: (wide ? 32 : 24) + gutter, paddingTop: wide ? 0 : 8, paddingBottom: 56 }}>
-      <Arrive p={p} at={0} lift={36}>
+      <Arrive p={p} at={0} lift={30} grow={0.03}>
         <PrivateFrame wide={wide} />
       </Arrive>
     </View>
@@ -370,10 +370,10 @@ function useArrival() {
 }
 
 /** A piece of the section that lifts in at its own moment in the arrival (`at` 0–1). */
-function Arrive({ p, at, lift = 26, children, style }: { p: SharedValue<number>; at: number; lift?: number; children: React.ReactNode; style?: object }) {
+function Arrive({ p, at, lift = 26, grow = 0, children, style }: { p: SharedValue<number>; at: number; lift?: number; grow?: number; children: React.ReactNode; style?: object }) {
   const a = useAnimatedStyle(() => {
     const t = interpolate(p.value, [at, Math.min(1, at + 0.45)], [0, 1], Extrapolation.CLAMP);
-    return { opacity: t, transform: [{ translateY: (1 - t) * lift }] };
+    return { opacity: t, transform: [{ translateY: (1 - t) * lift }, { scale: 1 - grow * (1 - t) }] };
   });
   return <Animated.View style={[style, a]}>{children}</Animated.View>;
 }
@@ -631,31 +631,75 @@ export function RoutesSection() {
       </Arrive>
       <View style={{ marginTop: wide ? 34 : 32, paddingHorizontal: (wide ? 32 : 24) + gutter }}>
         {ROUTES.map((r, i) => (
-          <Arrive key={r.path} p={arrive} at={0.15 + i * 0.15}>
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`${r.name} roadmap, ${r.n} stages`}
-              onPress={() => router.navigate({ pathname: "/roadmap", params: { path: r.path } })}
-              style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 20, paddingVertical: wide ? 28 : 30, borderTopWidth: 1, borderBottomWidth: i === ROUTES.length - 1 ? 1 : 0, borderColor: p.line, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
-            >
-              {wide ? (
-                <View style={{ width: 96 }}>
-                  <Text style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.2, color: p.accent }}>{r.n}</Text>
-                  <Text style={{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1.4, color: p.muted }}>{r.unit}</Text>
-                </View>
-              ) : null}
-              <View style={{ flex: 1, gap: wide ? 6 : 8 }}>
-                {wide ? null : <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.6, color: p.accent }}>{r.n} {r.unit}</Text>}
-                <Text style={{ fontFamily: fonts.display, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31, letterSpacing: -0.7, color: p.text }}>{r.name}</Text>
-                <Text style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 14, lineHeight: wide ? 23 : 21, color: p.muted, maxWidth: 420 }}>{r.detail}</Text>
-              </View>
-              <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: p.line, alignItems: "center", justifyContent: "center" }}>
-                <Feather name="arrow-up-right" size={16} color={p.text} />
-              </View>
-            </Pressable>
-          </Arrive>
+          <RouteRow key={r.path} r={r} i={i} p={arrive} wide={wide} last={i === ROUTES.length - 1} />
         ))}
       </View>
     </View>
+  );
+}
+
+/** 0→1 over one stretch [a, b] of an arrival. */
+function stretch(v: number, a: number, b: number) {
+  "worklet";
+  return interpolate(v, [a, b], [0, 1], Extrapolation.CLAMP);
+}
+
+/**
+ * One study route arriving: its hairline draws across from the left, the stage count rises
+ * out of a mask, the name glides in, the detail follows, and the arrow turns into place.
+ */
+function RouteRow({ r, i, p: arrive, wide, last }: { r: (typeof ROUTES)[number]; i: number; p: SharedValue<number>; wide: boolean; last: boolean }) {
+  const p = useSite();
+  const at = 0.12 + i * 0.22;
+  const line = useAnimatedStyle(() => ({ transform: [{ scaleX: stretch(arrive.value, at, at + 0.4) }] }));
+  const endLine = useAnimatedStyle(() => ({ transform: [{ scaleX: stretch(arrive.value, at + 0.18, at + 0.6) }] }));
+  const count = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - stretch(arrive.value, at + 0.08, at + 0.4)) * 56 }] }));
+  const name = useAnimatedStyle(() => {
+    const t = stretch(arrive.value, at + 0.12, at + 0.45);
+    return { opacity: t, transform: [{ translateX: (1 - t) * -16 }] };
+  });
+  const detail = useAnimatedStyle(() => {
+    const t = stretch(arrive.value, at + 0.22, at + 0.55);
+    return { opacity: t, transform: [{ translateY: (1 - t) * 8 }] };
+  });
+  const arrow = useAnimatedStyle(() => {
+    const t = stretch(arrive.value, at + 0.25, at + 0.6);
+    return { opacity: t, transform: [{ scale: 0.8 + 0.2 * t }, { rotate: `${(1 - t) * -45}deg` }] };
+  });
+  const rule = { position: "absolute" as const, left: 0, right: 0, height: 1, backgroundColor: p.line, transformOrigin: "left" };
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`${r.name} roadmap, ${r.n} stages`}
+      onPress={() => router.navigate({ pathname: "/roadmap", params: { path: r.path } })}
+      style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: "row", alignItems: "center", gap: wide ? 28 : 20, paddingVertical: wide ? 28 : 30, opacity: pressed ? 0.75 : 1, transform: [{ translateX: hovered ? 6 : 0 }] })) as never}
+    >
+      {((st: { hovered?: boolean }) => (
+        <>
+          <Animated.View pointerEvents="none" style={[rule, { top: 0 }, line]} />
+          {last ? <Animated.View pointerEvents="none" style={[rule, { bottom: 0 }, endLine]} /> : null}
+          {wide ? (
+            <View style={{ width: 96 }}>
+              <View style={{ height: 48, overflow: "hidden" }}>
+                <Animated.Text style={[{ fontFamily: fonts.display, fontSize: 44, lineHeight: 48, letterSpacing: -1.2, color: p.accent }, count]}>{r.n}</Animated.Text>
+              </View>
+              <Animated.Text style={[{ fontFamily: fonts.mono, fontSize: 8.5, letterSpacing: 1.4, color: p.muted }, detail]}>{r.unit}</Animated.Text>
+            </View>
+          ) : null}
+          <View style={{ flex: 1, gap: wide ? 6 : 8 }}>
+            {wide ? null : (
+              <View style={{ height: 14, overflow: "hidden" }}>
+                <Animated.Text style={[{ fontFamily: fonts.mono, fontSize: 9.5, lineHeight: 14, letterSpacing: 1.6, color: p.accent }, count]}>{r.n} {r.unit}</Animated.Text>
+              </View>
+            )}
+            <Animated.Text style={[{ fontFamily: fonts.display, fontSize: wide ? 34 : 26, lineHeight: wide ? 40 : 31, letterSpacing: -0.7, color: p.text }, name]}>{r.name}</Animated.Text>
+            <Animated.Text style={[{ fontFamily: fonts.body, fontSize: wide ? 15 : 14, lineHeight: wide ? 23 : 21, color: p.muted, maxWidth: 420 }, detail]}>{r.detail}</Animated.Text>
+          </View>
+          <Animated.View style={[{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: st.hovered ? p.text : p.line, backgroundColor: st.hovered ? p.text : "transparent", alignItems: "center", justifyContent: "center" }, arrow]}>
+            <Feather name="arrow-up-right" size={16} color={st.hovered ? p.bg : p.text} />
+          </Animated.View>
+        </>
+      )) as unknown as React.ReactNode}
+    </Pressable>
   );
 }
