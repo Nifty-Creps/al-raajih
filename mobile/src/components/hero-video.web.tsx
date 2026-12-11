@@ -93,7 +93,6 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
       if (wantSound.current) {
         send("unMute");
         send("setVolume", [100]);
-        send("playVideo");
       } else send("mute");
     };
     apply();

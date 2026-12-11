@@ -84,7 +84,7 @@ export function LandingHero() {
     <View onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
-          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} zoom={1.08} onPlaying={setPlaying} sound={quiet} />
+          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} zoom={1.2} onPlaying={setPlaying} sound={quiet} />
         </Animated.View>
       ) : null}
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
