@@ -106,7 +106,7 @@ export function PrivateLessons() {
   const wide = vw >= 700;
   const { p, onLayout } = useArrival();
   return (
-    <View onLayout={onLayout} style={{ paddingHorizontal: (wide ? 32 : 24) + gutter, paddingTop: wide ? 0 : 8, paddingBottom: wide ? 72 : 88 }}>
+    <View onLayout={onLayout} style={{ paddingHorizontal: (wide ? 32 : 24) + gutter, paddingTop: wide ? 0 : 8, paddingBottom: 56 }}>
       <Arrive p={p} at={0} lift={36}>
         <PrivateFrame wide={wide} />
       </Arrive>
