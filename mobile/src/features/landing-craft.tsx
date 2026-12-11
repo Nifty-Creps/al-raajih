@@ -39,71 +39,9 @@ export function LandingHero() {
   const wide = vw >= 700;
   const size = wide ? Math.min(vw >= 1100 ? 112 : 96, Math.max(60, vw * 0.11)) : Math.min(48, Math.max(38, vw * 0.112));
   const range = Math.max(560, vh * 0.8);
-  const [box, setBox] = useState({ width: 0, height: 0 });
-  const light = HERO === HERO_SCHEMES.light;
-  const { y, still } = useCraft();
-  // The hero opens on the words alone. A second and a half in, the words fade out as the film
-  // fades in with its sound (as soon as the browser allows sound). After that the film keeps
-  // plays (with sound) while the words are away. A tap or click turns the sound on where the
-  // browser held it back; a scroll brings the words back and the film steps aside.
-  // Only when the film is really playing: a phone that blocks autoplay just keeps the words.
-  const [quiet, setQuiet] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const live = useRef(false);
-  live.current = playing && !still;
-  const wake = (wait = 7000) => {
-    setQuiet(false);
-    if (timer.current) clearTimeout(timer.current);
-    if (live.current) timer.current = setTimeout(() => setQuiet(true), wait);
-  };
-  const started = useRef(Date.now());
-  useEffect(() => {
-    // First time round, count the reading time from when the page opened.
-    wake(Math.max(300, 1500 - (Date.now() - started.current)));
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still, playing]);
-  const onMove = () => wake();
-  useAnimatedReaction(
-    () => Math.round(y.value / 12),
-    (now, before) => {
-      if (before !== null && now !== before) runOnJS(onMove)();
-    },
-  );
-  const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1400 : 450 }) }));
-  // The film fills the hero edge to edge: it eases in (fade + a gentle settle from slightly
-  // larger) a beat after the words start to leave, and slips away quickly when they return.
-  const film = useAnimatedStyle(() => ({
-    opacity: withDelay(quiet ? 400 : 0, withTiming(quiet ? 1 : 0, { duration: quiet ? 1600 : 380 })),
-    transform: [{ scale: withDelay(quiet ? 400 : 0, withTiming(quiet ? 1 : 1.04, { duration: quiet ? 2400 : 380 })) }],
-  }));
-  // Phones (portrait): the film runs full width at its own 16:9 shape so the whole verse
-  // shows, centred in the hero, with its edges melting into the background.
-  const portrait = box.height > box.width * 1.1;
-  const filmH = portrait ? Math.round(box.width * 0.62) : box.height;
   return (
-    <View onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
-      {box.width ? (
-        <Animated.View pointerEvents="none" style={[portrait ? { position: "absolute", left: 0, right: 0, top: (box.height - filmH) / 2, height: filmH } : StyleSheet.absoluteFill, film]}>
-          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={filmH} zoom={portrait ? 1.06 : 1.2} onPlaying={setPlaying} sound={quiet} />
-          {/* A finishing layer: a soft shade under the header, a gentle vignette, and the
-              film melting into the page below (on phones, into the hero above and below). */}
-          <LinearGradient
-            pointerEvents="none"
-            colors={portrait ? [HERO.bg, `${HERO.bg}00`, `${HERO.bg}00`, HERO.bg] : ["rgba(8,10,12,0.55)", "rgba(8,10,12,0.10)", "rgba(8,10,12,0.08)", HERO.bg]}
-            locations={portrait ? [0, 0.24, 0.76, 1] : [0, 0.28, 0.72, 1]}
-            style={StyleSheet.absoluteFill}
-          />
-          {Platform.OS === "web" ? (
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.38) 100%)" } as object]} />
-          ) : null}
-        </Animated.View>
-      ) : null}
+    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
-        <Animated.View pointerEvents={quiet ? "none" : "auto"} style={[{ width: "100%", alignItems: "center" }, words]}>
         <Animated.View entering={FadeInDown.duration(600).delay(60)}>
           <Pressable accessibilityRole="link" onPress={() => router.navigate("/roadmap")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ width: 27, height: 1, backgroundColor: HERO.rule }} />
@@ -134,8 +72,62 @@ export function LandingHero() {
             ); }) as unknown as React.ReactNode}
           </Pressable>
         </Animated.View>
-        </Animated.View>
       </Plane>
+    </View>
+  );
+}
+
+/**
+ * The institute film gets its own full-screen moment straight after the hero. It fades in
+ * (with a gentle settle) as the section scrolls into view, plays with sound while it fills
+ * the screen (a tap turns sound on where the browser holds it back), and goes quiet again
+ * once you scroll on. Phones show the whole film full width, its edges melting into the page.
+ */
+export function FilmSection() {
+  const HERO = useHero();
+  const { y, vh, vw, ww, still } = useCraft();
+  const portrait = vh > ww * 1.1;
+  const filmH = portrait ? Math.round(ww * 0.62) : vh;
+  const height = portrait ? filmH + 140 : vh;
+  const top = useSharedValue(-1);
+  const [active, setActive] = useState(false);
+  const [seen, setSeen] = useState(false);
+  useAnimatedReaction(
+    () => {
+      if (top.value < 0) return false;
+      const mid = y.value + vh / 2;
+      return mid > top.value - height * 0.1 && mid < top.value + height * 1.1;
+    },
+    (now, before) => {
+      if (now !== before) runOnJS(setActive)(now);
+    },
+  );
+  // Reveal as soon as the section is well into the window, a little before it is centred.
+  useAnimatedReaction(
+    () => top.value >= 0 && y.value + vh * 0.7 > top.value + height * 0.25,
+    (now, before) => {
+      if (now && !before) runOnJS(setSeen)(true);
+    },
+  );
+  const show = seen || still;
+  const film = useAnimatedStyle(() => ({
+    opacity: withTiming(show ? 1 : 0, { duration: 1400 }),
+    transform: [{ scale: withTiming(show ? 1 : 1.05, { duration: 2200, easing: Easing.out(Easing.cubic) }) }],
+  }));
+  return (
+    <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, backgroundColor: HERO.bg, overflow: "hidden", justifyContent: "center" }}>
+      <Animated.View pointerEvents="none" style={[{ width: ww, height: filmH }, film]}>
+        <HeroVideo id={INSTITUTE.introVideoId} width={ww} height={filmH} zoom={portrait ? 1.06 : 1.2} sound={active} />
+        <LinearGradient
+          pointerEvents="none"
+          colors={[HERO.bg, `${HERO.bg}00`, `${HERO.bg}00`, HERO.bg]}
+          locations={portrait ? [0, 0.24, 0.76, 1] : [0, 0.14, 0.86, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+        {Platform.OS === "web" ? (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: "radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(0,0,0,0.35) 100%)" } as object]} />
+        ) : null}
+      </Animated.View>
     </View>
   );
 }

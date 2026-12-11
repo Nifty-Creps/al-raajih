@@ -84,12 +84,18 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
   // Sound: on when asked for, off when not. Browsers only allow it once the visitor has
   // tapped, clicked or pressed a key, so try again on each of those while sound is wanted.
   const wantSound = useRef(sound);
+  const started = useRef(false);
   wantSound.current = sound;
   useEffect(() => {
     if (still) return;
     const send = (func: string, args: unknown[] = []) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
     const apply = () => {
       captionsOff(frame.current?.contentWindow);
+      if (wantSound.current && !started.current) {
+        // The first time the film is on screen, start it from the beginning.
+        started.current = true;
+        send("seekTo", [0, true]);
+      }
       if (wantSound.current) {
         send("unMute");
         send("setVolume", [100]);
