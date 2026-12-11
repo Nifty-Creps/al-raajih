@@ -42,43 +42,41 @@ export function LandingHero() {
   const [box, setBox] = useState({ width: 0, height: 0 });
   const light = HERO === HERO_SCHEMES.light;
   const { y, still } = useCraft();
-  // After a few quiet seconds the words and the wash fade, leaving the film; any scroll,
-  // tap or mouse move brings them straight back.
-  // Only while the film is really playing: a phone that blocks autoplay keeps the words.
+  // The hero opens on the words alone. Once there has been time to read them, the words
+  // fade out as the film fades in (never both at once, so it never looks crowded). Any
+  // scroll, tap or mouse move brings the words back over a plain hero.
+  // Only when the film is really playing: a phone that blocks autoplay just keeps the words.
   const [quiet, setQuiet] = useState(false);
   const [playing, setPlaying] = useState(false);
-  // The hero opens on the words alone; the film fades in only once there has been time to read them.
-  const [reveal, setReveal] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setReveal(true), 5000);
-    return () => clearTimeout(t);
-  }, []);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = useRef(false);
-  live.current = playing && reveal && !still;
-  const wake = () => {
+  live.current = playing && !still;
+  const wake = (wait = 7000) => {
     setQuiet(false);
     if (timer.current) clearTimeout(timer.current);
-    if (live.current) timer.current = setTimeout(() => setQuiet(true), 7000);
+    if (live.current) timer.current = setTimeout(() => setQuiet(true), wait);
   };
+  const started = useRef(Date.now());
   useEffect(() => {
-    wake();
+    // First time round, count the reading time from when the page opened.
+    wake(Math.max(1500, 6000 - (Date.now() - started.current)));
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still, playing, reveal]);
+  }, [still, playing]);
+  const onMove = () => wake();
   useAnimatedReaction(
     () => Math.round(y.value / 12),
     (now, before) => {
-      if (before !== null && now !== before) runOnJS(wake)();
+      if (before !== null && now !== before) runOnJS(onMove)();
     },
   );
-  const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1600 : 450 }) }));
-  const film = useAnimatedStyle(() => ({ opacity: withTiming(reveal ? 1 : 0, { duration: 2200 }) }));
+  const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1400 : 450 }) }));
+  const film = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 1 : 0, { duration: quiet ? 2200 : 450 }) }));
   const wash = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0.18 : 1, { duration: quiet ? 1800 : 450 }) }));
   return (
-    <View onPointerMove={wake} onTouchStart={wake} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
+    <View onPointerMove={onMove} onTouchStart={onMove} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
           <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} />
