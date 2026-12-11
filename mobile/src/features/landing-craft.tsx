@@ -74,23 +74,18 @@ export function LandingHero() {
     },
   );
   const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1400 : 450 }) }));
-  // The film sits in its own rounded frame: it eases in (fade + a slight grow) a beat after
-  // the words start to leave, and slips away just as quickly when they come back.
+  // The film fills the hero edge to edge: it eases in (fade + a gentle settle from slightly
+  // larger) a beat after the words start to leave, and slips away quickly when they return.
   const film = useAnimatedStyle(() => ({
-    opacity: withDelay(quiet ? 500 : 0, withTiming(quiet ? 1 : 0, { duration: quiet ? 1400 : 380 })),
-    transform: [{ scale: withDelay(quiet ? 500 : 0, withTiming(quiet ? 1 : 0.965, { duration: quiet ? 1600 : 380 })) }],
+    opacity: withDelay(quiet ? 400 : 0, withTiming(quiet ? 1 : 0, { duration: quiet ? 1600 : 380 })),
+    transform: [{ scale: withDelay(quiet ? 400 : 0, withTiming(quiet ? 1 : 1.04, { duration: quiet ? 2400 : 380 })) }],
   }));
-  const padX = wide ? 40 : 18;
-  const frameW = Math.max(0, Math.min(box.width - padX * 2, ((box.height - (wide ? 120 : 96)) * 16) / 9, 1120));
-  const frameH = (frameW * 9) / 16;
   return (
     <View onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? (
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}>
-          <Animated.View style={[{ width: frameW, height: frameH, borderRadius: wide ? 18 : 14, overflow: "hidden", borderWidth: 1, borderColor: HERO.rule, backgroundColor: "#0B0E10" }, Platform.OS === "web" ? ({ boxShadow: "0 30px 80px rgba(0,0,0,0.35)" } as object) : null, film]}>
-            <HeroVideo id={INSTITUTE.introVideoId} width={frameW} height={frameH} zoom={1.04} onPlaying={setPlaying} sound={quiet} />
-          </Animated.View>
-        </View>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
+          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} zoom={1.08} onPlaying={setPlaying} sound={quiet} />
+        </Animated.View>
       ) : null}
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
         <Animated.View pointerEvents={quiet ? "none" : "auto"} style={[{ width: "100%", alignItems: "center" }, words]}>
