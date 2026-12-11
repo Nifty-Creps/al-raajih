@@ -44,7 +44,7 @@ export function LandingHero() {
   const { y, still } = useCraft();
   // The hero opens on the words alone. Once there has been time to read them, the words
   // fade out as the film fades in (never both at once, so it never looks crowded). Any
-  // scroll, tap or mouse move brings the words back over a plain hero.
+  // scroll, tap or click brings the words back over a plain hero.
   // Only when the film is really playing: a phone that blocks autoplay just keeps the words.
   const [quiet, setQuiet] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -59,7 +59,7 @@ export function LandingHero() {
   const started = useRef(Date.now());
   useEffect(() => {
     // First time round, count the reading time from when the page opened.
-    wake(Math.max(1500, 6000 - (Date.now() - started.current)));
+    wake(Math.max(800, 3000 - (Date.now() - started.current)));
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
@@ -76,7 +76,7 @@ export function LandingHero() {
   const film = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 1 : 0, { duration: quiet ? 2200 : 450 }) }));
   const wash = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0.18 : 1, { duration: quiet ? 1800 : 450 }) }));
   return (
-    <View onPointerMove={onMove} onTouchStart={onMove} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
+    <View onTouchStart={onMove} onPointerDown={onMove} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
           <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} />

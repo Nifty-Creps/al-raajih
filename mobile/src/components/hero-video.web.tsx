@@ -15,6 +15,7 @@ export function HeroVideo({ id, width, height, onPlaying }: Props) {
   const still = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLIFrameElement | null>(null);
+  const lastTime = useRef(0);
   const report = useRef(onPlaying);
   report.current = onPlaying;
 
@@ -30,16 +31,30 @@ export function HeroVideo({ id, width, height, onPlaying }: Props) {
     };
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow || typeof e.data !== "string") return;
-      let msg: { event?: string; info?: { playerState?: number } } | null = null;
+      let msg: { event?: string; info?: { playerState?: number; currentTime?: number } | null } | null = null;
       try {
         msg = JSON.parse(e.data);
       } catch {
         return;
       }
-      const state = msg?.info?.playerState;
-      if (typeof state !== "number") return;
-      // 1 playing, 3 buffering keep the film; anything else (paused, unstarted, ended) hides it.
-      const on = state === 1 || (state === 3 && playingRef.current);
+      const info = msg?.info;
+      if (!info) return;
+      const win = frame.current?.contentWindow;
+      const state = info.playerState;
+      // The film should always be running: if the browser pauses it or it has not started,
+      // ask the muted player to play (allowed for muted video).
+      if (win && (state === 2 || state === -1 || state === 5)) {
+        win.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
+        win.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+      }
+      // Playing = YouTube says so, or the clock is moving.
+      const t = (info as { currentTime?: number }).currentTime;
+      let on = playingRef.current;
+      if (typeof state === "number") on = state === 1 || (state === 3 && playingRef.current);
+      if (typeof t === "number") {
+        if (t > lastTime.current + 0.05) on = true;
+        lastTime.current = t;
+      }
       if (on !== playingRef.current) {
         playingRef.current = on;
         setPlaying(on);
