@@ -444,21 +444,40 @@ export function ScholarsSection() {
   const wide = vw >= 700;
   // Fit the stage between the brand bar and the tab bar so the rail and thumbnails stay in view.
   const stageH = Math.min(wide ? vh - 70 : vh - 150, 860);
+  if (wide) {
+    return (
+      <Pinned span={N * 0.85 + 0.5} height={stageH} style={{ backgroundColor: PALE.bg }}>
+        {(p) => <ScholarStage p={p} wide stageH={stageH} />}
+      </Pinned>
+    );
+  }
+  // Phones: the heading scrolls by on its own, so the pinned stage only has to fit
+  // the portrait, the details and the rail, even on short screens.
   return (
-    <Pinned span={N * 0.85 + 0.5} height={stageH} style={{ backgroundColor: PALE.bg }}>
-      {(p) => <ScholarStage p={p} wide={wide} stageH={stageH} />}
-    </Pinned>
+    <>
+      <View style={{ backgroundColor: PALE.bg, paddingTop: 44 }}>
+        <CraftHead n="02" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" />
+      </View>
+      <Pinned span={N * 0.85 + 0.5} height={stageH} style={{ backgroundColor: PALE.bg }}>
+        {(p) => <ScholarStage p={p} wide={false} stageH={stageH} />}
+      </Pinned>
+    </>
   );
 }
+
+/** Phone stage: fixed room for the details, the portrait takes what's left. */
+const PHONE_DETAILS_H = 168;
+const PHONE_FOOTER_H = 44;
 
 function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boolean; stageH: number }) {
   const { vw, gutter } = useCraft();
   const pad = (wide ? 32 : 24) + gutter;
   const xl = vw >= 1100;
   // Modest, rounded portrait: about a third of the column on wide screens, under half the width on phones.
-  const portraitW = wide ? Math.min(xl ? 360 : 300, vw * 0.34, stageH * 0.42) : Math.min(220, Math.min(vw * 0.56, stageH * 0.28));
+  const phonePortraitH = stageH - 28 - 24 - 18 - PHONE_DETAILS_H - 22 - PHONE_FOOTER_H;
+  const portraitW = wide ? Math.min(xl ? 360 : 300, vw * 0.34, stageH * 0.42) : Math.max(84, Math.min(220, vw * 0.56, phonePortraitH / 1.22));
   const go = () => router.push("/about");
-  const head = <CraftHead n="03" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" style={{ paddingHorizontal: 0 }} />;
+  const head = <CraftHead n="02" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" style={{ paddingHorizontal: 0 }} />;
   const portrait = (
     <Pressable accessibilityRole="link" accessibilityLabel="Our scholars" onPress={go} style={{ width: portraitW, height: portraitW * 1.22, borderRadius: wide ? 26 : 22, overflow: "hidden", backgroundColor: "#CFCFCF", borderWidth: 6, borderColor: "#F4F4F4", ...Platform.select({ web: { boxShadow: "0 18px 40px rgba(27,27,27,0.14)" } as object, default: { shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } } }) }}>
       {scholars.map((s, i) => <Portrait key={s.index} p={p} i={i} source={s.image} />)}
@@ -492,21 +511,21 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
         {scholars.map((s, i) => <Thumb key={s.index} p={p} i={i} source={s.image} onPress={go} />)}
       </View>
       <Rail p={p} />
-      <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color: PALE.label }}>SCROLL · 01—0{N}</Text>
+      {vw >= 360 ? <Text numberOfLines={1} style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 1.4, color: PALE.label }}>SCROLL · 01—0{N}</Text> : null}
     </View>
   );
   return (
-    <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 44, paddingBottom: wide ? 40 : 28, gap: wide ? 28 : 22 }}>
-      {head}
+    <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 24, paddingBottom: wide ? 40 : 28, gap: wide ? 28 : 22 }}>
+      {wide ? head : null}
       {wide ? (
         <View style={{ flex: 1, flexDirection: "row", gap: xl ? 72 : 40, alignItems: "center" }}>
           {portrait}
           {details}
         </View>
       ) : (
-        <View style={{ flex: 1, gap: 18, alignItems: "center" }}>
+        <View style={{ flex: 1, gap: 18, alignItems: "center", justifyContent: "center" }}>
           {portrait}
-          {details}
+          <View style={{ height: PHONE_DETAILS_H, alignSelf: "stretch" }}>{details}</View>
         </View>
       )}
       {footer}
@@ -530,7 +549,7 @@ export function RoutesSection() {
   return (
     <View onLayout={onLayout} style={{ paddingVertical: wide ? 72 : 80 }}>
       <Arrive p={arrive} at={0}>
-        <CraftHead n="02" label="STUDY ROADMAPS" lead="Choose your " em="study route." link="ROADMAP" onLink={() => router.navigate("/roadmap")} />
+        <CraftHead n="03" label="STUDY ROADMAPS" lead="Choose your " em="study route." link="ROADMAP" onLink={() => router.navigate("/roadmap")} />
       </Arrive>
       <View style={{ marginTop: wide ? 34 : 32, paddingHorizontal: (wide ? 32 : 24) + gutter }}>
         {ROUTES.map((r, i) => (

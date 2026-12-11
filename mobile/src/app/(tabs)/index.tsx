@@ -34,12 +34,11 @@ function PublicHome() {
         <Animated.ScrollView ref={ref} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6, paddingBottom: TAB_BAR_SPACE + insets.bottom * 0.5 + 8 }}>
           <LandingHero />
           <View style={{ height: 56 }} />
-          {/* What we teach → how it fits together → who stands behind it → a word from us → ways to begin */}
-          <CoursePan />
-          <RoutesSection />
-          <ScholarsSection />
-          <View style={{ height: 88 }} />
+          {/* A word from us → what we teach → who stands behind it → how it fits together → ways to begin */}
           <InstituteVideo />
+          <CoursePan />
+          <ScholarsSection />
+          <RoutesSection />
           <PrivateLessons />
           <Reveal style={{ marginTop: 8 }}>
             <ClosingCard />
