@@ -73,7 +73,7 @@ export function LandingHero() {
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, wash]}>
       <LinearGradient
         pointerEvents="none"
-        colors={light ? ["rgba(233,237,239,0.72)", "rgba(233,237,239,0.80)", "rgba(233,237,239,0.96)"] : ["rgba(17,21,24,0.62)", "rgba(17,21,24,0.72)", "rgba(17,21,24,0.94)"]}
+        colors={light ? ["rgba(233,237,239,0.72)", "rgba(233,237,239,0.80)", "rgba(233,237,239,0.96)"] : ["rgba(17,21,24,0.70)", "rgba(17,21,24,0.78)", "rgba(17,21,24,0.95)"]}
         locations={[0, 0.55, 1]}
         style={StyleSheet.absoluteFill}
       />
