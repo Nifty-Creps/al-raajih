@@ -11,6 +11,15 @@ type Props = { id: string; width: number; height: number; onPlaying?: (playing: 
  * video's own thumbnail until YouTube reports that it is really playing, so a phone that
  * refuses autoplay never shows YouTube's play button or a paused frame.
  */
+/** YouTube switches captions on for muted autoplay (and sometimes on unmute); keep them off. */
+function captionsOff(win: Window | null | undefined) {
+  if (!win) return;
+  const send = (func: string, args: unknown[]) => win.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+  send("setOption", ["captions", "track", {}]);
+  send("unloadModule", ["captions"]);
+  send("unloadModule", ["cc"]);
+}
+
 export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 1.18 }: Props) {
   const still = useReducedMotion();
   const [playing, setPlaying] = useState(false);
@@ -25,9 +34,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
       const win = frame.current?.contentWindow;
       if (!win) return;
       win.postMessage(JSON.stringify({ event: "listening", id: "hero" }), "*");
-      // YouTube switches captions on for muted autoplay; keep them off.
-      win.postMessage(JSON.stringify({ event: "command", func: "unloadModule", args: ["captions"] }), "*");
-      win.postMessage(JSON.stringify({ event: "command", func: "unloadModule", args: ["cc"] }), "*");
+      captionsOff(win);
     };
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow || typeof e.data !== "string") return;
@@ -41,6 +48,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
       if (!info) return;
       const win = frame.current?.contentWindow;
       const state = info.playerState;
+      if (typeof state === "number") captionsOff(win);
       // The film should always be running: if the browser pauses it or it has not started,
       // ask the muted player to play (allowed for muted video).
       // (A browser that refuses sound pauses the film; it then carries on silently until the
@@ -65,7 +73,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
     };
     const playingRef = { current: false };
     window.addEventListener("message", onMessage);
-    const timers = [500, 1200, 2000, 3000, 4500, 7000, 10000, 15000].map((ms) => setTimeout(listen, ms));
+    const timers = [300, 700, 1200, 2000, 3000, 4500, 6000, 8000, 10000, 13000, 16000, 20000, 25000, 30000].map((ms) => setTimeout(listen, ms));
     return () => {
       window.removeEventListener("message", onMessage);
       timers.forEach(clearTimeout);
@@ -81,6 +89,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
     if (still) return;
     const send = (func: string, args: unknown[] = []) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
     const apply = () => {
+      captionsOff(frame.current?.contentWindow);
       if (wantSound.current) {
         send("unMute");
         send("setVolume", [100]);
@@ -105,7 +114,7 @@ export function HeroVideo({ id, width, height, onPlaying, sound = false, zoom = 
   const w = Math.max(width, (height * 16) / 9) * scale;
   const h = (w * 9) / 16;
   const origin = typeof window === "undefined" ? "" : `&origin=${encodeURIComponent(window.location.origin)}`;
-  const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&cc_load_policy=0&enablejsapi=1${origin}`;
+  const src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&fs=0&cc_load_policy=0&cc_lang_pref=zz&hl=en&enablejsapi=1${origin}`;
   return (
     <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, overflow: "hidden", backgroundColor: "#0B0E10" }}>
       <Image source={{ uri: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={400} />
