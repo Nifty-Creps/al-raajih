@@ -3,6 +3,7 @@
  * charcoal / pale grey, slate-blue accents, Playfair headlines, Martian Mono labels,
  * laid out as an app: rounded cards, quick actions and swipeable rows.
  */
+import { useContentWidth } from "./frame";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
@@ -369,8 +370,9 @@ export function NoteCard() {
 
 export function ClosingCard() {
   const narrow = useWindowDimensions().width < 520;
+  const { gutter } = useContentWidth();
   return (
-    <View style={{ marginHorizontal: narrow ? 24 : PAD, borderRadius: 18, backgroundColor: "#1B1B1B", borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", padding: narrow ? 26 : 24, paddingTop: narrow ? 34 : 30, overflow: "hidden", gap: narrow ? 20 : 18 }}>
+    <View style={{ marginHorizontal: (narrow ? 24 : PAD) + gutter, borderRadius: 18, backgroundColor: "#1B1B1B", borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", padding: narrow ? 26 : 24, paddingTop: narrow ? 34 : 30, overflow: "hidden", gap: narrow ? 20 : 18 }}>
       <View pointerEvents="none" style={{ position: "absolute", width: 360, height: 360, borderRadius: 180, borderWidth: 1, borderColor: "rgba(233,238,240,0.1)", right: -200, top: -150 }} />
       <View pointerEvents="none" style={{ position: "absolute", width: 260, height: 260, borderRadius: 130, borderWidth: 1, borderColor: "rgba(233,238,240,0.08)", right: -150, top: -60 }} />
       <Text style={mono("#8D969B", 9)}>

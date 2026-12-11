@@ -33,7 +33,7 @@ export default function RoadmapScreen() {
           <RoadmapHero pathKey={pathKey} onPath={setPathKey} />
           <Journey pathKey={pathKey} />
           <RoadmapClose />
-          <View style={{ paddingHorizontal: 24 }}>
+          <View style={{ paddingHorizontal: 24, width: "100%", maxWidth: 968, alignSelf: "center" }}>
             <Footer />
           </View>
         </Animated.ScrollView>

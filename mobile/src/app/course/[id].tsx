@@ -4,7 +4,8 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
-import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useContentWidth } from "@/features/frame";
 import Animated, { useAnimatedRef, useScrollOffset } from "react-native-reanimated";
 import { CourseHero, Facts, InkAct, StudyRail } from "@/features/course-craft";
 import { ScrollCraft } from "@/features/scroll-craft";
@@ -50,11 +51,31 @@ function Enrolment() {
     setStatus("WhatsApp opened with your payment confirmation. Review the message and tap Send.");
   };
 
-  return (
+  const wide = useWindowDimensions().width >= 1000;
+  const steps = (
+      <View style={{ gap: space.sm }}>
+        {["Transfer the fee using the bank details.", "Once it’s sent, notify the institute with the form."].map((step, i) => (
+          <View key={step} style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
+            <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+              <Txt variant="kicker" accent>{i + 1}</Txt>
+            </View>
+            <Txt variant="small" style={{ flex: 1 }}>{step}</Txt>
+          </View>
+        ))}
+      </View>
+  );
+  const intro = (
     <View style={{ gap: space.lg }}>
-            <Headline lead={"Enrol by\n"} em="bank transfer." variant="display" />
+      <Headline lead={"Enrol by\n"} em="bank transfer." variant="display" />
       <Txt muted>Use the account details below to pay. Once the transfer is sent, notify the institute on WhatsApp.</Txt>
+      {wide ? steps : null}
+    </View>
+  );
 
+  return (
+    <View style={wide ? { flexDirection: "row", gap: 64, alignItems: "flex-start" } : { gap: space.lg }}>
+      <View style={wide ? { flex: 0.85, paddingTop: space.sm } : undefined}>{intro}</View>
+      <View style={wide ? { flex: 1.15, gap: space.lg } : { gap: space.lg }}>
       <View style={{ borderRadius: radius.xl, backgroundColor: c.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, overflow: "hidden" }}>
         <View style={{ padding: space.xl, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", backgroundColor: palette.forest }}>
           <View style={{ gap: 4 }}>
@@ -79,16 +100,7 @@ function Enrolment() {
         </View>
       </View>
 
-      <View style={{ gap: space.sm }}>
-        {["Transfer using the bank details above.", "Once it’s sent, use the form below to notify the institute."].map((step, i) => (
-          <View key={step} style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: c.accent, alignItems: "center", justifyContent: "center" }}>
-              <Txt variant="kicker" accent>{i + 1}</Txt>
-            </View>
-            <Txt variant="small" style={{ flex: 1 }}>{step}</Txt>
-          </View>
-        ))}
-      </View>
+      {wide ? null : steps}
 
       <Field label="Full name" value={name} onChangeText={(v) => { setName(v); setErrors((e) => ({ ...e, name: undefined })); }} error={errors.name} autoComplete="name" textContentType="name" />
       <Field label="Email address" value={email} onChangeText={(v) => { setEmail(v); setErrors((e) => ({ ...e, email: undefined })); }} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
@@ -99,6 +111,7 @@ function Enrolment() {
       <Txt variant="small" faint>Your name and email appear only in the prefilled WhatsApp message. Review it and tap Send; staff will confirm your place after verifying receipt.</Txt>
       <Button label="Notify the institute on WhatsApp" icon="message-circle" onPress={() => void submit()} />
       {status ? <Notice tone="success">{status}</Notice> : null}
+      </View>
     </View>
   );
 }
@@ -114,6 +127,7 @@ function TuhfatulPage() {
   const { ref, y } = useCourseScroll();
   const [enrolY, setEnrolY] = useState(0);
   const insets = useSafeAreaInsets();
+  const { gutter } = useContentWidth();
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style="light" />
@@ -124,7 +138,7 @@ function TuhfatulPage() {
           <InkAct arabic="تُحْفَةُ الأَطْفَال" lines={["Composed by Imām Sulaymān al-Jamzūrī.", "Sixty-one lines on the rules of tajwīd.", "Learnt line by line, in a guided sharḥ."]} />
           <StudyRail intro={tuhfatul.studyIntro} topics={tuhfatul.topics.map((t) => ({ label: t.label, title: t.title, copy: t.copy }))} />
           <Facts items={[{ label: "Lessons", value: tuhfatul.cadence }, { label: "Begins", value: tuhfatul.begins }, { label: "Course fee", value: tuhfatul.fee }]} teacher="Ustadh Ibrahim" />
-          <View style={{ paddingHorizontal: space.xl }} onLayout={(e) => setEnrolY(e.nativeEvent.layout.y - insets.top - space.lg)}>
+          <View style={{ paddingHorizontal: space.xl + gutter, paddingTop: gutter ? 24 : 0 }} onLayout={(e) => setEnrolY(e.nativeEvent.layout.y - insets.top - space.lg)}>
             <Enrolment />
           </View>
         </Animated.ScrollView>
@@ -139,6 +153,7 @@ function AnnouncementPage({ id }: { id: CourseId }) {
   const { ref, y } = useCourseScroll();
   const [askY, setAskY] = useState(0);
   const insets = useSafeAreaInsets();
+  const { gutter } = useContentWidth();
   const message = `Assalamu alaikum, I would like to enquire about the ${course.title} course with Al-Raajih Institute. Please share details when available.`;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -148,7 +163,7 @@ function AnnouncementPage({ id }: { id: CourseId }) {
         <Animated.ScrollView ref={ref} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
           <CourseHero title={course.title} arabic={course.arabic} teacher={course.teacher} plate={images.covers[id]} detail={id === "jazariyyah" ? images.covers["shatibiyya-durrah"] : images.covers.jazariyyah} cta="Ask about this course" onCta={() => ref.current?.scrollTo({ y: askY, animated: true })} />
           {course.arabic ? <InkAct arabic={course.arabic} lines={[`Taught by ${course.teacher}.`, "Dates and fees are being finalised.", "Ask us, and we’ll keep you posted."]} /> : null}
-          <View style={{ padding: space.xl, gap: space.lg, paddingTop: 72 }} onLayout={(e) => setAskY(e.nativeEvent.layout.y)}>
+          <View style={{ padding: space.xl, gap: space.lg, paddingTop: 72, width: "100%", maxWidth: gutter ? 760 + 2 * space.xl : undefined, alignSelf: "center" }} onLayout={(e) => setAskY(e.nativeEvent.layout.y)}>
             <Headline lead={"Ask us about\n"} em={`${course.title}.`} variant="display" />
             <Txt muted>Send a message to the institute for the latest confirmed course information. We’ll be glad to help you take it from there.</Txt>
             <Button label="Enquire on WhatsApp" icon="message-circle" onPress={() => void Linking.openURL(whatsappUrl(message))} />

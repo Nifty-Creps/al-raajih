@@ -3,6 +3,7 @@
  * read top to bottom — what about, who you are, your question — then WhatsApp opens with
  * the message ready to review. Below it, the three direct ways to reach the institute.
  */
+import { readablePad } from "./frame";
 import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
@@ -57,6 +58,7 @@ function Input({ label, ...rest }: TextInputProps & { label: string }) {
 export function EnquiryForm() {
   const p = useSite();
   const wide = useWide();
+  const { ww } = useCraft();
   const [area, setArea] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -77,7 +79,7 @@ export function EnquiryForm() {
 
   const gap = wide ? 52 : 40;
   return (
-    <View style={{ paddingHorizontal: wide ? 40 : 24, paddingTop: wide ? 72 : 56, gap }}>
+    <View style={{ paddingHorizontal: readablePad(ww, 920, wide ? 40 : 24), paddingTop: wide ? 72 : 56, gap }}>
       <View style={{ gap: 18 }}>
         <StepHead n="01" title="What would you like to ask about?" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -168,10 +170,11 @@ function Way({ label, value, icon, onPress }: { label: string; value: string; ic
 export function DirectWays() {
   const p = useSite();
   const wide = useWide();
+  const { ww } = useCraft();
   const address = INSTITUTE.addressLines.join(", ");
   const maps = Platform.select({ ios: `http://maps.apple.com/?q=${encodeURIComponent(address)}`, default: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` });
   return (
-    <View style={{ paddingHorizontal: wide ? 40 : 24, paddingTop: wide ? 96 : 76, gap: wide ? 28 : 22 }}>
+    <View style={{ paddingHorizontal: readablePad(ww, 920, wide ? 40 : 24), paddingTop: wide ? 96 : 76, gap: wide ? 28 : 22 }}>
       <View style={{ gap: 10 }}>
         <Text style={{ fontFamily: fonts.mono, fontSize: 9.5, letterSpacing: 2, color: p.muted }}>
           <Text style={{ color: p.accent }}>04</Text>

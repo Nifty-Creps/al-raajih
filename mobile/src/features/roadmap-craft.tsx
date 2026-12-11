@@ -3,6 +3,7 @@
  * then the journey itself — one stage per row on a single slate thread that fills as
  * you scroll, each stage lifting in and its marker lighting up as the thread reaches it.
  */
+import { readablePad } from "./frame";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -84,14 +85,14 @@ export function RoadmapHero({ pathKey, onPath }: { pathKey: PathKey; onPath: (k:
 /** The journey: put it straight inside the scroll content so its layout y is its scroll position. */
 export function Journey({ pathKey }: { pathKey: PathKey }) {
   const p = useSite();
-  const { vw } = useCraft();
+  const { vw, ww } = useCraft();
   const wide = vw >= 700;
   const path = pathways[pathKey];
   const sectionY = useSharedValue(-1);
   const listY = useSharedValue(0);
   const [listH, setListH] = useState(0);
   return (
-    <View onLayout={(e) => (sectionY.value = e.nativeEvent.layout.y)} style={{ paddingHorizontal: wide ? 40 : 24, paddingTop: wide ? 72 : 56, paddingBottom: wide ? 40 : 24 }}>
+    <View onLayout={(e) => (sectionY.value = e.nativeEvent.layout.y)} style={{ paddingHorizontal: readablePad(ww, 920, wide ? 40 : 24), paddingTop: wide ? 72 : 56, paddingBottom: wide ? 40 : 24 }}>
       <Animated.View key={pathKey} entering={FadeIn.duration(400)} style={{ gap: 10, marginBottom: wide ? 44 : 34 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10.5 : 9.5, letterSpacing: 2, color: p.accent }}>{path.tag}</Text>
@@ -188,10 +189,10 @@ function StageRow({ i, stage, last, sectionY, listY, wide, current }: { i: numbe
 /** Closing note and the one action: talk to us about your level. */
 export function RoadmapClose() {
   const p = useSite();
-  const { vw } = useCraft();
+  const { vw, ww } = useCraft();
   const wide = vw >= 700;
   return (
-    <View style={{ paddingHorizontal: wide ? 40 : 24, paddingTop: wide ? 56 : 44, gap: 18 }}>
+    <View style={{ paddingHorizontal: readablePad(ww, 920, wide ? 40 : 24), paddingTop: wide ? 56 : 44, gap: 18 }}>
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: p.line }} />
       <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 28, lineHeight: wide ? 46 : 33, letterSpacing: wide ? -1.6 : -0.9, color: p.text, marginTop: 18 }}>
         Not sure where{"\n"}you <Text style={{ color: p.accent }}>begin?</Text>

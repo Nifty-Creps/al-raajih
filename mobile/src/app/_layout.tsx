@@ -25,11 +25,12 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "@/providers/auth";
 import { SchemeProvider, useColors } from "@/components/theme";
 import { Ambient } from "@/components/ui";
+import { APP_MAX_WIDTH, computeFrame, FrameContext } from "@/features/frame";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function Gate({ fontsReady }: { fontsReady: boolean }) {
-  const { isLoading } = useAuth();
+  const { isLoading, user } = useAuth();
   const ready = fontsReady && !isLoading;
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => undefined);
@@ -37,14 +38,29 @@ function Gate({ fontsReady }: { fontsReady: boolean }) {
   const c = useColors();
   const base = c.scheme === "light" ? DefaultTheme : DarkTheme;
   const navigationTheme = { ...base, colors: { ...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.accent } };
+  const { width } = useWindowDimensions();
+  const pathname = usePathname();
+  const frame = computeFrame(width, pathname, !!user);
   if (!ready) return null;
   return (
+    <FrameContext.Provider value={frame}>
+    {frame.framed ? <Ambient /> : null}
+    <View
+      style={[
+        { flex: 1, width: "100%", alignSelf: "center" },
+        frame.framed
+          ? { maxWidth: APP_MAX_WIDTH, overflow: "hidden", borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: c.lineStrong, shadowColor: "#000", shadowOpacity: c.scheme === "light" ? 0.1 : 0.45, shadowRadius: 40 }
+          : null,
+      ]}
+    >
     <ThemeProvider value={navigationTheme}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: "slide_from_right" }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="auth" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
       </Stack>
     </ThemeProvider>
+    </View>
+    </FrameContext.Provider>
   );
 }
 
@@ -85,28 +101,9 @@ export default function RootLayout() {
   );
 }
 
-/** Widest the app column gets on tablets and desktop browsers; phones use the full width. */
-const APP_MAX_WIDTH = 820;
-
 function Root({ children }: { children: React.ReactNode }) {
   const c = useColors();
-  const { width } = useWindowDimensions();
   // Account pages fill the window in the original site's #1B1B1B, like al-raajih.replit.app.
   const authPage = usePathname().startsWith("/auth");
-  const framed = width > APP_MAX_WIDTH + 40 && !authPage;
-  return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: authPage ? "#1B1B1B" : c.bg }}>
-      {framed ? <Ambient /> : null}
-      <View
-        style={[
-          { flex: 1, width: "100%", alignSelf: "center" },
-          framed
-            ? { maxWidth: APP_MAX_WIDTH, overflow: "hidden", borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: c.lineStrong, shadowColor: "#000", shadowOpacity: c.scheme === "light" ? 0.1 : 0.45, shadowRadius: 40 }
-            : null,
-        ]}
-      >
-        {children}
-      </View>
-    </GestureHandlerRootView>
-  );
+  return <GestureHandlerRootView style={{ flex: 1, backgroundColor: authPage ? "#1B1B1B" : c.bg }}>{children}</GestureHandlerRootView>;
 }

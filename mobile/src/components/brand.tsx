@@ -1,9 +1,10 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import { Pressable, View } from "react-native";
+import { router, usePathname } from "expo-router";
+import { Pressable, Text, View } from "react-native";
+import { useContentWidth, useFrame } from "@/features/frame";
 import { images } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
-import { space } from "@/theme";
+import { fonts, space } from "@/theme";
 import { Avatar, Icon, Txt, tap } from "./ui";
 import { useColors, useScheme } from "./theme";
 
@@ -12,11 +13,14 @@ export function BrandBar() {
   const c = useColors();
   const { user } = useAuth();
   const { scheme, setMode } = useScheme();
+  const { siteNav } = useFrame();
+  const { gutter } = useContentWidth();
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xl, paddingVertical: space.md }}>
+    <View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.xl, paddingVertical: space.md }, siteNav ? { paddingHorizontal: gutter + 32, paddingVertical: 18 } : null]}>
       <Pressable accessibilityRole="link" accessibilityLabel="Al-Raajih Institute home" onPress={() => router.navigate("/")}>
         <Image source={scheme === "light" ? images.logoForest : images.logo} tintColor={scheme === "light" ? "#1B2226" : undefined} style={{ width: 150, height: 39 }} contentFit="contain" />
       </Pressable>
+      {siteNav ? <SiteNav /> : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
       <Pressable
         accessibilityRole="button"
@@ -53,6 +57,39 @@ export function BrandBar() {
         {user ? <Avatar name={user.fullName} size={30} /> : <Icon name="log-in" size={15} />}
         <Txt variant="caption" style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{user ? "Profile" : "Sign in"}</Txt>
       </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/courses", label: "Courses" },
+  { href: "/roadmap", label: "Roadmap" },
+  { href: "/contact", label: "Contact" },
+] as const;
+
+/** Desktop top navigation for the public site, in place of the tab bar. */
+function SiteNav() {
+  const c = useColors();
+  const pathname = usePathname();
+  return (
+    <View accessibilityRole="tablist" style={{ position: "absolute", left: 0, right: 0, alignItems: "center", pointerEvents: "box-none" }}>
+      <View style={{ flexDirection: "row", gap: 4 }}>
+        {NAV.map((item) => {
+          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href) || (item.href === "/courses" && pathname.startsWith("/course/"));
+          return (
+            <Pressable
+              key={item.href}
+              accessibilityRole="link"
+              accessibilityState={{ selected: active }}
+              onPress={() => router.navigate(item.href)}
+              style={(st) => ({ paddingHorizontal: 16, height: 38, justifyContent: "center", borderRadius: 19, backgroundColor: active ? c.accentSoft : (st as { hovered?: boolean }).hovered ? c.surface : "transparent" })}
+            >
+              <Text style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14.5, color: active ? c.text : c.muted }}>{item.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );

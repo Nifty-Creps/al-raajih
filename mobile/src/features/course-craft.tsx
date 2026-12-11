@@ -3,6 +3,8 @@
  * in right to left while the frame holds (the page's signature move), a rail of study
  * chapters that slides sideways under vertical scroll, and quiet typographic facts.
  */
+import { BrandBar } from "@/components/brand";
+import { useFrame } from "./frame";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -41,6 +43,7 @@ function BackButton() {
 export function CourseHero({ title, arabic, teacher, plate, cta, onCta }: { title: string; arabic?: string; teacher: string; plate: number; detail?: number; cta: string; onCta: () => void }) {
   const H = useHero();
   const { vh, vw } = useCraft();
+  const { siteNav } = useFrame();
   const insets = useSafeAreaInsets();
   const wide = vw >= 700;
   const size = wide ? Math.min(88, Math.max(56, vw * 0.1)) : Math.min(54, Math.max(42, vw * 0.12));
@@ -72,7 +75,13 @@ export function CourseHero({ title, arabic, teacher, plate, cta, onCta }: { titl
           </View>
         </View>
       </Plane>
-      <BackButton />
+      {siteNav ? (
+        <View style={{ position: "absolute", top: insets.top, left: 0, right: 0, zIndex: 10 }}>
+          <BrandBar />
+        </View>
+      ) : (
+        <BackButton />
+      )}
     </View>
   );
 }
@@ -128,22 +137,26 @@ const lineStyle = (color: string) => ({ fontFamily: fonts.displayItalic, fontSiz
 /** Study chapters on a rail that travels sideways while the visitor scrolls down. */
 export function StudyRail({ intro, topics }: { intro: string; topics: { label: string; title: string; copy: string }[] }) {
   const c = useColors();
-  const { vw, vh } = useCraft();
+  const { vw, vh, gutter } = useCraft();
   const stageH = Math.min(vh, 820);
   return (
     <Pinned span={topics.length * 0.9 + 0.6} height={stageH}>
-      {(p, still) => <RailStage p={p} still={still} intro={intro} topics={topics} vw={vw} c={c} />}
+      {(p, still) => <RailStage p={p} still={still} intro={intro} topics={topics} vw={vw} gutter={gutter} c={c} />}
     </Pinned>
   );
 }
 
-function RailStage({ p, still, intro, topics, vw, c }: { p: SharedValue<number>; still: boolean; intro: string; topics: { label: string; title: string; copy: string }[]; vw: number; c: ReturnType<typeof useColors> }) {
-  const panel = vw >= 700 ? Math.round((vw - 60) * 0.62) : vw - 44;
-  const travel = (topics.length - 1) * (panel + 16);
+function RailStage({ p, still, intro, topics, vw, gutter, c }: { p: SharedValue<number>; still: boolean; intro: string; topics: { label: string; title: string; copy: string }[]; vw: number; gutter: number; c: ReturnType<typeof useColors> }) {
+  const xl = vw >= 1100;
+  const side = (xl ? 32 : 22) + gutter;
+  const panel = xl ? Math.round((vw - 64 - 16) / 2.2) : vw >= 700 ? Math.round((vw - 60) * 0.62) : vw - 44;
+  const { ww } = useCraft();
+  // Pan until the last card meets the right edge of the content.
+  const travel = Math.max(0, topics.length * (panel + 16) - 16 - (ww - side * 2));
   const rail = useAnimatedStyle(() => ({ transform: [{ translateX: -interpolate(p.value, [0.12, 0.92], [0, travel], Extrapolation.CLAMP) }] }));
   const head = (
-    <View style={{ paddingHorizontal: 22, gap: 10, maxWidth: 600 }}>
-      <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 44, letterSpacing: -0.8, color: c.text }}>
+    <View style={{ paddingHorizontal: side, gap: 10, maxWidth: 600 + side * 2 }}>
+      <Text style={{ fontFamily: fonts.display, fontSize: xl ? 56 : 40, lineHeight: xl ? 62 : 44, letterSpacing: xl ? -1.8 : -0.8, color: c.text }}>
         What you’ll <Text style={{ fontFamily: fonts.displayItalic, color: c.accent }}>study.</Text>
       </Text>
       <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: c.muted }}>{intro}</Text>
@@ -157,12 +170,12 @@ function RailStage({ p, still, intro, topics, vw, c }: { p: SharedValue<number>;
       <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: c.muted, maxWidth: 440 }}>{t.copy}</Text>
     </View>
   );
-  if (still) return <View style={{ gap: 28, paddingVertical: 64 }}>{head}<View style={{ paddingHorizontal: 22, gap: 16 }}>{topics.map(card)}</View></View>;
+  if (still) return <View style={{ gap: 28, paddingVertical: 64 }}>{head}<View style={{ paddingHorizontal: side, gap: 16 }}>{topics.map(card)}</View></View>;
   return (
     <View style={{ flex: 1, justifyContent: "center", gap: 36 }}>
       {head}
-      <Animated.View style={[{ flexDirection: "row", gap: 16, paddingHorizontal: 22 }, rail]}>{topics.map(card)}</Animated.View>
-      <View style={{ flexDirection: "row", gap: 6, paddingHorizontal: 22 }}>
+      <Animated.View style={[{ flexDirection: "row", gap: 16, paddingHorizontal: side }, rail]}>{topics.map(card)}</Animated.View>
+      <View style={{ flexDirection: "row", gap: 6, paddingHorizontal: side }}>
         {topics.map((t, i) => <RailDot key={t.title} p={p} i={i} n={topics.length} color={c.accent} />)}
       </View>
     </View>
@@ -181,14 +194,18 @@ function RailDot({ p, i, n, color }: { p: SharedValue<number>; i: number; n: num
 /** Plain facts, set as type rather than boxed into cards. */
 export function Facts({ items, teacher }: { items: { label: string; value: string }[]; teacher: string }) {
   const c = useColors();
+  const { vw, gutter } = useCraft();
+  const row = vw >= 900;
   return (
-    <View style={{ paddingHorizontal: 22, paddingVertical: 72, gap: 28 }}>
+    <View style={{ paddingHorizontal: (vw >= 1100 ? 32 : 22) + gutter, paddingVertical: 72, gap: 28 }}>
+      <View style={{ flexDirection: row ? "row" : "column", gap: row ? 32 : 28 }}>
       {items.map((f) => (
-        <View key={f.label} style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.lineStrong, paddingTop: 16, gap: 16 }}>
+        <View key={f.label} style={row ? { flex: 1, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.lineStrong, paddingTop: 18, gap: 10 } : { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.lineStrong, paddingTop: 16, gap: 16 }}>
           <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: c.muted }}>{f.label}</Text>
-          <Text style={{ fontFamily: fonts.display, fontSize: 38, lineHeight: 44, letterSpacing: -0.6, color: c.text }}>{f.value}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: row ? 48 : 38, lineHeight: row ? 54 : 44, letterSpacing: -0.6, color: c.text }}>{f.value}</Text>
         </View>
       ))}
+      </View>
       <Text style={{ fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: c.muted }}>
         Taught live by <Text style={{ fontFamily: fonts.bodyBold, color: c.text }}>{teacher}</Text>.
       </Text>

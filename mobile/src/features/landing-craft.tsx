@@ -35,10 +35,10 @@ export function LandingHero() {
   const HERO = useHero();
   const { vw, vh } = useCraft();
   const wide = vw >= 700;
-  const size = wide ? Math.min(96, Math.max(60, vw * 0.11)) : Math.min(48, Math.max(38, vw * 0.112));
+  const size = wide ? Math.min(vw >= 1100 ? 112 : 96, Math.max(60, vw * 0.11)) : Math.min(48, Math.max(38, vw * 0.112));
   const range = Math.max(560, vh * 0.8);
   return (
-    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
+    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       <LinearGradient pointerEvents="none" colors={HERO.glow as unknown as [string, string, string]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: HERO.hairline }} />
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
@@ -80,11 +80,11 @@ export function LandingHero() {
 /** The institute's introduction video, in its framed card, as its own quiet section lower on the page. */
 export function InstituteVideo() {
   const HERO = useHero();
-  const { vw } = useCraft();
+  const { vw, gutter } = useCraft();
   const wide = vw >= 700;
   const { p, onLayout } = useArrival();
   return (
-    <View onLayout={onLayout} style={{ paddingHorizontal: wide ? 32 : 24, paddingBottom: wide ? 80 : 88, alignItems: "center" }}>
+    <View onLayout={onLayout} style={{ paddingHorizontal: (wide ? 32 : 24) + gutter, paddingBottom: wide ? 80 : 88, alignItems: "center" }}>
       <Arrive p={p} at={0} lift={36} style={{ width: "100%", maxWidth: 980 }}>
         <View style={[{ padding: wide ? 13 : 8, borderWidth: 1, borderColor: HERO.cardLine, borderTopColor: HERO.cardTop, backgroundColor: HERO.card }, shadow]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginLeft: 2, marginBottom: 11 }}>
@@ -102,11 +102,11 @@ export function InstituteVideo() {
 
 /** The £10 private lessons offer as a standalone curved card, placed after the study routes. */
 export function PrivateLessons() {
-  const { vw } = useCraft();
+  const { vw, gutter } = useCraft();
   const wide = vw >= 700;
   const { p, onLayout } = useArrival();
   return (
-    <View onLayout={onLayout} style={{ paddingHorizontal: wide ? 32 : 24, paddingTop: wide ? 0 : 8, paddingBottom: wide ? 72 : 88 }}>
+    <View onLayout={onLayout} style={{ paddingHorizontal: (wide ? 32 : 24) + gutter, paddingTop: wide ? 0 : 8, paddingBottom: wide ? 72 : 88 }}>
       <Arrive p={p} at={0} lift={36}>
         <PrivateFrame wide={wide} />
       </Arrive>
@@ -194,19 +194,20 @@ export function useHero() {
 /** Section opening used across the landing page: "0N  LABEL" in mono, then a Playfair title. */
 export function CraftHead({ n, label, lead, em, link, onLink, tone = "dark", style }: { n: string; label: string; lead: string; em?: string; link?: string; onLink?: () => void; tone?: "dark" | "pale"; style?: object }) {
   const p = useSite();
-  const { vw } = useCraft();
+  const { vw, gutter } = useCraft();
   const wide = vw >= 700;
+  const xl = vw >= 1100;
   const ink = tone === "pale" ? PALE.ink : p.text;
   const mute = tone === "pale" ? PALE.label : p.muted;
   const accent = tone === "pale" ? PALE.slate : p.accent;
   return (
-    <View style={[{ paddingHorizontal: wide ? 32 : 24, gap: wide ? 12 : 10 }, style]}>
+    <View style={[{ paddingHorizontal: (wide ? 32 : 24) + gutter, gap: wide ? 12 : 10 }, style]}>
       <View style={{ flexDirection: "row", gap: 12 }}>
         <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: accent }}>{n}</Text>
         <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: mute }}>{label}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
-        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: wide ? 56 : 31, lineHeight: wide ? 62 : 36, letterSpacing: wide ? -2.8 : -1.2, color: ink }}>
+        <Text style={{ flex: 1, fontFamily: fonts.display, fontSize: xl ? 68 : wide ? 56 : 31, lineHeight: xl ? 74 : wide ? 62 : 36, letterSpacing: xl ? -3.4 : wide ? -2.8 : -1.2, color: ink }}>
           {lead}
           {em ? <Text style={{ color: accent }}>{em}</Text> : null}
         </Text>
@@ -230,23 +231,26 @@ const courseLine: Record<string, string> = {
 /** The three courses on a rail that travels sideways under vertical scroll. */
 export function CoursePan() {
   const p = useSite();
-  const { vw, vh } = useCraft();
+  const { vw, vh, ww, gutter } = useCraft();
   const stageH = Math.min(vw >= 700 ? vh - 70 : vh - 150, 760);
   return (
     <Pinned span={2.3} height={stageH}>
-      {(progress, still) => <CourseStage progress={progress} still={still} vw={vw} p={p} />}
+      {(progress, still) => <CourseStage progress={progress} still={still} vw={vw} ww={ww} gutter={gutter} p={p} />}
     </Pinned>
   );
 }
 
-function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>; still: boolean; vw: number; p: ReturnType<typeof useSite> }) {
-  const card = vw >= 700 ? Math.round((vw - 60) * 0.56) : Math.round(vw * 0.74);
-  const gap = 16;
-  const travel = Math.max(0, publicCourses.length * (card + gap) - gap + 44 - vw);
+function CourseStage({ progress, still, vw, ww, gutter, p }: { progress: SharedValue<number>; still: boolean; vw: number; ww: number; gutter: number; p: ReturnType<typeof useSite> }) {
+  const xl = vw >= 1100;
+  const card = xl ? Math.round((vw - 64 - 32) / 2.4) : vw >= 700 ? Math.round((vw - 60) * 0.56) : Math.round(vw * 0.74);
+  const gap = xl ? 24 : 16;
+  const side = (vw >= 700 ? 32 : 24) + gutter;
+  // Pan until the last card lines up with the content's right edge (cards may bleed into the side margins).
+  const travel = Math.max(0, publicCourses.length * (card + gap) - gap - (ww - side * 2));
   const rail = useAnimatedStyle(() => ({ transform: [{ translateX: -interpolate(progress.value, [0.1, 0.9], [0, travel], Extrapolation.CLAMP) }] }));
   const head = <CraftHead n="01" label="THE COURSE LIBRARY" lead="Our " em="courses." link="ALL COURSES" onLink={() => router.navigate("/courses")} />;
   const cards = publicCourses.map((c) => (
-    <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={`${c.title} with ${c.teacher}`} onPress={() => router.push(`/course/${c.id}`)} style={{ width: still ? undefined : card, height: still ? 300 : card * 1.05, maxHeight: 440, borderRadius: 18, overflow: "hidden", backgroundColor: "#1B2226" }}>
+    <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={`${c.title} with ${c.teacher}`} onPress={() => router.push(`/course/${c.id}`)} style={{ width: still ? undefined : card, height: still ? 300 : card * 1.05, maxHeight: xl ? 520 : 440, borderRadius: 18, overflow: "hidden", backgroundColor: "#1B2226" }}>
       <Image source={images.covers[c.id]} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(14,18,21,0.25)" }]} />
       <LinearGradient colors={["rgba(14,18,21,0)", "rgba(14,18,21,0.92)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "62%" }} />
@@ -260,11 +264,11 @@ function CourseStage({ progress, still, vw, p }: { progress: SharedValue<number>
       </View>
     </Pressable>
   ));
-  if (still) return <View style={{ gap: 24, paddingVertical: 48 }}>{head}<View style={{ paddingHorizontal: 24, gap: 16 }}>{cards}</View></View>;
+  if (still) return <View style={{ gap: 24, paddingVertical: 48 }}>{head}<View style={{ paddingHorizontal: side, gap: 16 }}>{cards}</View></View>;
   return (
     <View style={{ flex: 1, justifyContent: "center", gap: vw >= 700 ? 28 : 32 }}>
       {head}
-      <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: 24 }, rail]}>{cards}</Animated.View>
+      <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: side }, rail]}>{cards}</Animated.View>
     </View>
   );
 }
@@ -323,14 +327,14 @@ function Field({ s, color }: { s: (typeof scholars)[number]; color: string }) {
  * other while the portraits settle from a slight zoom.
  */
 function ScholarsGrid() {
-  const { vw } = useCraft();
+  const { vw, gutter } = useCraft();
   const wide = vw >= 700;
   const { p, onLayout } = useArrival();
   const [lead, ...rest] = scholars;
   const pad = wide ? 32 : 18;
   const go = () => router.push("/about");
   return (
-    <View onLayout={onLayout} style={{ backgroundColor: PALE.bg, paddingHorizontal: pad, paddingTop: wide ? 64 : 48, paddingBottom: wide ? 72 : 52 }}>
+    <View onLayout={onLayout} style={{ backgroundColor: PALE.bg, paddingHorizontal: pad + gutter, paddingTop: wide ? 64 : 48, paddingBottom: wide ? 72 : 52 }}>
       <Arrive p={p} at={0}>
         <View style={{ flexDirection: "row", gap: 12 }}>
           <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.8, color: PALE.slate }}>01</Text>
@@ -448,10 +452,11 @@ export function ScholarsSection() {
 }
 
 function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boolean; stageH: number }) {
-  const pad = wide ? 32 : 24;
-  const { vw } = useCraft();
+  const { vw, gutter } = useCraft();
+  const pad = (wide ? 32 : 24) + gutter;
+  const xl = vw >= 1100;
   // Modest, rounded portrait: about a third of the column on wide screens, under half the width on phones.
-  const portraitW = wide ? Math.min(300, vw * 0.34) : Math.min(220, Math.min(vw * 0.56, stageH * 0.28));
+  const portraitW = wide ? Math.min(xl ? 360 : 300, vw * 0.34, stageH * 0.42) : Math.min(220, Math.min(vw * 0.56, stageH * 0.28));
   const go = () => router.push("/about");
   const head = <CraftHead n="03" label="KNOWLEDGE & TRANSMISSION" lead="Endorsed by leading scholars" em="." tone="pale" style={{ paddingHorizontal: 0 }} />;
   const portrait = (
@@ -472,7 +477,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
                 <View style={{ width: 24, height: 1, backgroundColor: PALE.label }} />
                 <Text style={{ fontFamily: fonts.mono, fontSize: 10, letterSpacing: 1.6, color: PALE.label }}>{s.field}</Text>
               </View>
-              <Text style={{ fontFamily: fonts.display, fontSize: wide ? 40 : 24, lineHeight: wide ? 46 : 29, letterSpacing: wide ? -1.4 : -0.6, color: PALE.ink, textAlign: wide ? "left" : "center" }}>{s.name}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: xl ? 48 : wide ? 40 : 24, lineHeight: xl ? 54 : wide ? 46 : 29, letterSpacing: wide ? -1.4 : -0.6, color: PALE.ink, textAlign: wide ? "left" : "center" }}>{s.name}</Text>
               <Text style={{ fontFamily: fonts.arabic, fontSize: wide ? 21 : 16, lineHeight: wide ? 36 : 28, color: PALE.body, writingDirection: "rtl", alignSelf: wide ? "flex-start" : "center" }}>{s.arabic}</Text>
               <Text numberOfLines={wide ? 6 : 2} style={{ fontFamily: fonts.body, fontSize: wide ? 15 : 13.5, lineHeight: wide ? 24 : 21, color: PALE.body, maxWidth: wide ? 420 : 320, textAlign: wide ? "left" : "center" }}>{s.description}</Text>
             </View>
@@ -494,7 +499,7 @@ function ScholarStage({ p, wide, stageH }: { p: SharedValue<number>; wide: boole
     <View style={{ height: stageH, paddingHorizontal: pad, paddingTop: wide ? 56 : 44, paddingBottom: wide ? 40 : 28, gap: wide ? 28 : 22 }}>
       {head}
       {wide ? (
-        <View style={{ flex: 1, flexDirection: "row", gap: 40, alignItems: "center" }}>
+        <View style={{ flex: 1, flexDirection: "row", gap: xl ? 72 : 40, alignItems: "center" }}>
           {portrait}
           {details}
         </View>
@@ -519,7 +524,7 @@ const ROUTES = [
 /** "Choose your study route": editorial rows on hairlines, each lifting in as the section arrives. */
 export function RoutesSection() {
   const p = useSite();
-  const { vw } = useCraft();
+  const { vw, gutter } = useCraft();
   const wide = vw >= 700;
   const { p: arrive, onLayout } = useArrival();
   return (
@@ -527,7 +532,7 @@ export function RoutesSection() {
       <Arrive p={arrive} at={0}>
         <CraftHead n="02" label="STUDY ROADMAPS" lead="Choose your " em="study route." link="ROADMAP" onLink={() => router.navigate("/roadmap")} />
       </Arrive>
-      <View style={{ marginTop: wide ? 34 : 32, paddingHorizontal: wide ? 32 : 24 }}>
+      <View style={{ marginTop: wide ? 34 : 32, paddingHorizontal: (wide ? 32 : 24) + gutter }}>
         {ROUTES.map((r, i) => (
           <Arrive key={r.path} p={arrive} at={0.15 + i * 0.15}>
             <Pressable

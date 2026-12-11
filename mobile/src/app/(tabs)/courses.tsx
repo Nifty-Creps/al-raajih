@@ -1,5 +1,6 @@
+import { useContentWidth } from "@/features/frame";
 import { router } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import {
   getListStudentCoursesQueryKey,
   getListTeacherCoursesQueryKey,
@@ -97,8 +98,10 @@ function MyClasses() {
 }
 
 function Catalogue() {
+  const { gutter } = useContentWidth();
+  const grid = useWindowDimensions().width >= 1000;
   return (
-    <Screen tabs glow header={<BrandBar />}>
+    <Screen tabs glow header={<BrandBar />} contentStyle={gutter ? { paddingHorizontal: space.xl + 12 + gutter } : undefined}>
       <Animated.View entering={FadeInDown.duration(500)} style={{ paddingTop: space.xl, gap: space.md }}>
         <Kicker>Al-Raajih Institute / Courses</Kicker>
         <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
@@ -111,9 +114,9 @@ function Catalogue() {
         <Txt muted>Choose a course to meet its teacher and see the information currently available.</Txt>
       </Animated.View>
       <Gap size={space.xl} />
-      <View style={{ gap: space.lg }}>
+      <View style={grid ? { flexDirection: "row", gap: space.lg, alignItems: "stretch" } : { gap: space.lg }}>
         {publicCourses.map((course, index) => (
-          <Animated.View key={course.id} entering={FadeInDown.duration(500).delay(100 + index * 80)}>
+          <Animated.View key={course.id} entering={FadeInDown.duration(500).delay(100 + index * 80)} style={grid ? { flex: 1 } : undefined}>
             <CourseCard course={course} wide />
           </Animated.View>
         ))}

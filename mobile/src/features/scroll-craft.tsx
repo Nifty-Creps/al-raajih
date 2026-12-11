@@ -8,6 +8,7 @@
  * acts render as ordinary, complete, static sections.
  */
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { useContentWidth } from "./frame";
 import { Platform, useWindowDimensions, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useDerivedValue, useReducedMotion, type SharedValue } from "react-native-reanimated";
 
@@ -19,16 +20,20 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle, useDerivedValue
  */
 const WEB = Platform.OS === "web";
 
-/** Width of the app column (see app/_layout.tsx); phones use their full width. */
-export const COLUMN_MAX = 820;
 
-type Ctx = { y: SharedValue<number>; vh: number; vw: number; still: boolean };
+/**
+ * vw: width of the page's content (capped, so wide screens keep readable sections).
+ * ww: width of the page itself, which colour bands and rails can use edge to edge.
+ * gutter: extra side space that centres content inside ww.
+ */
+type Ctx = { y: SharedValue<number>; vh: number; vw: number; ww: number; gutter: number; still: boolean };
 const ScrollCtx = createContext<Ctx | null>(null);
 
 export function ScrollCraft({ y, children }: { y: SharedValue<number>; children: ReactNode }) {
-  const { height, width } = useWindowDimensions();
+  const { height } = useWindowDimensions();
+  const { container, content, gutter } = useContentWidth();
   const still = useReducedMotion();
-  return <ScrollCtx.Provider value={{ y, vh: height, vw: Math.min(width, COLUMN_MAX), still }}>{children}</ScrollCtx.Provider>;
+  return <ScrollCtx.Provider value={{ y, vh: height, vw: content, ww: container, gutter, still }}>{children}</ScrollCtx.Provider>;
 }
 
 export function useCraft() {

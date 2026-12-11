@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { tap } from "@/components/ui";
+import { useFrame } from "@/features/frame";
 import { useInboxSummary } from "@/features/inbox";
 import { useAuth } from "@/providers/auth";
 import { useColors } from "@/components/theme";
@@ -63,6 +64,8 @@ function TabItem({ label, icon, focused, badge, onPress, onLongPress }: { label:
 /** Floating glass tab bar. Only shows the tabs that make sense for the signed-in role. */
 function FloatingTabBar(props: BottomTabBarProps) {
   const { width } = useWindowDimensions();
+  // The full-width public site has its own top navigation (components/brand.tsx).
+  if (useFrame().siteNav) return null;
   if (Platform.OS === "web" && width >= COLUMN + 2 * (RAIL + 40)) return <SideRail {...props} />;
   return <BottomBar {...props} />;
 }

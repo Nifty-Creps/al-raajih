@@ -27,7 +27,7 @@ export default function ContactScreen() {
           <PageHero eyebrow="CONTACT" lead="Let’s begin" em="with a question." lede="Ask us about Qur’an or Arabic study, and we’ll help you find the right next step." />
           <EnquiryForm />
           <DirectWays />
-          <View style={{ paddingHorizontal: 24 }}>
+          <View style={{ paddingHorizontal: 24, width: "100%", maxWidth: 968, alignSelf: "center" }}>
             <Footer />
           </View>
         </Animated.ScrollView>
