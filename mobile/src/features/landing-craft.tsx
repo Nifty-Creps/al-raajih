@@ -47,13 +47,19 @@ export function LandingHero() {
   // Only while the film is really playing: a phone that blocks autoplay keeps the words.
   const [quiet, setQuiet] = useState(false);
   const [playing, setPlaying] = useState(false);
+  // The hero opens on the words alone; the film fades in only once there has been time to read them.
+  const [reveal, setReveal] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReveal(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = useRef(false);
-  live.current = playing && !still;
+  live.current = playing && reveal && !still;
   const wake = () => {
     setQuiet(false);
     if (timer.current) clearTimeout(timer.current);
-    if (live.current) timer.current = setTimeout(() => setQuiet(true), 6500);
+    if (live.current) timer.current = setTimeout(() => setQuiet(true), 7000);
   };
   useEffect(() => {
     wake();
@@ -61,7 +67,7 @@ export function LandingHero() {
       if (timer.current) clearTimeout(timer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still, playing]);
+  }, [still, playing, reveal]);
   useAnimatedReaction(
     () => Math.round(y.value / 12),
     (now, before) => {
@@ -69,10 +75,15 @@ export function LandingHero() {
     },
   );
   const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1600 : 450 }) }));
+  const film = useAnimatedStyle(() => ({ opacity: withTiming(reveal ? 1 : 0, { duration: 2200 }) }));
   const wash = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0.18 : 1, { duration: quiet ? 1800 : 450 }) }));
   return (
     <View onPointerMove={wake} onTouchStart={wake} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
-      {box.width ? <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} /> : null}
+      {box.width ? (
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
+          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} />
+        </Animated.View>
+      ) : null}
       {/* A wash over the video so the words stay easy to read; light in the light theme. */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, wash]}>
       <LinearGradient
