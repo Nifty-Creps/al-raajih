@@ -1,6 +1,5 @@
 import { Feather } from "@expo/vector-icons";
 import { VerseCard } from "@/features/verse";
-import { GlancePanel } from "@/features/glance";
 import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -176,30 +175,12 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
       }}
     >
       {standalone ? null : <HomeGreeting subtitle="Teacher studio" />}
-      <Gap size={space.xl} />
+      <Gap size={36} />
 
-      <Animated.View entering={FadeInDown.duration(400)}>
-        <GlancePanel
-          stats={[
-            { icon: "message-circle", color: c.accent, value: inbox.unread, label: "Unread", hint: inbox.unread ? "Reply now" : "All caught up", onPress: () => router.navigate("/inbox") },
-            { icon: "radio", color: "#F28B7D", value: overview.upcoming.length, label: "Live classes", hint: next ? countdown(next.session.startsAt, next.session.durationMinutes) : "None scheduled", onPress: () => router.push("/timetable") },
-            { icon: "edit-3", color: c.info, value: overview.drafts, label: "Drafts", hint: overview.drafts ? "Ready to publish" : "Nothing pending", onPress: list[0] ? () => (list.length === 1 ? openStudio(list[0].id, "lessons") : router.navigate("/courses")) : undefined },
-          ]}
-          focus={
-            inbox.unread
-              ? { text: `${inbox.unread} ${inbox.unread === 1 ? "learner is" : "learners are"} waiting for your reply`, icon: "corner-down-right", onPress: () => router.navigate("/inbox") }
-              : next
-                ? { text: `Next class: ${next.session.title} · ${countdown(next.session.startsAt, next.session.durationMinutes).toLowerCase()}`, icon: "radio", onPress: () => openStudio(next.course.id, "live") }
-                : overview.drafts && list[0]
-                  ? { text: `${overview.drafts} ${overview.drafts === 1 ? "lesson is" : "lessons are"} ready to finish and publish`, icon: "edit-3", onPress: () => openStudio(list[0].id, "lessons") }
-                  : null
-          }
-        />
-      </Animated.View>
 
       {next ? (
-        <Animated.View entering={FadeInDown.duration(400).delay(60)} style={{ marginTop: space.xl }}>
-          <Section title="Next class" action="Timetable" onAction={() => router.push("/timetable")}>
+        <Animated.View entering={FadeInDown.duration(400).delay(60)} style={{ marginTop: 0 }}>
+          <Section style={{ gap: space.lg }} title="Next class" action="Timetable" onAction={() => router.push("/timetable")}>
             <Tappable accessibilityLabel={`Next class: ${next.session.title}`} onPress={() => openStudio(next.course.id, "live")} scaleTo={0.985} style={{ borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: c.line }}>
               <LinearGradient colors={[accentFor(next.course.id).glow, "rgba(14,17,23,0.2)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               <View style={{ padding: space.lg, gap: space.sm, backgroundColor: "rgba(14,17,23,0.55)" }}>
@@ -215,8 +196,8 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
         </Animated.View>
       ) : null}
 
-      <Animated.View entering={FadeInDown.duration(400).delay(120)} style={{ marginTop: space.xl }}>
-        <Section title="Quick actions">
+      <Animated.View entering={FadeInDown.duration(400).delay(120)} style={{ marginTop: 40 }}>
+        <Section style={{ gap: space.lg }} title="Quick actions">
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
             {([
               ["plus", "Add a lesson", { tab: "lessons", action: "new" }, c.accent],
@@ -234,15 +215,15 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
       </Animated.View>
 
       {inbox.items.length ? (
-        <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ marginTop: space.xl }}>
-          <Section title="Recent messages" action="Inbox" onAction={() => router.navigate("/inbox")}>
+        <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ marginTop: 40 }}>
+          <Section style={{ gap: space.lg }} title="Recent messages" action="Inbox" onAction={() => router.navigate("/inbox")}>
             <ConversationList items={inbox.items.slice(0, 3)} />
           </Section>
         </Animated.View>
       ) : null}
 
-      <Animated.View entering={FadeInDown.duration(400).delay(200)} style={{ marginTop: space.xl }}>
-        <Section title="Your classes" action={list.length > 2 ? "All" : undefined} onAction={() => router.navigate("/courses")}>
+      <Animated.View entering={FadeInDown.duration(400).delay(200)} style={{ marginTop: 40 }}>
+        <Section style={{ gap: space.lg }} title="Your classes" action={list.length > 2 ? "All" : undefined} onAction={() => router.navigate("/courses")}>
           {courses.isLoading ? (
             <Skeleton height={180} />
           ) : courses.error ? (
