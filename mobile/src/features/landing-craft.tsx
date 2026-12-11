@@ -8,7 +8,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, Extrapolation, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
@@ -42,9 +42,10 @@ export function LandingHero() {
   const [box, setBox] = useState({ width: 0, height: 0 });
   const light = HERO === HERO_SCHEMES.light;
   const { y, still } = useCraft();
-  // The hero opens on the words alone. Once there has been time to read them, the words
-  // fade out as the film fades in (never both at once, so it never looks crowded). Any
-  // scroll, tap or click brings the words back over a plain hero.
+  // The hero opens on the words alone. Three seconds in, the words fade out as the film
+  // fades in with its sound (as soon as the browser allows sound). After that the film keeps
+  // running; a scroll, tap or click brings the words back over it, and the sound is muted
+  // whenever the hero is scrolled out of view.
   // Only when the film is really playing: a phone that blocks autoplay just keeps the words.
   const [quiet, setQuiet] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -66,6 +67,19 @@ export function LandingHero() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [still, playing]);
   const onMove = () => wake();
+  // Once the film has taken over the first time it stays, under the words when they return.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (quiet) setShown(true);
+  }, [quiet]);
+  const [inView, setInView] = useState(true);
+  const heroH = box.height || 600;
+  useAnimatedReaction(
+    () => y.value < heroH * 0.6,
+    (now, before) => {
+      if (now !== before) runOnJS(setInView)(now);
+    },
+  );
   useAnimatedReaction(
     () => Math.round(y.value / 12),
     (now, before) => {
@@ -73,13 +87,13 @@ export function LandingHero() {
     },
   );
   const words = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0 : 1, { duration: quiet ? 1400 : 450 }) }));
-  const film = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 1 : 0, { duration: quiet ? 2200 : 450 }) }));
+  const film = useAnimatedStyle(() => ({ opacity: withTiming(shown || quiet ? 1 : 0, { duration: 2200 }) }));
   const wash = useAnimatedStyle(() => ({ opacity: withTiming(quiet ? 0.18 : 1, { duration: quiet ? 1800 : 450 }) }));
   return (
     <View onTouchStart={onMove} onPointerDown={onMove} onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
-          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} />
+          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} onPlaying={setPlaying} sound={shown && inView} />
         </Animated.View>
       ) : null}
       {/* A wash over the video so the words stay easy to read; light in the light theme. */}
@@ -121,18 +135,6 @@ export function LandingHero() {
                 <Feather name="arrow-up-right" size={18} color={hovered ? HERO.text : HERO.buttonText} />
               </>
             ); }) as unknown as React.ReactNode}
-          </Pressable>
-        </Animated.View>
-        <Animated.View entering={FadeInDown.duration(700).delay(540)} style={{ marginTop: 18 }}>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel="Watch our introduction with sound on YouTube"
-            hitSlop={10}
-            onPress={() => void Linking.openURL(`https://www.youtube.com/watch?v=${INSTITUTE.introVideoId}`)}
-            style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 }}
-          >
-            <Feather name="volume-2" size={14} color={HERO.eyebrow} />
-            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10 : 9, letterSpacing: 1.6, color: HERO.eyebrow }}>WATCH WITH SOUND</Text>
           </Pressable>
         </Animated.View>
         </Animated.View>

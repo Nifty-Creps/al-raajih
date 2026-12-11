@@ -3,7 +3,7 @@ import { createElement, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "react-native-reanimated";
 import { View } from "react-native";
 
-type Props = { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void };
+type Props = { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean };
 
 /**
  * Silent looping YouTube video used as a backdrop. It is cropped to cover its box
@@ -11,7 +11,7 @@ type Props = { id: string; width: number; height: number; onPlaying?: (playing: 
  * video's own thumbnail until YouTube reports that it is really playing, so a phone that
  * refuses autoplay never shows YouTube's play button or a paused frame.
  */
-export function HeroVideo({ id, width, height, onPlaying }: Props) {
+export function HeroVideo({ id, width, height, onPlaying, sound = false }: Props) {
   const still = useReducedMotion();
   const [playing, setPlaying] = useState(false);
   const frame = useRef<HTMLIFrameElement | null>(null);
@@ -43,6 +43,8 @@ export function HeroVideo({ id, width, height, onPlaying }: Props) {
       const state = info.playerState;
       // The film should always be running: if the browser pauses it or it has not started,
       // ask the muted player to play (allowed for muted video).
+      // (A browser that refuses sound pauses the film; it then carries on silently until the
+      // visitor's next tap or click, which turns the sound back on.)
       if (win && (state === 2 || state === -1 || state === 5)) {
         win.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
         win.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
@@ -70,6 +72,33 @@ export function HeroVideo({ id, width, height, onPlaying }: Props) {
       report.current?.(false);
     };
   }, [still]);
+
+  // Sound: on when asked for, off when not. Browsers only allow it once the visitor has
+  // tapped, clicked or pressed a key, so try again on each of those while sound is wanted.
+  const wantSound = useRef(sound);
+  wantSound.current = sound;
+  useEffect(() => {
+    if (still) return;
+    const send = (func: string, args: unknown[] = []) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*");
+    const apply = () => {
+      if (wantSound.current) {
+        send("unMute");
+        send("setVolume", [100]);
+        send("playVideo");
+      } else send("mute");
+    };
+    apply();
+    if (!sound) return;
+    const gesture = () => apply();
+    window.addEventListener("pointerdown", gesture, true);
+    window.addEventListener("keydown", gesture, true);
+    window.addEventListener("touchend", gesture, true);
+    return () => {
+      window.removeEventListener("pointerdown", gesture, true);
+      window.removeEventListener("keydown", gesture, true);
+      window.removeEventListener("touchend", gesture, true);
+    };
+  }, [sound, still]);
 
   // Oversize the 16:9 player so it covers the box, plus a margin that hides YouTube's own chrome.
   const scale = 1.18;

@@ -5,12 +5,17 @@ import { useReducedMotion } from "react-native-reanimated";
 import { WebView } from "react-native-webview";
 
 /** Native version of the silent looping hero video (see hero-video.web.tsx). */
-export function HeroVideo({ id, width, height, onPlaying }: { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void }) {
+export function HeroVideo({ id, width, height, onPlaying, sound = false }: { id: string; width: number; height: number; onPlaying?: (playing: boolean) => void; sound?: boolean }) {
   const still = useReducedMotion();
   const [shown, setShown] = useState(false);
   const report = useRef(onPlaying);
   report.current = onPlaying;
   useEffect(() => () => report.current?.(false), []);
+  const view = useRef<React.ComponentRef<typeof WebView>>(null);
+  useEffect(() => {
+    const func = sound ? "unMute" : "mute";
+    view.current?.injectJavaScript(`try{document.getElementById('v').contentWindow.postMessage(JSON.stringify({event:'command',func:'${func}',args:[]}),'*')}catch(_){};true;`);
+  }, [sound]);
   const scale = 1.18;
   const w = Math.max(width, (height * 16) / 9) * scale;
   const h = (w * 9) / 16;
@@ -21,6 +26,7 @@ export function HeroVideo({ id, width, height, onPlaying }: { id: string; width:
       {still ? null : (
         <View style={{ position: "absolute", left: (width - w) / 2, top: (height - h) / 2, width: w, height: h, opacity: shown ? 1 : 0 }}>
           <WebView
+            ref={view}
             source={{ html, baseUrl: "https://www.al-raajih.com" }}
             allowsInlineMediaPlayback
             mediaPlaybackRequiresUserAction={false}
