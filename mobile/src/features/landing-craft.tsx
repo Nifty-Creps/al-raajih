@@ -80,11 +80,26 @@ export function LandingHero() {
     opacity: withDelay(quiet ? 400 : 0, withTiming(quiet ? 1 : 0, { duration: quiet ? 1600 : 380 })),
     transform: [{ scale: withDelay(quiet ? 400 : 0, withTiming(quiet ? 1 : 1.04, { duration: quiet ? 2400 : 380 })) }],
   }));
+  // Phones (portrait): the film runs full width at its own 16:9 shape so the whole verse
+  // shows, centred in the hero, with its edges melting into the background.
+  const portrait = box.height > box.width * 1.1;
+  const filmH = portrait ? Math.round(box.width * 0.62) : box.height;
   return (
     <View onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
       {box.width ? (
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, film]}>
-          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} zoom={1.2} onPlaying={setPlaying} sound={quiet} />
+        <Animated.View pointerEvents="none" style={[portrait ? { position: "absolute", left: 0, right: 0, top: (box.height - filmH) / 2, height: filmH } : StyleSheet.absoluteFill, film]}>
+          <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={filmH} zoom={portrait ? 1.06 : 1.2} onPlaying={setPlaying} sound={quiet} />
+          {/* A finishing layer: a soft shade under the header, a gentle vignette, and the
+              film melting into the page below (on phones, into the hero above and below). */}
+          <LinearGradient
+            pointerEvents="none"
+            colors={portrait ? [HERO.bg, `${HERO.bg}00`, `${HERO.bg}00`, HERO.bg] : ["rgba(8,10,12,0.55)", "rgba(8,10,12,0.10)", "rgba(8,10,12,0.08)", HERO.bg]}
+            locations={portrait ? [0, 0.24, 0.76, 1] : [0, 0.28, 0.72, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+          {Platform.OS === "web" ? (
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.38) 100%)" } as object]} />
+          ) : null}
         </Animated.View>
       ) : null}
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
