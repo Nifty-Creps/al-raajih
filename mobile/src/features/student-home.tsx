@@ -160,7 +160,7 @@ function QuickActions({ courseId }: { courseId: string }) {
     { icon: "users", label: "Discuss", tab: "community", color: c.success },
   ];
   return (
-    <View style={{ flexDirection: "row", gap: space.sm }}>
+    <View style={{ flexDirection: "row", gap: space.md }}>
       {actions.map((a) => (
         <Tappable key={a.tab} accessibilityLabel={a.label} onPress={() => openCourse(courseId, a.tab)} style={{ flex: 1, alignItems: "center", gap: 8, paddingVertical: space.lg, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
           <IconTile name={a.icon} color={a.color} size={40} />
@@ -196,69 +196,71 @@ export function StudentHome() {
         void privateHome.refetch();
       }}
     >
-      <HomeGreeting subtitle={isPrivate ? "Your private lessons" : list.length ? "Ready for today’s study?" : "Welcome to Al-Raajih"} />
-      <Gap size={space.xl} />
-      {courses.isLoading ? (
-        <View style={{ gap: space.md }}>
-          <Skeleton height={300} />
-          <Skeleton height={96} />
-        </View>
-      ) : courses.error ? (
-        <ErrorState message={errorMessage(courses.error)} onRetry={() => void courses.refetch()} />
-      ) : primary ? (
-        <View style={{ gap: space.xl }}>
-          <Animated.View entering={FadeInDown.duration(450).delay(40)}>
-            <ContinueCard course={primary} />
-          </Animated.View>
-          {nextLive ? (
-            <Animated.View entering={FadeInDown.duration(450).delay(80)}>
-              <Section title="Next live class" action="Timetable" onAction={() => router.push("/timetable")}>
-                <NextLiveCard session={nextLive.session} course={nextLive.course} />
+      <View style={{ paddingHorizontal: 4, paddingTop: space.sm }}>
+        <HomeGreeting subtitle={isPrivate ? "Your private lessons" : list.length ? "Ready for today’s study?" : "Welcome to Al-Raajih"} />
+        <Gap size={36} />
+        {courses.isLoading ? (
+          <View style={{ gap: space.md }}>
+            <Skeleton height={300} />
+            <Skeleton height={96} />
+          </View>
+        ) : courses.error ? (
+          <ErrorState message={errorMessage(courses.error)} onRetry={() => void courses.refetch()} />
+        ) : primary ? (
+          <View style={{ gap: 40 }}>
+            <Animated.View entering={FadeInDown.duration(450).delay(40)}>
+              <ContinueCard course={primary} />
+            </Animated.View>
+            {nextLive ? (
+              <Animated.View entering={FadeInDown.duration(450).delay(80)}>
+                <Section style={{ gap: space.lg }} title="Next live class" action="Timetable" onAction={() => router.push("/timetable")}>
+                  <NextLiveCard session={nextLive.session} course={nextLive.course} />
+                </Section>
+              </Animated.View>
+            ) : null}
+            <Animated.View entering={FadeInDown.duration(450).delay(90)}>
+              <HifzTodayCard />
+            </Animated.View>
+            <Animated.View entering={FadeInDown.duration(450).delay(140)}>
+              <Section style={{ gap: space.lg }} title={list.length > 1 ? `Jump into ${primary.title}` : "Jump back in"}>
+                <QuickActions courseId={primary.id} />
               </Section>
             </Animated.View>
-          ) : null}
-          <Animated.View entering={FadeInDown.duration(450).delay(90)}>
+            {list.length > 1 ? (
+              <Animated.View entering={FadeInDown.duration(450).delay(200)}>
+                <Section style={{ gap: space.lg }} title="Your courses" action="See all" onAction={() => router.navigate("/courses")}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.xl }} contentContainerStyle={{ gap: space.md, paddingHorizontal: space.xl }}>
+                    {list.map((course) => <CourseTile key={course.id} course={course} />)}
+                  </ScrollView>
+                </Section>
+              </Animated.View>
+            ) : null}
+            <Animated.View entering={FadeInDown.duration(450).delay(240)}>
+              <VerseCard />
+            </Animated.View>
+          </View>
+        ) : privateHome.isLoading ? (
+          <Skeleton height={200} />
+        ) : isPrivate && privateHome.data ? (
+          <View style={{ gap: 40 }}>
             <HifzTodayCard />
-          </Animated.View>
-          <Animated.View entering={FadeInDown.duration(450).delay(140)}>
-            <Section title={list.length > 1 ? `Jump into ${primary.title}` : "Jump back in"}>
-              <QuickActions courseId={primary.id} />
-            </Section>
-          </Animated.View>
-          {list.length > 1 ? (
-            <Animated.View entering={FadeInDown.duration(450).delay(200)}>
-              <Section title="Your courses" action="See all" onAction={() => router.navigate("/courses")}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.xl }} contentContainerStyle={{ gap: space.md, paddingHorizontal: space.xl }}>
-                  {list.map((course) => <CourseTile key={course.id} course={course} />)}
-                </ScrollView>
-              </Section>
-            </Animated.View>
-          ) : null}
-          <Animated.View entering={FadeInDown.duration(450).delay(240)}>
             <VerseCard />
-          </Animated.View>
-        </View>
-      ) : privateHome.isLoading ? (
-        <Skeleton height={200} />
-      ) : isPrivate && privateHome.data ? (
-        <View style={{ gap: space.xl }}>
-          <HifzTodayCard />
-          <VerseCard />
-          <Section title="Upcoming sessions">
-            {privateHome.data.sessions.length ? privateHome.data.sessions.map((s) => <SessionCard key={s.id} session={s} />) : <EmptyState icon="calendar" title="No sessions scheduled" copy="Your teacher will add your next private lesson here." />}
-          </Section>
-          <Section title="Messages">
-            <PrivateMessages canChoose={false} />
-          </Section>
-        </View>
-      ) : (
-        <EmptyState
-          icon="book"
-          title="Your study space is ready"
-          copy="No courses have been assigned to this account yet. Course access is assigned by institute staff after payment has been verified."
-          action={<Button label="Explore courses" kind="soft" compact onPress={() => router.navigate("/courses")} />}
-        />
-      )}
+            <Section style={{ gap: space.lg }} title="Upcoming sessions">
+              {privateHome.data.sessions.length ? privateHome.data.sessions.map((s) => <SessionCard key={s.id} session={s} />) : <EmptyState icon="calendar" title="No sessions scheduled" copy="Your teacher will add your next private lesson here." />}
+            </Section>
+            <Section style={{ gap: space.lg }} title="Messages">
+              <PrivateMessages canChoose={false} />
+            </Section>
+          </View>
+        ) : (
+          <EmptyState
+            icon="book"
+            title="Your study space is ready"
+            copy="No courses have been assigned to this account yet. Course access is assigned by institute staff after payment has been verified."
+            action={<Button label="Explore courses" kind="soft" compact onPress={() => router.navigate("/courses")} />}
+          />
+        )}
+      </View>
     </Screen>
   );
 }
