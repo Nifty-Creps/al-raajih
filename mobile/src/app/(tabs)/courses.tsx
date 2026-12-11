@@ -1,6 +1,5 @@
-import { useContentWidth } from "@/features/frame";
 import { router } from "expo-router";
-import { ScrollView, useWindowDimensions, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import {
   getListStudentCoursesQueryKey,
   getListTeacherCoursesQueryKey,
@@ -13,12 +12,18 @@ import { CourseTile } from "@/features/student-home";
 import { TeachingCourseCard } from "@/features/teacher-home";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { FadeInDown, useAnimatedRef, useScrollOffset } from "react-native-reanimated";
+import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CourseLibrary, CoursesClose } from "@/features/courses-craft";
+import { PageHero } from "@/features/roadmap-craft";
+import { ScrollCraft } from "@/features/scroll-craft";
+import { SiteBackdrop, useSite } from "@/features/visitor";
 import { BrandBar } from "@/components/brand";
 import { CourseCard, Footer } from "@/components/public";
-import { Button, Gap, Headline, Kicker, Screen, Txt } from "@/components/ui";
+import { Gap, Screen } from "@/components/ui";
 import { publicCourses } from "@/lib/content";
-import { space } from "@/theme";
+import { space, TAB_BAR_SPACE } from "@/theme";
 
 export default function CoursesScreen() {
   const { user } = useAuth();
@@ -98,39 +103,27 @@ function MyClasses() {
 }
 
 function Catalogue() {
-  const { gutter } = useContentWidth();
-  const grid = useWindowDimensions().width >= 1000;
+  const p = useSite();
+  const insets = useSafeAreaInsets();
+  const ref = useAnimatedRef<Animated.ScrollView>();
+  const y = useScrollOffset(ref);
   return (
-    <Screen tabs glow header={<BrandBar />} contentStyle={gutter ? { paddingHorizontal: space.xl + 12 + gutter } : undefined}>
-      <Animated.View entering={FadeInDown.duration(500)} style={{ paddingTop: space.xl, gap: space.md }}>
-        <Kicker>Al-Raajih Institute / Courses</Kicker>
-        <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
-          <Headline lead="Our" em="courses." variant="hero" />
-          <View style={{ alignItems: "flex-end" }}>
-            <Txt variant="number" accent>03</Txt>
-            <Txt variant="kicker" muted style={{ textAlign: "right" }}>Courses to{"\n"}explore</Txt>
+    <View style={{ flex: 1, backgroundColor: p.bg }}>
+      <SiteBackdrop />
+      <StatusBar style={p.light ? "dark" : "light"} />
+      <View style={{ paddingTop: insets.top }}>
+        <BrandBar />
+      </View>
+      <ScrollCraft y={y}>
+        <Animated.ScrollView ref={ref} scrollEventThrottle={16} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom * 0.5 + 8 }}>
+          <PageHero eyebrow="COURSES" lead="Our" em="courses." lede="Choose a course to meet its teacher and see what’s currently available." />
+          <CourseLibrary />
+          <CoursesClose />
+          <View style={{ paddingHorizontal: 24, width: "100%", maxWidth: 968, alignSelf: "center" }}>
+            <Footer />
           </View>
-        </View>
-        <Txt muted>Choose a course to meet its teacher and see the information currently available.</Txt>
-      </Animated.View>
-      <Gap size={space.xl} />
-      <View style={grid ? { flexDirection: "row", gap: space.lg, alignItems: "stretch" } : { gap: space.lg }}>
-        {publicCourses.map((course, index) => (
-          <Animated.View key={course.id} entering={FadeInDown.duration(500).delay(100 + index * 80)} style={grid ? { flex: 1 } : undefined}>
-            <CourseCard course={course} wide />
-          </Animated.View>
-        ))}
-      </View>
-      <Gap size={space.xl} />
-      <View style={{ gap: space.md }}>
-        <Txt variant="title">Looking for Arabic?</Txt>
-        <Txt muted>Arabic courses are on their way. Explore the Arabic pathway on the roadmap in the meantime.</Txt>
-        <View style={{ flexDirection: "row", gap: space.md, flexWrap: "wrap" }}>
-          <Button label="Arabic pathway" kind="secondary" compact onPress={() => router.navigate({ pathname: "/roadmap", params: { path: "arabic" } })} />
-          <Button label="Plans & fees" kind="secondary" compact onPress={() => router.push("/plans")} />
-        </View>
-      </View>
-      <Footer />
-    </Screen>
+        </Animated.ScrollView>
+      </ScrollCraft>
+    </View>
   );
 }
