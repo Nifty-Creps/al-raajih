@@ -2,11 +2,13 @@
  * Landing page acts (scroll-craft): a layered hero over the site's charcoal ground,
  * and the course lineup as a rail that slides sideways while the visitor scrolls down.
  */
+import { HeroVideo } from "@/components/hero-video";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { Easing, Extrapolation, FadeInDown, interpolate, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
@@ -37,10 +39,18 @@ export function LandingHero() {
   const wide = vw >= 700;
   const size = wide ? Math.min(vw >= 1100 ? 112 : 96, Math.max(60, vw * 0.11)) : Math.min(48, Math.max(38, vw * 0.112));
   const range = Math.max(560, vh * 0.8);
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const light = HERO === HERO_SCHEMES.light;
   return (
-    <View style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
-      <LinearGradient pointerEvents="none" colors={HERO.glow as unknown as [string, string, string]} locations={[0, 0.3, 0.62]} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: 1, backgroundColor: HERO.hairline }} />
+    <View onLayout={(e) => setBox({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })} style={{ backgroundColor: HERO.bg, overflow: "hidden", minHeight: wide ? Math.min(vw >= 1100 ? 860 : 680, vh - 90) : Math.max(460, vh - 170), justifyContent: "center", paddingTop: wide ? 72 : 56, paddingBottom: wide ? 80 : 64, paddingHorizontal: wide ? 40 : 24, alignItems: "center" }}>
+      {box.width ? <HeroVideo id={INSTITUTE.introVideoId} width={box.width} height={box.height} /> : null}
+      {/* A wash over the video so the words stay easy to read; light in the light theme. */}
+      <LinearGradient
+        pointerEvents="none"
+        colors={light ? ["rgba(233,237,239,0.72)", "rgba(233,237,239,0.80)", "rgba(233,237,239,0.96)"] : ["rgba(17,21,24,0.62)", "rgba(17,21,24,0.72)", "rgba(17,21,24,0.94)"]}
+        locations={[0, 0.55, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       <Plane rate={0.18} fade={[0.12, 0.55]} range={range} style={{ width: "100%", maxWidth: 870, alignItems: "center" }}>
         <Animated.View entering={FadeInDown.duration(600).delay(60)}>
           <Pressable accessibilityRole="link" onPress={() => router.navigate("/roadmap")} style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -70,6 +80,18 @@ export function LandingHero() {
                 <Feather name="arrow-up-right" size={18} color={hovered ? HERO.text : HERO.buttonText} />
               </>
             ); }) as unknown as React.ReactNode}
+          </Pressable>
+        </Animated.View>
+        <Animated.View entering={FadeInDown.duration(700).delay(540)} style={{ marginTop: 18 }}>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel="Watch our introduction with sound on YouTube"
+            hitSlop={10}
+            onPress={() => void Linking.openURL(`https://www.youtube.com/watch?v=${INSTITUTE.introVideoId}`)}
+            style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 }}
+          >
+            <Feather name="volume-2" size={14} color={HERO.eyebrow} />
+            <Text style={{ fontFamily: fonts.mono, fontSize: wide ? 10 : 9, letterSpacing: 1.6, color: HERO.eyebrow }}>WATCH WITH SOUND</Text>
           </Pressable>
         </Animated.View>
       </Plane>
