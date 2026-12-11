@@ -1,8 +1,10 @@
 import { Redirect, router } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useColors, useScheme } from "@/components/theme";
 import { Avatar, Button, Chip, Gap, ListGroup, ListRow, Screen, Section, Segmented, Txt } from "@/components/ui";
+import { AccountSheet, type AccountEdit } from "@/features/account-edit";
 import { confirmSignOut } from "@/features/space-header";
 import { INSTITUTE } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
@@ -17,6 +19,7 @@ function Profile() {
   const c = useColors();
   const { user, signOut } = useAuth();
   const { mode, setMode } = useScheme();
+  const [edit, setEdit] = useState<AccountEdit>(null);
   if (!user) return null;
   const roleLabel = user.role === "teacher" ? "Teacher" : user.role === "admin" ? "Administrator" : "Learner";
   return (
@@ -35,6 +38,12 @@ function Profile() {
             {user.role !== "admin" ? <ListRow first icon="message-circle" title="Inbox" subtitle="Conversations with your teachers and learners" onPress={() => router.navigate("/inbox")} /> : null}
             <ListRow first={user.role === "admin"} icon={user.role === "teacher" ? "edit-3" : "book-open"} title={user.role === "teacher" ? "Your classes" : user.role === "admin" ? "Course catalogue" : "My courses"} onPress={() => router.navigate("/courses")} />
             {user.role === "teacher" ? <ListRow icon="user-check" iconColor={c.info} title="Private lessons" onPress={() => router.push("/teacher/private")} /> : null}
+          </ListGroup>
+        </Section>
+        <Section title="Account">
+          <ListGroup>
+            <ListRow first icon="user" title="Your name" subtitle={user.fullName} onPress={() => setEdit("name")} />
+            <ListRow icon="lock" title="Password" subtitle="Change your password" onPress={() => setEdit("password")} />
           </ListGroup>
         </Section>
         <Section title="Appearance">
@@ -60,6 +69,7 @@ function Profile() {
         <Button label="Sign out" kind="danger" icon="log-out" onPress={() => confirmSignOut(signOut)} />
         <Txt variant="caption" faint center>Al-Raajih Institute · London</Txt>
       </View>
+      <AccountSheet key={edit ?? "closed"} edit={edit} onClose={() => setEdit(null)} />
     </Screen>
   );
 }

@@ -29,6 +29,7 @@ import type {
   AdminCourseAccessInput,
   AdminPrivateTeacherAssignment,
   AdminPrivateTeacherAssignmentInput,
+  AdminProfileUpdate,
   AdminStudentInput,
   AdminTeacherAssignments,
   AdminTeacherAssignmentsInput,
@@ -73,6 +74,7 @@ import type {
   LiveSession,
   LiveSessionInput,
   OneTimeTokenInput,
+  PasswordChangeInput,
   PasswordResetInput,
   PortalAccess,
   PrivateConversation,
@@ -81,6 +83,7 @@ import type {
   PrivateLessonHome,
   PrivateLessonInput,
   PrivateLessonStudent,
+  ProfileUpdate,
   SignUpInput,
   TeacherInvitationInput,
   TeacherInvitationReceipt,
@@ -190,6 +193,77 @@ export function useGetCurrentUser<TData = Awaited<ReturnType<typeof getCurrentUs
 
 
 
+
+export const getUpdateCurrentUserUrl = () => {
+
+
+
+
+  return `/api/auth/me`
+}
+
+/**
+ * @summary Change the signed-in user's own name
+ */
+export const updateCurrentUser = async (profileUpdate: ProfileUpdate, options?: RequestInit): Promise<CourseUser> => {
+
+  return customFetch<CourseUser>(getUpdateCurrentUserUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(profileUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateCurrentUserMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCurrentUser>>, TError,{data: BodyType<ProfileUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCurrentUser>>, TError,{data: BodyType<ProfileUpdate>}, TContext> => {
+
+const mutationKey = ['updateCurrentUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCurrentUser>>, {data: BodyType<ProfileUpdate>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateCurrentUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCurrentUserMutationResult = NonNullable<Awaited<ReturnType<typeof updateCurrentUser>>>
+    export type UpdateCurrentUserMutationBody = BodyType<ProfileUpdate>
+    export type UpdateCurrentUserMutationError = ErrorType<void>
+
+    /**
+ * @summary Change the signed-in user's own name
+ */
+export const useUpdateCurrentUser = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCurrentUser>>, TError,{data: BodyType<ProfileUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCurrentUser>>,
+        TError,
+        {data: BodyType<ProfileUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateCurrentUserMutationOptions(options));
+    }
 
 export const getGetAccountInvitationUrl = (params: GetAccountInvitationParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -770,6 +844,77 @@ export const useResetPassword = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getResetPasswordMutationOptions(options));
+    }
+
+export const getChangePasswordUrl = () => {
+
+
+
+
+  return `/api/auth/change-password`
+}
+
+/**
+ * @summary Change the signed-in user's own password
+ */
+export const changePassword = async (passwordChangeInput: PasswordChangeInput, options?: RequestInit): Promise<AuthNotice> => {
+
+  return customFetch<AuthNotice>(getChangePasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(passwordChangeInput)
+  }
+);}
+
+
+
+
+
+export const getChangePasswordMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<PasswordChangeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<PasswordChangeInput>}, TContext> => {
+
+const mutationKey = ['changePassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changePassword>>, {data: BodyType<PasswordChangeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  changePassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof changePassword>>>
+    export type ChangePasswordMutationBody = BodyType<PasswordChangeInput>
+    export type ChangePasswordMutationError = ErrorType<void>
+
+    /**
+ * @summary Change the signed-in user's own password
+ */
+export const useChangePassword = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<PasswordChangeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof changePassword>>,
+        TError,
+        {data: BodyType<PasswordChangeInput>},
+        TContext
+      > => {
+      return useMutation(getChangePasswordMutationOptions(options));
     }
 
 export const getGetPortalAccessUrl = () => {
@@ -1653,6 +1798,78 @@ export const useDeleteAdminAssignment = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteAdminAssignmentMutationOptions(options));
+    }
+
+export const getUpdateAdminUserProfileUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/users/${id}/profile`
+}
+
+/**
+ * @summary Change an account's name or set a new password
+ */
+export const updateAdminUserProfile = async (id: string,
+    adminProfileUpdate: AdminProfileUpdate, options?: RequestInit): Promise<AdminUser> => {
+
+  return customFetch<AdminUser>(getUpdateAdminUserProfileUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adminProfileUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminUserProfileMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUserProfile>>, TError,{id: string;data: BodyType<AdminProfileUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminUserProfile>>, TError,{id: string;data: BodyType<AdminProfileUpdate>}, TContext> => {
+
+const mutationKey = ['updateAdminUserProfile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminUserProfile>>, {id: string;data: BodyType<AdminProfileUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminUserProfile(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminUserProfileMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminUserProfile>>>
+    export type UpdateAdminUserProfileMutationBody = BodyType<AdminProfileUpdate>
+    export type UpdateAdminUserProfileMutationError = ErrorType<void>
+
+    /**
+ * @summary Change an account's name or set a new password
+ */
+export const useUpdateAdminUserProfile = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUserProfile>>, TError,{id: string;data: BodyType<AdminProfileUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminUserProfile>>,
+        TError,
+        {id: string;data: BodyType<AdminProfileUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminUserProfileMutationOptions(options));
     }
 
 export const getUpdateAdminUserCourseAccessUrl = (id: string,) => {

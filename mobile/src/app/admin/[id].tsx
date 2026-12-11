@@ -19,6 +19,7 @@ import {
 } from "@workspace/api-client-react";
 import { router } from "expo-router";
 import { useColors } from "@/components/theme";
+import { AdminProfileEditor } from "@/features/account-edit";
 import { Avatar, Button, Card, CheckRow, Chip, EmptyState, Field, Gap, Loading, Notice, OptionList, Screen, Segmented, TopBar, Txt } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { COURSE_TITLES } from "@/lib/content";
@@ -131,6 +132,17 @@ export default function AdminUserScreen() {
         <Notice>This is your own account or an address on the server’s admin list, so it can’t be changed or removed here.</Notice>
       ) : (
         <View style={{ gap: space.lg }}>
+          <Section title="Name & password" copy="Fix their name, or give them a new password if they’ve forgotten it.">
+            <AdminProfileEditor
+              key={user.id}
+              user={user}
+              onSaved={async (message) => {
+                setError("");
+                await queryClient.invalidateQueries({ queryKey: usersKey });
+                setSaved(message);
+              }}
+            />
+          </Section>
           <Section title="Role" copy="Students learn. Teachers run lessons, live classes and resources for their courses. Admins get this dashboard and full control.">
             <Segmented
               scroll={false}

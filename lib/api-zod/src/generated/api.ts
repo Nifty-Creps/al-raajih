@@ -27,6 +27,32 @@ export const GetCurrentUserResponse = zod.object({
 
 
 /**
+ * @summary Change the signed-in user's own name
+ */
+export const updateCurrentUserBodyFullNameMax = 120;
+
+
+
+export const UpdateCurrentUserBody = zod.object({
+  "fullName": zod.string().min(1).max(updateCurrentUserBodyFullNameMax)
+})
+
+export const updateCurrentUserResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+export const updateCurrentUserResponseEmailMax = 254;
+
+
+export const updateCurrentUserResponseEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+
+
+export const UpdateCurrentUserResponse = zod.object({
+  "id": zod.string().regex(updateCurrentUserResponseIdRegExp),
+  "email": zod.string().max(updateCurrentUserResponseEmailMax).regex(updateCurrentUserResponseEmailRegExp),
+  "fullName": zod.string(),
+  "role": zod.enum(['student', 'teacher', 'admin'])
+})
+
+
+/**
  * @summary Check an account invitation link
  */
 export const getAccountInvitationQueryTokenMin = 32;
@@ -198,6 +224,26 @@ export const ResetPasswordBody = zod.object({
 })
 
 export const ResetPasswordResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Change the signed-in user's own password
+ */
+export const changePasswordBodyCurrentPasswordMax = 128;
+
+export const changePasswordBodyNewPasswordMin = 8;
+export const changePasswordBodyNewPasswordMax = 128;
+
+
+
+export const ChangePasswordBody = zod.object({
+  "currentPassword": zod.string().min(1).max(changePasswordBodyCurrentPasswordMax),
+  "newPassword": zod.string().min(changePasswordBodyNewPasswordMin).max(changePasswordBodyNewPasswordMax)
+})
+
+export const ChangePasswordResponse = zod.object({
   "message": zod.string()
 })
 
@@ -462,6 +508,60 @@ export const DeleteAdminAssignmentBody = zod.object({
 
 export const DeleteAdminAssignmentResponse = zod.object({
   "message": zod.string()
+})
+
+
+/**
+ * @summary Change an account's name or set a new password
+ */
+export const updateAdminUserProfilePathIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+
+
+export const UpdateAdminUserProfileParams = zod.object({
+  "id": zod.coerce.string().regex(updateAdminUserProfilePathIdRegExp)
+})
+
+export const updateAdminUserProfileBodyFullNameMax = 120;
+
+export const updateAdminUserProfileBodyPasswordMin = 6;
+export const updateAdminUserProfileBodyPasswordMax = 128;
+
+
+
+export const UpdateAdminUserProfileBody = zod.object({
+  "fullName": zod.string().min(1).max(updateAdminUserProfileBodyFullNameMax).optional(),
+  "password": zod.string().min(updateAdminUserProfileBodyPasswordMin).max(updateAdminUserProfileBodyPasswordMax).optional()
+})
+
+export const updateAdminUserProfileResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+export const updateAdminUserProfileResponseEmailMax = 254;
+
+
+export const updateAdminUserProfileResponseEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+export const updateAdminUserProfileResponseTeacherAssignmentsItemTeacherIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+export const updateAdminUserProfileResponsePrivateTeacherOneTeacherIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+
+
+export const UpdateAdminUserProfileResponse = zod.object({
+  "isProtected": zod.boolean().describe('True for the signed-in admin and for addresses on the server\'s admin list; these can\'t be changed or removed from the dashboard.'),
+  "id": zod.string().regex(updateAdminUserProfileResponseIdRegExp),
+  "email": zod.string().max(updateAdminUserProfileResponseEmailMax).regex(updateAdminUserProfileResponseEmailRegExp),
+  "fullName": zod.string(),
+  "role": zod.enum(['student', 'teacher', 'admin']),
+  "emailVerifiedAt": zod.coerce.date().nullable(),
+  "deactivatedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
+  "teachingCourseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
+  "teacherAssignments": zod.array(zod.object({
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "teacherId": zod.string().regex(updateAdminUserProfileResponseTeacherAssignmentsItemTeacherIdRegExp),
+  "teacherName": zod.string()
+})),
+  "privateTeacher": zod.union([zod.object({
+  "teacherId": zod.string().regex(updateAdminUserProfileResponsePrivateTeacherOneTeacherIdRegExp),
+  "teacherName": zod.string()
+}),zod.null()])
 })
 
 

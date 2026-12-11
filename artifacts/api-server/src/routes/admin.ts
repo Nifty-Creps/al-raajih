@@ -14,6 +14,9 @@ import {
   DeleteAdminUserResponse,
   ListAdminUsersResponse,
   UpdateAdminUserBody,
+  UpdateAdminUserProfileBody,
+  UpdateAdminUserProfileParams,
+  UpdateAdminUserProfileResponse,
   UpdateAdminUserParams,
   UpdateAdminUserResponse,
   UpdateAdminUserCourseAccessBody,
@@ -44,7 +47,8 @@ import { and, asc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { authRateLimit } from "../middlewares/authRateLimit";
 import { getAuthenticatedUser, hashOpaqueToken, isAdminEmail, isEmailVerificationBypassed, makeOpaqueToken, normalizeEmail } from "../lib/auth";
 import { escapeHtml, getAppOrigin, sendCourseEmail } from "../lib/course-email";
-import { createIdentity, deleteIdentity, IdentityExistsError } from "../lib/identity";
+import { createIdentity, deleteIdentity, IdentityExistsError, migrateLegacyIdentity, setIdentityPassword } from "../lib/identity";
+import { supabaseAdmin } from "../lib/supabase";
 import { COURSE_CATALOG, isCourseId } from "../lib/course-catalog";
 import { getAssignedCourseIds, hasCourseAccess } from "../lib/course-access";
 import type { CourseId } from "@workspace/api-zod";
@@ -586,6 +590,59 @@ router.patch("/admin/users/:id", async (request, response): Promise<void> => {
     result.user.role === "teacher" ? await getAssignedCourseIds(result.user, "teacher") : [],
     teacherAssignments,
     privateTeacher,
+  )));
+});
+
+/** Change anyone's display name, or set them a new password (no email needed). */
+router.patch("/admin/users/:id/profile", async (request, response): Promise<void> => {
+  const parsedParams = UpdateAdminUserProfileParams.safeParse(request.params);
+  if (!parsedParams.success) {
+    response.status(400).json({ error: "Invalid account ID." });
+    return;
+  }
+  const parsedBody = UpdateAdminUserProfileBody.safeParse(request.body);
+  const fullName = parsedBody.success ? parsedBody.data.fullName?.trim() : undefined;
+  const password = parsedBody.success ? parsedBody.data.password : undefined;
+  if (!parsedBody.success || (fullName === undefined && password === undefined) || fullName === "") {
+    response.status(400).json({ error: "Enter a name, or a new password of at least 6 characters." });
+    return;
+  }
+  const actorId = response.locals.adminId as string;
+  const [current] = await db.select().from(authUsersTable).where(eq(authUsersTable.id, parsedParams.data.id)).limit(1);
+  if (!current) {
+    response.status(404).json({ error: "Account not found." });
+    return;
+  }
+  if (isProtectedAccount(current, actorId)) {
+    response.status(409).json({ error: "Your own account and addresses on the server’s admin list are changed from their own Profile." });
+    return;
+  }
+
+  try {
+    if (password !== undefined) {
+      if (current.passwordHash) await migrateLegacyIdentity(current, password);
+      else await setIdentityPassword(current.id, password);
+    }
+    if (fullName !== undefined) {
+      await supabaseAdmin().auth.admin.updateUserById(current.id, { user_metadata: { full_name: fullName } }).catch(() => undefined);
+    }
+  } catch (error) {
+    request.log.warn({ err: error }, "Admin profile update failed");
+    response.status(503).json({ error: "That change couldn’t be saved right now. Please try again." });
+    return;
+  }
+
+  const [updated] = fullName !== undefined
+    ? await db.update(authUsersTable).set({ fullName }).where(eq(authUsersTable.id, current.id)).returning()
+    : await db.select().from(authUsersTable).where(eq(authUsersTable.id, current.id)).limit(1);
+  const user = updated ?? current;
+  response.json(UpdateAdminUserProfileResponse.parse(adminUserOutput(
+    actorId,
+    user,
+    user.role === "student" ? await getAssignedCourseIds(user, "student") : [],
+    user.role === "teacher" ? await getAssignedCourseIds(user, "teacher") : [],
+    user.role === "student" ? await getStudentTeacherAssignments(user.id) : [],
+    user.role === "student" ? await getPrivateTeacherAssignment(user.id) : null,
   )));
 });
 

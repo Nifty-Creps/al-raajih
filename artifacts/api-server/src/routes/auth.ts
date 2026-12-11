@@ -3,7 +3,11 @@ import { and, eq, gt } from "drizzle-orm";
 import {
   GetAccountInvitationQueryParams,
   GetAccountInvitationResponse,
+  ChangePasswordBody,
+  ChangePasswordResponse,
   GetCurrentUserResponse,
+  UpdateCurrentUserBody,
+  UpdateCurrentUserResponse,
   RequestPasswordResetBody,
   RequestPasswordResetResponse,
   ResetPasswordBody,
@@ -136,6 +140,55 @@ router.get("/auth/me", async (request, response): Promise<void> => {
     return;
   }
   response.json(GetCurrentUserResponse.parse(user));
+});
+
+router.patch("/auth/me", async (request, response): Promise<void> => {
+  response.setHeader("Cache-Control", "no-store");
+  const user = await getAuthenticatedUser(request);
+  if (!user) {
+    response.status(401).json({ error: "Sign in to access the course." });
+    return;
+  }
+  const parsed = UpdateCurrentUserBody.safeParse(request.body);
+  const fullName = parsed.success ? parsed.data.fullName.trim() : "";
+  if (!fullName) {
+    response.status(400).json({ error: "Enter your name." });
+    return;
+  }
+  await db.update(authUsersTable).set({ fullName }).where(eq(authUsersTable.id, user.id));
+  await supabaseAdmin().auth.admin.updateUserById(user.id, { user_metadata: { full_name: fullName } }).catch(() => undefined);
+  response.json(UpdateCurrentUserResponse.parse({ ...user, fullName }));
+});
+
+router.post("/auth/change-password", authRateLimit, async (request, response): Promise<void> => {
+  const sessionUser = await getAuthenticatedUser(request);
+  if (!sessionUser) {
+    response.status(401).json({ error: "Sign in to access the course." });
+    return;
+  }
+  const parsed = ChangePasswordBody.safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({ error: "Your new password needs at least 8 characters." });
+    return;
+  }
+  const [user] = await db.select().from(authUsersTable).where(eq(authUsersTable.id, sessionUser.id)).limit(1);
+  if (!user) {
+    response.status(401).json({ error: "Sign in to access the course." });
+    return;
+  }
+  try {
+    const check = await checkPassword(user, parsed.data.currentPassword);
+    if (check === "invalid") {
+      response.status(400).json({ error: "Your current password isn’t right." });
+      return;
+    }
+    await setIdentityPassword(user.id, parsed.data.newPassword);
+  } catch (error) {
+    request.log.warn({ err: error }, "Password change failed");
+    response.status(503).json({ error: "Your password couldn’t be changed right now. Please try again." });
+    return;
+  }
+  response.json(ChangePasswordResponse.parse({ message: "Your password has been changed." }));
 });
 
 router.get("/auth/invitation", async (request, response): Promise<void> => {

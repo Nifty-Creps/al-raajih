@@ -28,6 +28,26 @@ paths:
                 $ref: "#/components/schemas/CourseUser"
         "401":
           description: Sign in to access the course
+    patch:
+      operationId: updateCurrentUser
+      summary: Change the signed-in user's own name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseUser"
+        "400":
+          description: Invalid name
+        "401":
+          description: Sign in to access the course
   /auth/invitation:
     get:
       operationId: getAccountInvitation
@@ -194,6 +214,27 @@ paths:
           description: Reset link is invalid or expired
         "429":
           description: Too many reset attempts
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      summary: Change the signed-in user's own password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordChangeInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthNotice"
+        "400":
+          description: Current password is wrong or the new one is invalid
+        "401":
+          description: Sign in to access the course
   /portal:
     get:
       operationId: getPortalAccess
@@ -457,6 +498,39 @@ paths:
           description: Sign in to access the course
         "403":
           description: Administrator access required
+  /admin/users/{id}/profile:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+    patch:
+      operationId: updateAdminUserProfile
+      tags: [admin]
+      summary: Change an account's name or set a new password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminProfileUpdate"
+      responses:
+        "200":
+          description: Updated course account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "400":
+          description: Invalid update
+        "401":
+          description: Sign in to access the course
+        "403":
+          description: Administrator access required
+        "404":
+          description: Account not found
   /admin/users/{id}/course-access:
     parameters:
       - name: id
@@ -1533,6 +1607,40 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminStudentTeacherAssignmentInput"
+    ProfileUpdate:
+      type: object
+      required: [fullName]
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 120
+      additionalProperties: false
+    PasswordChangeInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+          maxLength: 128
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 128
+      additionalProperties: false
+    AdminProfileUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        password:
+          type: string
+          minLength: 6
+          maxLength: 128
+      additionalProperties: false
     AdminUserUpdate:
       type: object
       properties:

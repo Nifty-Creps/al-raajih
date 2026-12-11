@@ -103,6 +103,40 @@ export interface AdminTeacherAssignments {
   assignments: AdminStudentTeacherAssignmentInput[];
 }
 
+export interface ProfileUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  fullName: string;
+}
+
+export interface PasswordChangeInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  currentPassword: string;
+  /**
+     * @minLength 8
+     * @maxLength 128
+     */
+  newPassword: string;
+}
+
+export interface AdminProfileUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  fullName?: string;
+  /**
+     * @minLength 6
+     * @maxLength 128
+     */
+  password?: string;
+}
+
 export type AdminUserUpdateRole = typeof AdminUserUpdateRole[keyof typeof AdminUserUpdateRole];
 
 
