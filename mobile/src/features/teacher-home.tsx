@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { VerseCard } from "@/features/verse";
+import { WidgetHint } from "@/features/widget-hint";
 import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -244,6 +245,8 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
 
       <Gap size={space.xl} />
       <VerseCard compact />
+      <Gap size={space.xl} />
+      <WidgetHint />
 
       {inviting ? <InviteSheet onClose={() => setInviting(false)} /> : null}
       {picking ? <CoursePicker courses={list} action={picking} onClose={() => setPicking(null)} /> : null}
