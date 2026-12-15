@@ -27,6 +27,7 @@ import { PrivateMessages } from "./messages";
 import { HomeGreeting } from "./space-header";
 import { HifzTodayCard } from "./hifz";
 import { useInboxSummary } from "./inbox";
+import { WidgetHint } from "./widget-hint";
 
 const { width } = Dimensions.get("window");
 
@@ -238,6 +239,7 @@ export function StudentHome() {
             <Animated.View entering={FadeInDown.duration(450).delay(240)}>
               <VerseCard />
             </Animated.View>
+            <WidgetHint />
           </View>
         ) : privateHome.isLoading ? (
           <Skeleton height={200} />
@@ -251,6 +253,7 @@ export function StudentHome() {
             <Section style={{ gap: space.lg }} title="Messages">
               <PrivateMessages canChoose={false} />
             </Section>
+            <WidgetHint />
           </View>
         ) : (
           <EmptyState
