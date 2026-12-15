@@ -26,6 +26,7 @@ import { AuthProvider, useAuth } from "@/providers/auth";
 import { SchemeProvider, useColors } from "@/components/theme";
 import { Ambient } from "@/components/ui";
 import { APP_MAX_WIDTH, computeFrame, FrameContext } from "@/features/frame";
+import { WidgetSync } from "@/features/widget-sync";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -44,6 +45,7 @@ function Gate({ fontsReady }: { fontsReady: boolean }) {
   if (!ready) return null;
   return (
     <FrameContext.Provider value={frame}>
+    <WidgetSync />
     {frame.framed ? <Ambient /> : null}
     <View
       style={[

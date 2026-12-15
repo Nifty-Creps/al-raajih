@@ -41,7 +41,35 @@
       "expo-sharing",
       "@react-native-community/datetimepicker",
       "expo-font",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.alraajih.institute",
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "NextClass",
+              "displayName": "Next class",
+              "description": "When your next class is, with a one-tap Join.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 250,
+                "minHeight": 110
+              }
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,
