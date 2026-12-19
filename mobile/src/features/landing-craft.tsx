@@ -10,7 +10,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withRepeat, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
@@ -336,6 +336,9 @@ const courseLine: Record<string, string> = {
   "bayna-yadayk": "Arabic language · Book 1",
 };
 
+/** A calm, slightly soft spring for the rail settling on a card. */
+const SETTLE = { damping: 26, stiffness: 170, mass: 0.9, overshootClamping: true } as const;
+
 /** The three courses on a rail that travels sideways under vertical scroll. */
 export function CoursePan() {
   const p = useSite();
@@ -372,12 +375,16 @@ function CourseStage({ progress, still, vw, ww, gutter, p }: { progress: SharedV
       nudge.value = Math.min(travel - base.value, Math.max(-base.value, start.value - e.translationX));
     })
     .onEnd((e) => {
-      const target = Math.min(travel - base.value, Math.max(-base.value, nudge.value - e.velocityX * 0.25));
-      nudge.value = withTiming(target, { duration: 420, easing: Easing.out(Easing.cubic) });
+      // Carry the flick a little, then settle so a whole card lines up.
+      const pitch = card + gap;
+      const projected = offset.value - e.velocityX * 0.2;
+      const snapped = Math.min(travel, Math.max(0, Math.round(projected / pitch) * pitch));
+      nudge.value = withSpring(snapped - base.value, SETTLE);
     });
   const step = (dir: 1 | -1) => {
-    const target = Math.min(travel, Math.max(0, offset.value + dir * (card + gap))) - base.value;
-    nudge.value = withTiming(target, { duration: 520, easing: Easing.out(Easing.cubic) });
+    const pitch = card + gap;
+    const target = Math.min(travel, Math.max(0, (Math.round(offset.value / pitch) + dir) * pitch));
+    nudge.value = withSpring(target - base.value, SETTLE);
   };
   const railRef = useRef<React.ComponentRef<typeof View>>(null);
   useEffect(() => {
@@ -387,8 +394,14 @@ function CourseStage({ progress, still, vw, ww, gutter, p }: { progress: SharedV
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      nudge.value = Math.min(travel - base.value, Math.max(-base.value, nudge.value + e.deltaX));
+      // Ease toward the wheel's target instead of jumping with each event.
+      wheelTo = Math.min(travel - base.value, Math.max(-base.value, (wheelTo ?? nudge.value) + e.deltaX));
+      nudge.value = withTiming(wheelTo, { duration: 180, easing: Easing.out(Easing.quad) });
+      if (wheelIdle) clearTimeout(wheelIdle);
+      wheelIdle = setTimeout(() => (wheelTo = null), 200);
     };
+    let wheelTo: number | null = null;
+    let wheelIdle: ReturnType<typeof setTimeout> | null = null;
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
   }, [still, travel, nudge, base]);
@@ -413,7 +426,7 @@ function CourseStage({ progress, still, vw, ww, gutter, p }: { progress: SharedV
     <View style={{ flex: 1, justifyContent: "center", gap: vw >= 700 ? 28 : 32 }}>
       {head}
       <GestureDetector gesture={pan}>
-        <View ref={railRef} collapsable={false}>
+        <View ref={railRef} collapsable={false} style={Platform.OS === "web" ? ({ cursor: "grab", touchAction: "pan-y", userSelect: "none" } as object) : undefined}>
           <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: side }, rail]}>{cards}</Animated.View>
         </View>
       </GestureDetector>
