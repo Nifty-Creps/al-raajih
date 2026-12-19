@@ -6,7 +6,8 @@ import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/components/theme";
 import { Button, Glass, Screen, Txt, success, tap, type IconName } from "@/components/ui";
-import { dailyNewFor, type HifzLevel, type HifzWhy, useHifz } from "@/features/hifz-store";
+import { dailyNewFor, type HifzLevel, type HifzRemind, type HifzWhy, useHifz } from "@/features/hifz-store";
+import { askNudgePermission } from "@/features/hifz-nudges";
 import { JUZ, juzMemorised, SURAHS } from "@/lib/quran";
 import { radius, space } from "@/theme";
 
@@ -36,11 +37,20 @@ const DAYS: Option<number>[] = [
   { value: 3, label: "Three days a week", icon: "calendar" },
 ];
 
+const REMIND: Option<HifzRemind>[] = [
+  { value: "fajr", label: "After Fajr", note: "Around 6:30 am", icon: "sunrise" },
+  { value: "morning", label: "Morning", note: "Around 8:30 am", icon: "sun" },
+  { value: "afternoon", label: "After Ẓuhr", note: "Around 1:30 pm", icon: "cloud" },
+  { value: "evening", label: "Evening", note: "Around 7:30 pm", icon: "moon" },
+  { value: "off", label: "No reminders", icon: "bell-off" },
+];
+
 const STEPS = [
   { kicker: "Your intention", title: "Why are you memorising the Qur’an?", options: WHY },
   { kicker: "Where you are", title: "How much do you know by heart?", options: LEVEL },
   { kicker: "Your time", title: "How long can you give each day?", options: MINUTES },
   { kicker: "Your rhythm", title: "How often will you sit with it?", options: DAYS },
+  { kicker: "A gentle nudge", title: "When should we remind you?", options: REMIND },
 ] as const;
 
 const WHY_LINE: Record<HifzWhy, string> = {
@@ -83,10 +93,10 @@ export default function HifzStart() {
   const insets = useSafeAreaInsets();
   const h = useHifz();
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<{ why?: HifzWhy; level?: HifzLevel; minutes?: number; days?: number }>(
-    h.profile ? { why: h.profile.why, level: h.profile.level, minutes: h.profile.minutes, days: h.profile.days } : {},
+  const [answers, setAnswers] = useState<{ why?: HifzWhy; level?: HifzLevel; minutes?: number; days?: number; remind?: HifzRemind }>(
+    h.profile ? { why: h.profile.why, level: h.profile.level, minutes: h.profile.minutes, days: h.profile.days, remind: h.profile.remind } : {},
   );
-  const keys = ["why", "level", "minutes", "days"] as const;
+  const keys = ["why", "level", "minutes", "days", "remind"] as const;
   const planStep = step === STEPS.length;
 
   const plan = useMemo(() => {
@@ -114,8 +124,10 @@ export default function HifzStart() {
   const back = () => (step ? setStep(step - 1) : router.back());
   const finish = () => {
     if (!answers.why || !answers.level || !answers.minutes || !answers.days) return;
-    h.completeOnboarding({ why: answers.why, level: answers.level, minutes: answers.minutes, days: answers.days });
+    const remind = answers.remind ?? "evening";
+    h.completeOnboarding({ why: answers.why, level: answers.level, minutes: answers.minutes, days: answers.days, remind });
     success();
+    if (remind !== "off") void askNudgePermission();
     router.replace("/hifz");
   };
 
@@ -175,6 +187,7 @@ export default function HifzStart() {
             <Glass style={{ borderRadius: radius.xl, padding: space.lg, gap: 4 }}>
               <Txt variant="caption" faint>At {plan.weekly} āyāt a week</Txt>
               <Txt variant="heading">{plan.goal} in {plan.eta}</Txt>
+              {answers.remind && answers.remind !== "off" ? <Txt variant="small" muted>A gentle reminder each day, {REMIND.find((r) => r.value === answers.remind)?.label.toLowerCase()}.</Txt> : null}
             </Glass>
           </Animated.View>
           <Animated.View entering={FadeInDown.duration(400).delay(220)} style={{ gap: space.md }}>

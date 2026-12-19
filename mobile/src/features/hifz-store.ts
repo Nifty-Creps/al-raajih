@@ -23,7 +23,8 @@ export type HifzState = {
 
 export type HifzWhy = "allah" | "salah" | "hafiz" | "family";
 export type HifzLevel = "new" | "short" | "amma" | "more";
-export type HifzProfile = { why: HifzWhy; level: HifzLevel; minutes: number; days: number; at: string };
+export type HifzRemind = "fajr" | "morning" | "afternoon" | "evening" | "off";
+export type HifzProfile = { why: HifzWhy; level: HifzLevel; minutes: number; days: number; remind?: HifzRemind; at: string };
 
 const DEFAULT: HifzState = { memorised: {}, current: 78, dailyNew: 5, log: {} };
 
@@ -153,6 +154,7 @@ export function useHifz() {
       set({ ...state, memorised: { ...state.memorised, [n]: Math.max(0, Math.min(max, count)) } });
     },
     markOffered: () => set({ ...state, offered: true }),
+    setRemind: (remind: HifzRemind) => state.profile && set({ ...state, profile: { ...state.profile, remind } }),
     /** Seed progress and pace from the onboarding answers. Existing progress is kept. */
     completeOnboarding: (answers: Omit<HifzProfile, "at">) => {
       const seed = answers.level === "short" ? SHORT : answers.level === "amma" || answers.level === "more" ? AMMA : [];

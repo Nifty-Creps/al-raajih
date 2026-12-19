@@ -6,6 +6,7 @@ import { useColors } from "@/components/theme";
 import { Button, Glass, Gap, Notice, ProgressBar, Screen, Section, Sheet, TopBar, Txt, tap } from "@/components/ui";
 import { HifzHero, JuzMap, MilestoneTrack, RevisionCalendar, TodayPlan } from "@/features/hifz";
 import { useHifz } from "@/features/hifz-store";
+import { askNudgePermission } from "@/features/hifz-nudges";
 import { PortionSheet } from "@/features/quran-reader";
 import { JUZ, SURAHS, type Surah } from "@/lib/quran";
 import { fonts, palette, radius, space } from "@/theme";
@@ -115,6 +116,20 @@ export default function HifzScreen() {
             </Pressable>
           ))}
         </View>
+        {h.profile ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm, paddingHorizontal: space.xs }}>
+            <Feather name="bell" size={13} color={c.faint} />
+            <Txt variant="caption" faint style={{ flex: 1 }}>Daily reminder</Txt>
+            {([["fajr", "Fajr"], ["evening", "Evening"], ["off", "Off"]] as const).map(([value, label]) => {
+              const on = (h.profile?.remind ?? "evening") === value || (value === "evening" && (h.profile?.remind === "morning" || h.profile?.remind === "afternoon"));
+              return (
+                <Pressable key={value} onPress={() => { tap(); h.setRemind(value); if (value !== "off") void askNudgePermission(); }} style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: "center", backgroundColor: on ? c.accentSoft : "transparent", borderWidth: 1, borderColor: on ? "rgba(173,191,202,0.45)" : c.line }}>
+                  <Txt variant="caption" color={on ? c.accent : c.muted}>{label}</Txt>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
       </Animated.View>
 
       <Section title="Revision days" style={{ marginTop: space.xl }}>

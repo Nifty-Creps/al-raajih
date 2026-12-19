@@ -29,6 +29,7 @@ import { HomeGreeting } from "./space-header";
 import { HifzTodayCard } from "./hifz";
 import { useHifz } from "./hifz-store";
 import { HomeworkCard, useOpenHomework } from "./homework";
+import { planNudges, useNudgeTaps } from "./hifz-nudges";
 import { CalendarGlance } from "./timetable";
 import { useInboxSummary } from "./inbox";
 import { WidgetHint } from "./widget-hint";
@@ -177,14 +178,17 @@ function QuickActions({ courseId }: { courseId: string }) {
 }
 
 /**
- * The study slot on Home adapts: homework from a teacher when there is some (an Arabic teacher,
- * say), otherwise the hifz plan for Qur'an learners. A Qur'an learner without a plan is taken
- * through the short onboarding once, the first time Home opens.
+ * The study slot on Home adapts (jef): Qur'an learners see their hifz journey, Arabic learners
+ * see homework from their teacher. 1-to-1 learners see homework when a teacher has set some,
+ * otherwise the hifz journey. A Qur'an learner without a plan is taken through the short
+ * onboarding once; daily hifz reminders are kept planned from here.
  */
-function StudySlot({ quran }: { quran: boolean }) {
+function StudySlot({ kind }: { kind: "quran" | "arabic" | "private" }) {
   const homework = useOpenHomework();
   const h = useHifz();
-  const offer = quran && h.ready && !h.profile && !h.offered && homework !== undefined && homework.length === 0;
+  const showHomework = kind === "arabic" || (kind === "private" && !!homework?.length);
+  const quran = !showHomework;
+  const offer = quran && h.ready && !h.profile && !h.offered && homework !== undefined;
   useEffect(() => {
     if (!offer) return;
     const t = setTimeout(() => {
@@ -194,8 +198,14 @@ function StudySlot({ quran }: { quran: boolean }) {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offer]);
-  if (homework?.length) return <HomeworkCard items={homework} />;
-  return quran ? <HifzTodayCard /> : null;
+  const doneToday = !!(h.today.sabaq && h.today.sabqi && h.today.manzil);
+  useEffect(() => {
+    if (!h.ready) return;
+    void planNudges({ remind: quran ? h.profile?.remind : "off", lesson: h.plan.sabaq, streak: h.streak, doneToday });
+  }, [h.ready, quran, h.profile?.remind, h.plan.sabaq, h.streak, doneToday]);
+  useNudgeTaps((url) => router.push(url as "/hifz"));
+  if (showHomework) return homework?.length ? <HomeworkCard items={homework} /> : null;
+  return <HifzTodayCard />;
 }
 
 function time(session: LiveSession) {
@@ -246,7 +256,7 @@ export function StudentHome() {
               </Animated.View>
             ) : null}
             <Animated.View entering={FadeInDown.duration(450).delay(90)}>
-              <StudySlot quran={list.some((course) => course.id !== "bayna-yadayk")} />
+              <StudySlot kind={list.some((course) => course.id !== "bayna-yadayk") ? "quran" : "arabic"} />
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(450).delay(140)}>
               <Section style={{ gap: space.lg }} title={list.length > 1 ? `Jump into ${primary.title}` : "Jump back in"}>
@@ -271,7 +281,7 @@ export function StudentHome() {
           <Skeleton height={200} />
         ) : isPrivate && privateHome.data ? (
           <View style={{ gap: 40 }}>
-            <StudySlot quran />
+            <StudySlot kind="private" />
             {/* The calendar replaces the separate sessions list, so lessons show once. */}
             <CalendarGlance />
             <VerseCard />
