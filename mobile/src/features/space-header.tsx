@@ -3,10 +3,8 @@ import { Alert, Platform, Pressable, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Avatar, Button, Headline, IconButton, Txt, tap } from "@/components/ui";
 import { useColors } from "@/components/theme";
-import { greeting, hijriToday } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
 import { space } from "@/theme";
-import { useInboxSummary } from "./inbox";
 
 export function confirmSignOut(signOut: () => Promise<void>) {
   if (Platform.OS === "web") return void signOut();
@@ -16,28 +14,19 @@ export function confirmSignOut(signOut: () => Promise<void>) {
   ]);
 }
 
-/** Top of every signed-in home: avatar, salaam, and an inbox shortcut with unread count. */
-export function HomeGreeting({ subtitle, inbox = true }: { subtitle?: string; inbox?: boolean }) {
+/** Top of every signed-in home: avatar, a short salaam and the first name. Nothing else. */
+export function HomeGreeting(_props: { subtitle?: string; inbox?: boolean }) {
   const { user } = useAuth();
-  const c = useColors();
-  const { unread } = useInboxSummary();
   const firstName = user?.fullName.split(/\s+/)[0] ?? "";
   return (
     <Animated.View entering={FadeIn.duration(400)} style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.lg }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Open your profile" onPress={() => { tap(); router.navigate("/portal"); }}>
-        <Avatar name={user?.fullName ?? ""} size={48} ring />
+      <Pressable accessibilityRole="button" accessibilityLabel="Open your settings" onPress={() => { tap(); router.navigate("/portal"); }}>
+        <Avatar name={user?.fullName ?? ""} size={44} ring />
       </Pressable>
       <View style={{ flex: 1 }}>
-        <Txt variant="caption" muted>{hijriToday() || greeting()} · السلام عليكم</Txt>
-        <Txt variant="title" numberOfLines={1}>{firstName ? `${firstName}` : "Welcome"}</Txt>
-        {subtitle ? <Txt variant="small" faint numberOfLines={1}>{subtitle}</Txt> : null}
+        <Txt variant="small" muted>As-salāmu ʿalaykum</Txt>
+        <Txt variant="title" numberOfLines={1}>{firstName || "Welcome"}</Txt>
       </View>
-      {inbox ? (
-        <View style={{ flexDirection: "row", gap: space.sm }}>
-          <IconButton name="calendar" label="Open timetable" onPress={() => router.push("/timetable")} color={c.text} />
-          <IconButton name="message-circle" label="Open inbox" badge={unread} onPress={() => router.navigate("/inbox")} color={c.text} />
-        </View>
-      ) : null}
     </Animated.View>
   );
 }

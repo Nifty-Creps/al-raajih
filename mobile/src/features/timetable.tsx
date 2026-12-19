@@ -175,7 +175,7 @@ export function WeekStrip({ weekStart, selected, onSelect, events }: { weekStart
 }
 
 /** One lesson on the day's timeline: time on the left, a coloured node on the rail, a glass card. */
-export function TimelineItem({ event, isTeacher, last, index }: { event: TimetableEvent; isTeacher: boolean; last: boolean; index: number }) {
+export function TimelineItem({ event, isTeacher, last, index, showJoin }: { event: TimetableEvent; isTeacher: boolean; last: boolean; index: number; showJoin?: boolean }) {
   const c = useColors();
   const end = new Date(event.start.getTime() + event.minutes * 60_000);
   const when = countdown(event.start.toISOString(), event.minutes);
@@ -204,7 +204,7 @@ export function TimelineItem({ event, isTeacher, last, index }: { event: Timetab
             </View>
             <Txt variant="heading" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>{event.title}</Txt>
             <Txt variant="small" muted numberOfLines={1}>{timeLabel(event.start)} – {timeLabel(end)} · {event.who}</Txt>
-            {live ? <JoinButtons compact url={event.meetingUrl} second={event.secondMeetingUrl} style={{ marginTop: space.sm }} /> : null}
+            {live || (showJoin && !past && event.meetingUrl) ? <JoinButtons compact kind={live ? "primary" : "secondary"} url={event.meetingUrl} second={event.secondMeetingUrl} style={{ marginTop: space.sm, alignSelf: "flex-start" }} /> : null}
           </Glass>
         </Tappable>
       </View>
@@ -256,7 +256,7 @@ export function CalendarGlance() {
         <WeekStrip weekStart={weekStart} selected={selected} onSelect={(d) => { tap(); setSelected(d); }} events={events} />
       </Glass>
       {isLoading ? null : dayEvents.length ? (
-        <View>{dayEvents.map((e, i) => <TimelineItem key={e.key} event={e} isTeacher={isTeacher} last={i === dayEvents.length - 1} index={i} />)}</View>
+        <View>{dayEvents.map((e, i) => <TimelineItem key={e.key} event={e} isTeacher={isTeacher} last={i === dayEvents.length - 1} index={i} showJoin />)}</View>
       ) : (
         <Txt variant="small" faint center>Nothing booked {isToday ? "today" : `on ${fmt({ weekday: "long" }, selected)}`}.</Txt>
       )}
