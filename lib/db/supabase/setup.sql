@@ -283,3 +283,18 @@ ALTER TABLE "public"."private_lessons" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."private_lesson_conversations" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."private_lesson_messages" ENABLE ROW LEVEL SECURITY;
 
+
+CREATE TABLE IF NOT EXISTS "homework" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"teacher_id" uuid NOT NULL REFERENCES "auth_users"("id") ON DELETE cascade,
+	"student_id" uuid NOT NULL REFERENCES "auth_users"("id") ON DELETE cascade,
+	"title" text NOT NULL,
+	"details" text DEFAULT '' NOT NULL,
+	"due_on" text DEFAULT '' NOT NULL,
+	"done" boolean DEFAULT false NOT NULL,
+	"done_at" timestamp with time zone,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+CREATE INDEX IF NOT EXISTS "homework_student_idx" ON "homework" USING btree ("student_id");
+CREATE INDEX IF NOT EXISTS "homework_teacher_idx" ON "homework" USING btree ("teacher_id");
+ALTER TABLE "public"."homework" ENABLE ROW LEVEL SECURITY;

@@ -27,6 +27,7 @@ import { accentFor, fonts, palette, radius, space } from "@/theme";
 import { ConversationList, useInbox } from "./inbox";
 import { HomeGreeting } from "./space-header";
 import { CalendarGlance } from "./timetable";
+import { TeacherHomework } from "./homework";
 
 type StudioTab = "lessons" | "live" | "resources" | "community" | "messages";
 type Action = { tab: StudioTab; action?: "new" };
@@ -224,6 +225,8 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
         </Section>
       </Animated.View>
       ) : null}
+
+      <TeacherHomework style={{ marginTop: 40 }} />
 
       {inbox.items.length ? (
         <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ marginTop: 40 }}>

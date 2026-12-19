@@ -15,12 +15,31 @@ export type HifzState = {
   current: number; // surah being memorised now
   dailyNew: number; // ayahs per sabaq
   log: Record<string, DayLog>; // yyyy-mm-dd -> parts done
+  /** Answers from the first-time onboarding; absent until the learner builds a plan. */
+  profile?: HifzProfile;
+  /** The onboarding has been shown once on Home (so it isn't pushed again). */
+  offered?: boolean;
 };
+
+export type HifzWhy = "allah" | "salah" | "hafiz" | "family";
+export type HifzLevel = "new" | "short" | "amma" | "more";
+export type HifzProfile = { why: HifzWhy; level: HifzLevel; minutes: number; days: number; at: string };
 
 const DEFAULT: HifzState = { memorised: {}, current: 78, dailyNew: 5, log: {} };
 
+/** Short sūrahs most learners already know: al-Fātiḥah and al-ʿAṣr to an-Nās. */
+const SHORT = [1, ...Array.from({ length: 12 }, (_, i) => 103 + i)];
+const AMMA = [1, ...Array.from({ length: 37 }, (_, i) => 78 + i)];
+
+/** Āyāt of new memorisation per sitting, from the time a learner can give and where they are. */
+export function dailyNewFor(minutes: number, level: HifzLevel) {
+  const base = minutes >= 45 ? 8 : minutes >= 30 ? 5 : minutes >= 20 ? 3 : 2;
+  return level === "new" ? Math.max(1, Math.round(base * 0.6)) : base;
+}
+
 let state: HifzState = DEFAULT;
 let loadedFor: string | null = null;
+let ready = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const storageKey = (uid: string) => `al-raajih.hifz.${uid}`;
@@ -28,12 +47,14 @@ const storageKey = (uid: string) => `al-raajih.hifz.${uid}`;
 async function load(uid: string) {
   if (loadedFor === uid) return;
   loadedFor = uid;
+  ready = false;
   try {
     const raw = await AsyncStorage.getItem(storageKey(uid));
-    state = raw ? { ...DEFAULT, ...(JSON.parse(raw) as HifzState) } : DEFAULT;
+    state = raw ? { ...DEFAULT, ...(JSON.parse(raw) as HifzState) } : { ...DEFAULT };
   } catch {
-    state = DEFAULT;
+    state = { ...DEFAULT };
   }
+  ready = true;
   emit();
 }
 
@@ -116,6 +137,7 @@ export function useHifz() {
 
   return {
     ...s,
+    ready: ready && loadedFor === uid,
     memorisedAyahs,
     percent,
     juzProgress,
@@ -129,6 +151,24 @@ export function useHifz() {
     setSurah: (n: number, count: number) => {
       const max = SURAHS[n - 1].ayahs;
       set({ ...state, memorised: { ...state.memorised, [n]: Math.max(0, Math.min(max, count)) } });
+    },
+    markOffered: () => set({ ...state, offered: true }),
+    /** Seed progress and pace from the onboarding answers. Existing progress is kept. */
+    completeOnboarding: (answers: Omit<HifzProfile, "at">) => {
+      const seed = answers.level === "short" ? SHORT : answers.level === "amma" || answers.level === "more" ? AMMA : [];
+      const memorised = { ...state.memorised };
+      for (const n of seed) memorised[n] = Math.max(memorised[n] ?? 0, SURAHS[n - 1].ayahs);
+      const current = Object.keys(state.memorised).length
+        ? state.current
+        : answers.level === "new" ? 114 : answers.level === "short" ? 102 : 67;
+      set({
+        ...state,
+        memorised,
+        current,
+        dailyNew: dailyNewFor(answers.minutes, answers.level),
+        profile: { ...answers, at: isoDay() },
+        offered: true,
+      });
     },
     setCurrent: (n: number) => set({ ...state, current: n }),
     setDailyNew: (n: number) => set({ ...state, dailyNew: Math.max(1, Math.min(30, n)) }),

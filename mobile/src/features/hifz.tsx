@@ -240,6 +240,21 @@ export function HifzTodayCard() {
   const c = useColors();
   const h = useHifz();
   const done = PARTS.filter((p) => h.today[p.part]).length;
+  if (h.ready && !h.profile) {
+    return (
+      <Tappable accessibilityLabel="Build your hifz plan" onPress={() => router.push("/hifz-start")} scaleTo={0.985}>
+        <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.xl, gap: space.md }}>
+          <Txt variant="kicker" accent>Hifz</Txt>
+          <Txt variant="title" style={{ fontSize: 22, lineHeight: 28 }}>Build your memorisation plan</Txt>
+          <Txt variant="small" muted>Four quick questions, then a daily plan made for you.</Txt>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: space.xs }}>
+            <Txt variant="caption" accent>Start · 30 seconds</Txt>
+            <Feather name="arrow-right" size={14} color={c.accent} />
+          </View>
+        </Glass>
+      </Tappable>
+    );
+  }
   return (
     <Tappable accessibilityLabel="Open hifz tracker" onPress={() => router.push("/hifz")} scaleTo={0.985}>
       <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.lg, flexDirection: "row", alignItems: "center", gap: space.lg }}>

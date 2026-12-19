@@ -61,6 +61,9 @@ import type {
   EmailInput,
   GetAccountInvitationParams,
   HealthStatus,
+  Homework,
+  HomeworkInput,
+  HomeworkStatusInput,
   LessonInput,
   LessonQuizAnswerInput,
   LessonQuizAnswerResult,
@@ -3391,6 +3394,374 @@ export const useDeleteTeacherPrivateLesson = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getDeleteTeacherPrivateLessonMutationOptions(options));
+    }
+
+export const getListHomeworkUrl = () => {
+
+
+
+
+  return `/api/homework`
+}
+
+/**
+ * @summary List homework for the signed-in student, or homework the signed-in teacher has set
+ */
+export const listHomework = async ( options?: RequestInit): Promise<Homework[]> => {
+
+  return customFetch<Homework[]>(getListHomeworkUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHomeworkQueryKey = () => {
+    return [
+    `/api/homework`
+    ] as const;
+    }
+
+
+export const getListHomeworkQueryOptions = <TData = Awaited<ReturnType<typeof listHomework>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHomework>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHomeworkQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHomework>>> = ({ signal }) => listHomework({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHomework>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHomeworkQueryResult = NonNullable<Awaited<ReturnType<typeof listHomework>>>
+export type ListHomeworkQueryError = ErrorType<void>
+
+
+/**
+ * @summary List homework for the signed-in student, or homework the signed-in teacher has set
+ */
+
+export function useListHomework<TData = Awaited<ReturnType<typeof listHomework>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHomework>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHomeworkQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateHomeworkStatusUrl = (id: number,) => {
+
+
+
+
+  return `/api/homework/${id}`
+}
+
+/**
+ * @summary Tick homework off (or back on) as the student it was set for
+ */
+export const updateHomeworkStatus = async (id: number,
+    homeworkStatusInput: HomeworkStatusInput, options?: RequestInit): Promise<Homework> => {
+
+  return customFetch<Homework>(getUpdateHomeworkStatusUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(homeworkStatusInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateHomeworkStatusMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateHomeworkStatus>>, TError,{id: number;data: BodyType<HomeworkStatusInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateHomeworkStatus>>, TError,{id: number;data: BodyType<HomeworkStatusInput>}, TContext> => {
+
+const mutationKey = ['updateHomeworkStatus'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateHomeworkStatus>>, {id: number;data: BodyType<HomeworkStatusInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateHomeworkStatus(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateHomeworkStatusMutationResult = NonNullable<Awaited<ReturnType<typeof updateHomeworkStatus>>>
+    export type UpdateHomeworkStatusMutationBody = BodyType<HomeworkStatusInput>
+    export type UpdateHomeworkStatusMutationError = ErrorType<void>
+
+    /**
+ * @summary Tick homework off (or back on) as the student it was set for
+ */
+export const useUpdateHomeworkStatus = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateHomeworkStatus>>, TError,{id: number;data: BodyType<HomeworkStatusInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateHomeworkStatus>>,
+        TError,
+        {id: number;data: BodyType<HomeworkStatusInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateHomeworkStatusMutationOptions(options));
+    }
+
+export const getListTeacherHomeworkStudentsUrl = () => {
+
+
+
+
+  return `/api/teacher/homework-students`
+}
+
+/**
+ * @summary List the learners the signed-in teacher can set homework for (1-to-1 and course)
+ */
+export const listTeacherHomeworkStudents = async ( options?: RequestInit): Promise<PrivateLessonStudent[]> => {
+
+  return customFetch<PrivateLessonStudent[]>(getListTeacherHomeworkStudentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTeacherHomeworkStudentsQueryKey = () => {
+    return [
+    `/api/teacher/homework-students`
+    ] as const;
+    }
+
+
+export const getListTeacherHomeworkStudentsQueryOptions = <TData = Awaited<ReturnType<typeof listTeacherHomeworkStudents>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTeacherHomeworkStudents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTeacherHomeworkStudentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeacherHomeworkStudents>>> = ({ signal }) => listTeacherHomeworkStudents({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTeacherHomeworkStudents>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListTeacherHomeworkStudentsQueryResult = NonNullable<Awaited<ReturnType<typeof listTeacherHomeworkStudents>>>
+export type ListTeacherHomeworkStudentsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the learners the signed-in teacher can set homework for (1-to-1 and course)
+ */
+
+export function useListTeacherHomeworkStudents<TData = Awaited<ReturnType<typeof listTeacherHomeworkStudents>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listTeacherHomeworkStudents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListTeacherHomeworkStudentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTeacherHomeworkUrl = () => {
+
+
+
+
+  return `/api/teacher/homework`
+}
+
+/**
+ * @summary Set homework for one of the teacher's learners
+ */
+export const createTeacherHomework = async (homeworkInput: HomeworkInput, options?: RequestInit): Promise<Homework> => {
+
+  return customFetch<Homework>(getCreateTeacherHomeworkUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(homeworkInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTeacherHomeworkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeacherHomework>>, TError,{data: BodyType<HomeworkInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTeacherHomework>>, TError,{data: BodyType<HomeworkInput>}, TContext> => {
+
+const mutationKey = ['createTeacherHomework'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTeacherHomework>>, {data: BodyType<HomeworkInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTeacherHomework(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTeacherHomeworkMutationResult = NonNullable<Awaited<ReturnType<typeof createTeacherHomework>>>
+    export type CreateTeacherHomeworkMutationBody = BodyType<HomeworkInput>
+    export type CreateTeacherHomeworkMutationError = ErrorType<void>
+
+    /**
+ * @summary Set homework for one of the teacher's learners
+ */
+export const useCreateTeacherHomework = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTeacherHomework>>, TError,{data: BodyType<HomeworkInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createTeacherHomework>>,
+        TError,
+        {data: BodyType<HomeworkInput>},
+        TContext
+      > => {
+      return useMutation(getCreateTeacherHomeworkMutationOptions(options));
+    }
+
+export const getDeleteTeacherHomeworkUrl = (id: number,) => {
+
+
+
+
+  return `/api/teacher/homework/${id}`
+}
+
+/**
+ * @summary Remove homework the teacher set
+ */
+export const deleteTeacherHomework = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteTeacherHomeworkUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteTeacherHomeworkMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTeacherHomework>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTeacherHomework>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteTeacherHomework'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTeacherHomework>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteTeacherHomework(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTeacherHomeworkMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTeacherHomework>>>
+
+    export type DeleteTeacherHomeworkMutationError = ErrorType<void>
+
+    /**
+ * @summary Remove homework the teacher set
+ */
+export const useDeleteTeacherHomework = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTeacherHomework>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTeacherHomework>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteTeacherHomeworkMutationOptions(options));
     }
 
 export const getListPrivateLessonMessageParticipantsUrl = () => {

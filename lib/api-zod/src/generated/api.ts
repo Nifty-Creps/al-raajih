@@ -1434,6 +1434,113 @@ export const DeleteTeacherPrivateLessonResponse = zod.void()
 
 
 /**
+ * @summary List homework for the signed-in student, or homework the signed-in teacher has set
+ */
+export const ListHomeworkResponseItem = zod.object({
+  "id": zod.number(),
+  "teacherId": zod.string(),
+  "teacherName": zod.string(),
+  "studentId": zod.string(),
+  "studentName": zod.string(),
+  "title": zod.string(),
+  "details": zod.string(),
+  "dueOn": zod.string().describe('yyyy-mm-dd, or empty for no due date'),
+  "done": zod.boolean(),
+  "doneAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})
+export const ListHomeworkResponse = zod.array(ListHomeworkResponseItem)
+
+
+/**
+ * @summary Tick homework off (or back on) as the student it was set for
+ */
+
+
+
+export const UpdateHomeworkStatusParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const UpdateHomeworkStatusBody = zod.object({
+  "done": zod.boolean()
+})
+
+export const UpdateHomeworkStatusResponse = zod.object({
+  "id": zod.number(),
+  "teacherId": zod.string(),
+  "teacherName": zod.string(),
+  "studentId": zod.string(),
+  "studentName": zod.string(),
+  "title": zod.string(),
+  "details": zod.string(),
+  "dueOn": zod.string().describe('yyyy-mm-dd, or empty for no due date'),
+  "done": zod.boolean(),
+  "doneAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List the learners the signed-in teacher can set homework for (1-to-1 and course)
+ */
+export const listTeacherHomeworkStudentsResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+
+
+export const ListTeacherHomeworkStudentsResponseItem = zod.object({
+  "id": zod.string().regex(listTeacherHomeworkStudentsResponseIdRegExp),
+  "fullName": zod.string()
+})
+export const ListTeacherHomeworkStudentsResponse = zod.array(ListTeacherHomeworkStudentsResponseItem)
+
+
+/**
+ * @summary Set homework for one of the teacher's learners
+ */
+export const createTeacherHomeworkBodyStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+export const createTeacherHomeworkBodyTitleMax = 200;
+
+export const createTeacherHomeworkBodyDetailsMax = 4000;
+
+export const createTeacherHomeworkBodyDueOnRegExp = new RegExp('^(\\d{4}-\\d{2}-\\d{2})?$');
+
+
+export const CreateTeacherHomeworkBody = zod.object({
+  "studentId": zod.string().regex(createTeacherHomeworkBodyStudentIdRegExp),
+  "title": zod.string().min(1).max(createTeacherHomeworkBodyTitleMax),
+  "details": zod.string().max(createTeacherHomeworkBodyDetailsMax).optional(),
+  "dueOn": zod.string().regex(createTeacherHomeworkBodyDueOnRegExp).optional()
+})
+
+export const CreateTeacherHomeworkResponse = zod.object({
+  "id": zod.number(),
+  "teacherId": zod.string(),
+  "teacherName": zod.string(),
+  "studentId": zod.string(),
+  "studentName": zod.string(),
+  "title": zod.string(),
+  "details": zod.string(),
+  "dueOn": zod.string().describe('yyyy-mm-dd, or empty for no due date'),
+  "done": zod.boolean(),
+  "doneAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Remove homework the teacher set
+ */
+
+
+
+export const DeleteTeacherHomeworkParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const DeleteTeacherHomeworkResponse = zod.void()
+
+
+/**
  * @summary List the teacher or students eligible for private-lesson messages
  */
 export const listPrivateLessonMessageParticipantsResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');

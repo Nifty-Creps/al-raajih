@@ -718,6 +718,40 @@ export interface PrivateLessonStudent {
   fullName: string;
 }
 
+export interface Homework {
+  id: number;
+  teacherId: string;
+  teacherName: string;
+  studentId: string;
+  studentName: string;
+  title: string;
+  details: string;
+  /** yyyy-mm-dd, or empty for no due date */
+  dueOn: string;
+  done: boolean;
+  /** @nullable */
+  doneAt: string | null;
+  createdAt: string;
+}
+
+export interface HomeworkInput {
+  /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
+  studentId: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 4000 */
+  details?: string;
+  /** @pattern ^(\d{4}-\d{2}-\d{2})?$ */
+  dueOn?: string;
+}
+
+export interface HomeworkStatusInput {
+  done: boolean;
+}
+
 export interface PrivateLessonInput {
   /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
   studentId: string;

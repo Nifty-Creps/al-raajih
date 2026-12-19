@@ -4,6 +4,7 @@ import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { useEffect } from "react";
 import { Dimensions, Linking, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import {
@@ -22,10 +23,12 @@ import { images } from "@/lib/content";
 import { countdown, formatSessionTime, meetingProviderName } from "@/lib/format";
 import { accentFor, palette, radius, space } from "@/theme";
 import { useCourseProgress } from "./course-progress";
-import { JoinButtons, SessionCard } from "./live";
+import { JoinButtons } from "./live";
 import { PrivateMessages } from "./messages";
 import { HomeGreeting } from "./space-header";
 import { HifzTodayCard } from "./hifz";
+import { useHifz } from "./hifz-store";
+import { HomeworkCard, useOpenHomework } from "./homework";
 import { CalendarGlance } from "./timetable";
 import { useInboxSummary } from "./inbox";
 import { WidgetHint } from "./widget-hint";
@@ -173,6 +176,28 @@ function QuickActions({ courseId }: { courseId: string }) {
   );
 }
 
+/**
+ * The study slot on Home adapts: homework from a teacher when there is some (an Arabic teacher,
+ * say), otherwise the hifz plan for Qur'an learners. A Qur'an learner without a plan is taken
+ * through the short onboarding once, the first time Home opens.
+ */
+function StudySlot({ quran }: { quran: boolean }) {
+  const homework = useOpenHomework();
+  const h = useHifz();
+  const offer = quran && h.ready && !h.profile && !h.offered && homework !== undefined && homework.length === 0;
+  useEffect(() => {
+    if (!offer) return;
+    const t = setTimeout(() => {
+      h.markOffered();
+      router.push("/hifz-start");
+    }, 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offer]);
+  if (homework?.length) return <HomeworkCard items={homework} />;
+  return quran ? <HifzTodayCard /> : null;
+}
+
 function time(session: LiveSession) {
   const w = formatSessionTime(session.startsAt, session.timeZone).weekday;
   return w.charAt(0) + w.slice(1).toLowerCase();
@@ -221,7 +246,7 @@ export function StudentHome() {
               </Animated.View>
             ) : null}
             <Animated.View entering={FadeInDown.duration(450).delay(90)}>
-              <HifzTodayCard />
+              <StudySlot quran={list.some((course) => course.id !== "bayna-yadayk")} />
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(450).delay(140)}>
               <Section style={{ gap: space.lg }} title={list.length > 1 ? `Jump into ${primary.title}` : "Jump back in"}>
@@ -246,7 +271,7 @@ export function StudentHome() {
           <Skeleton height={200} />
         ) : isPrivate && privateHome.data ? (
           <View style={{ gap: 40 }}>
-            <HifzTodayCard />
+            <StudySlot quran />
             {/* The calendar replaces the separate sessions list, so lessons show once. */}
             <CalendarGlance />
             <VerseCard />

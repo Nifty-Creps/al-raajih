@@ -991,6 +991,107 @@ paths:
           description: Sign in to remove private lessons
         "404":
           description: Private lesson not found
+  /homework:
+    get:
+      operationId: listHomework
+      summary: List homework for the signed-in student, or homework the signed-in teacher has set
+      responses:
+        "200":
+          description: Homework
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Homework"
+        "401":
+          description: Sign in to see homework
+  /homework/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: updateHomeworkStatus
+      summary: Tick homework off (or back on) as the student it was set for
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeworkStatusInput"
+      responses:
+        "200":
+          description: Homework updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Homework"
+        "401":
+          description: Sign in to update homework
+        "404":
+          description: Homework not found
+  /teacher/homework-students:
+    get:
+      operationId: listTeacherHomeworkStudents
+      summary: List the learners the signed-in teacher can set homework for (1-to-1 and course)
+      responses:
+        "200":
+          description: Learners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PrivateLessonStudent"
+        "401":
+          description: Sign in to set homework
+        "403":
+          description: Teacher access is required
+  /teacher/homework:
+    post:
+      operationId: createTeacherHomework
+      summary: Set homework for one of the teacher's learners
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeworkInput"
+      responses:
+        "201":
+          description: Homework set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Homework"
+        "400":
+          description: Invalid homework
+        "401":
+          description: Sign in to set homework
+        "403":
+          description: The learner is not assigned to this teacher
+  /teacher/homework/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    delete:
+      operationId: deleteTeacherHomework
+      summary: Remove homework the teacher set
+      responses:
+        "204":
+          description: Homework removed
+        "401":
+          description: Sign in to remove homework
+        "404":
+          description: Homework not found
   /private-lessons/participants:
     get:
       operationId: listPrivateLessonMessageParticipants
@@ -2322,6 +2423,58 @@ components:
           pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
         fullName:
           type: string
+    Homework:
+      type: object
+      required: [id, teacherId, teacherName, studentId, studentName, title, details, dueOn, done, doneAt, createdAt]
+      properties:
+        id:
+          type: integer
+        teacherId:
+          type: string
+        teacherName:
+          type: string
+        studentId:
+          type: string
+        studentName:
+          type: string
+        title:
+          type: string
+        details:
+          type: string
+        dueOn:
+          type: string
+          description: yyyy-mm-dd, or empty for no due date
+        done:
+          type: boolean
+        doneAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    HomeworkInput:
+      type: object
+      required: [studentId, title]
+      properties:
+        studentId:
+          type: string
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        details:
+          type: string
+          maxLength: 4000
+        dueOn:
+          type: string
+          pattern: '^(\d{4}-\d{2}-\d{2})?$'
+    HomeworkStatusInput:
+      type: object
+      required: [done]
+      properties:
+        done:
+          type: boolean
     PrivateLessonInput:
       type: object
       required: [studentId, title, details, meetingUrl, startsAt, timeZone, durationMinutes]

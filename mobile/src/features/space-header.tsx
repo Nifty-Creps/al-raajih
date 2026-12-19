@@ -17,7 +17,9 @@ export function confirmSignOut(signOut: () => Promise<void>) {
 /** Top of every signed-in home: avatar, a short salaam and the first name. Nothing else. */
 export function HomeGreeting(_props: { subtitle?: string; inbox?: boolean }) {
   const { user } = useAuth();
-  const firstName = user?.fullName.split(/\s+/)[0] ?? "";
+  // "Ustadh Ahmed Saleem" greets as Ahmed, not as the title.
+  const parts = (user?.fullName ?? "").split(/\s+/).filter(Boolean);
+  const firstName = (/^(ustadh|ustadha|ustaz|ustadhah|shaykh|sheikh|shaikh|dr\.?|mr\.?|mrs\.?|ms\.?|sister|brother)$/i.test(parts[0] ?? "") ? parts[1] : parts[0]) ?? parts[0] ?? "";
   return (
     <Animated.View entering={FadeIn.duration(400)} style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.lg }}>
       <Pressable accessibilityRole="button" accessibilityLabel="Open your settings" onPress={() => { tap(); router.navigate("/portal"); }}>
