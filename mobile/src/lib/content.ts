@@ -22,7 +22,7 @@ export const images = {
     jazariyyah: require("../../assets/images/covers/jazariyyah.webp"),
     "shatibiyya-durrah": require("../../assets/images/covers/shatibiyya-durrah.webp"),
     // No photo of its own yet: the manuscript plate until the institute supplies one.
-    "bayna-yadayk": require("../../assets/images/atelier-ustadh-ibrahim-manuscript.png"),
+    "bayna-yadayk": require("../../assets/images/covers/bayna-yadayk.jpg"),
   } as Record<CourseId, number>,
 };
 
