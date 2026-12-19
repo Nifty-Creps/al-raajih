@@ -26,6 +26,7 @@ import { useAuth } from "@/providers/auth";
 import { accentFor, fonts, palette, radius, space } from "@/theme";
 import { ConversationList, useInbox } from "./inbox";
 import { HomeGreeting } from "./space-header";
+import { CalendarGlance } from "./timetable";
 
 type StudioTab = "lessons" | "live" | "resources" | "community" | "messages";
 type Action = { tab: StudioTab; action?: "new" };
@@ -194,6 +195,12 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
               </View>
             </Tappable>
           </Section>
+        </Animated.View>
+      ) : null}
+
+      {!courses.isLoading && !list.length ? (
+        <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+          <CalendarGlance />
         </Animated.View>
       ) : null}
 

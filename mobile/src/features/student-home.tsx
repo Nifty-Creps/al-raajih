@@ -26,6 +26,7 @@ import { JoinButtons, SessionCard } from "./live";
 import { PrivateMessages } from "./messages";
 import { HomeGreeting } from "./space-header";
 import { HifzTodayCard } from "./hifz";
+import { CalendarGlance } from "./timetable";
 import { useInboxSummary } from "./inbox";
 import { WidgetHint } from "./widget-hint";
 
@@ -246,10 +247,9 @@ export function StudentHome() {
         ) : isPrivate && privateHome.data ? (
           <View style={{ gap: 40 }}>
             <HifzTodayCard />
+            {/* The calendar replaces the separate sessions list, so lessons show once. */}
+            <CalendarGlance />
             <VerseCard />
-            <Section style={{ gap: space.lg }} title="Upcoming sessions">
-              {privateHome.data.sessions.length ? privateHome.data.sessions.map((s) => <SessionCard key={s.id} session={s} />) : <EmptyState icon="calendar" title="No sessions scheduled" copy="Your teacher will add your next private lesson here." />}
-            </Section>
             <Section style={{ gap: space.lg }} title="Messages">
               <PrivateMessages canChoose={false} />
             </Section>

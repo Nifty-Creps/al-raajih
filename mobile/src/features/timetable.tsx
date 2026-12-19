@@ -2,7 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import { useQueries } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import {
@@ -227,5 +227,44 @@ export function UpcomingRow({ event, isTeacher, first }: { event: TimetableEvent
       </View>
       <Feather name="chevron-right" size={16} color={c.faint} />
     </Tappable>
+  );
+}
+
+/**
+ * The timetable on Home: this week's strip, the chosen day's lessons, and the next one after it.
+ * Used where there's no course card to lead with (1-to-1 learners and teachers).
+ */
+export function CalendarGlance() {
+  const c = useColors();
+  const { events, isTeacher, isLoading } = useTimetable();
+  const [selected, setSelected] = useState(() => new Date());
+  const weekStart = startOfWeek(selected);
+  const dayEvents = events.filter((e) => dayKey(e.start) === dayKey(selected));
+  const endOfDay = addDays(new Date(selected.getFullYear(), selected.getMonth(), selected.getDate()), 1).getTime();
+  const nextAfter = events.find((e) => e.start.getTime() >= endOfDay);
+  const isToday = dayKey(selected) === dayKey(new Date());
+  return (
+    <View style={{ gap: space.lg }}>
+      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
+        <Txt variant="heading">Your calendar</Txt>
+        <Tappable accessibilityLabel="Open the timetable" onPress={() => { tap(); router.push("/timetable"); }} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+          <Txt variant="caption" muted>{fmt({ month: "long" }, selected)}</Txt>
+          <Feather name="chevron-right" size={14} color={c.muted} />
+        </Tappable>
+      </View>
+      <Glass style={{ borderRadius: radius.xl, padding: space.sm }}>
+        <WeekStrip weekStart={weekStart} selected={selected} onSelect={(d) => { tap(); setSelected(d); }} events={events} />
+      </Glass>
+      {isLoading ? null : dayEvents.length ? (
+        <View>{dayEvents.map((e, i) => <TimelineItem key={e.key} event={e} isTeacher={isTeacher} last={i === dayEvents.length - 1} index={i} />)}</View>
+      ) : (
+        <Txt variant="small" faint center>Nothing booked {isToday ? "today" : `on ${fmt({ weekday: "long" }, selected)}`}.</Txt>
+      )}
+      {!isLoading && nextAfter ? (
+        <Glass style={{ borderRadius: radius.lg, overflow: "hidden" }}>
+          <UpcomingRow event={nextAfter} isTeacher={isTeacher} first />
+        </Glass>
+      ) : null}
+    </View>
   );
 }
