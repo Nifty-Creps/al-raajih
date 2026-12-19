@@ -73,7 +73,7 @@ export const getAccountInvitationResponseEmailRegExp = new RegExp('^[^\\s@]+@[^\
 export const GetAccountInvitationResponse = zod.object({
   "email": zod.string().max(getAccountInvitationResponseEmailMax).regex(getAccountInvitationResponseEmailRegExp),
   "role": zod.enum(['student', 'teacher']),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']))
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']))
 })
 
 
@@ -260,7 +260,7 @@ export const GetPortalAccessResponse = zod.object({
  * @summary List the institute's learning courses
  */
 export const ListCoursesResponseItem = zod.object({
-  "id": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "id": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "slug": zod.string(),
   "title": zod.string(),
   "description": zod.string(),
@@ -273,7 +273,7 @@ export const ListCoursesResponse = zod.array(ListCoursesResponseItem)
  * @summary List courses assigned to the signed-in learner
  */
 export const ListStudentCoursesResponseItem = zod.object({
-  "id": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "id": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "slug": zod.string(),
   "title": zod.string(),
   "description": zod.string(),
@@ -286,7 +286,7 @@ export const ListStudentCoursesResponse = zod.array(ListStudentCoursesResponseIt
  * @summary List courses assigned to the signed-in teacher
  */
 export const ListTeacherCoursesResponseItem = zod.object({
-  "id": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "id": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "slug": zod.string(),
   "title": zod.string(),
   "description": zod.string(),
@@ -316,10 +316,10 @@ export const ListAdminUsersResponseItem = zod.object({
   "emailVerifiedAt": zod.coerce.date().nullable(),
   "deactivatedAt": zod.coerce.date().nullable(),
   "createdAt": zod.coerce.date(),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
-  "teachingCourseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])),
+  "teachingCourseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])),
   "teacherAssignments": zod.array(zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "teacherId": zod.string().regex(listAdminUsersResponseTeacherAssignmentsItemTeacherIdRegExp),
   "teacherName": zod.string()
 })),
@@ -345,7 +345,7 @@ export const createAccountInvitationBodyCourseIdsMax = 3;
 export const CreateAccountInvitationBody = zod.object({
   "email": zod.string().max(createAccountInvitationBodyEmailMax).regex(createAccountInvitationBodyEmailRegExp),
   "role": zod.enum(['student', 'teacher']),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])).max(createAccountInvitationBodyCourseIdsMax)
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])).max(createAccountInvitationBodyCourseIdsMax)
 })
 
 export const createAccountInvitationResponseEmailRegExp = new RegExp('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
@@ -354,7 +354,7 @@ export const createAccountInvitationResponseEmailRegExp = new RegExp('^[^\\s@]+@
 export const CreateAccountInvitationResponse = zod.object({
   "email": zod.string().regex(createAccountInvitationResponseEmailRegExp),
   "role": zod.enum(['student', 'teacher']),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])),
   "message": zod.string()
 })
 
@@ -379,7 +379,7 @@ export const CreateAdminStudentBody = zod.object({
   "email": zod.string().max(createAdminStudentBodyEmailMax).regex(createAdminStudentBodyEmailRegExp),
   "fullName": zod.string().min(createAdminStudentBodyFullNameMin).max(createAdminStudentBodyFullNameMax),
   "password": zod.string().min(1).max(createAdminStudentBodyPasswordMax),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])).max(createAdminStudentBodyCourseIdsMax)
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])).max(createAdminStudentBodyCourseIdsMax)
 })
 
 export const CreateAdminStudentResponse = zod.object({
@@ -407,7 +407,7 @@ export const CreateAdminTeacherBody = zod.object({
   "email": zod.string().max(createAdminTeacherBodyEmailMax).regex(createAdminTeacherBodyEmailRegExp),
   "fullName": zod.string().min(createAdminTeacherBodyFullNameMin).max(createAdminTeacherBodyFullNameMax),
   "password": zod.string().min(1).max(createAdminTeacherBodyPasswordMax),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])).max(createAdminTeacherBodyCourseIdsMax)
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])).max(createAdminTeacherBodyCourseIdsMax)
 })
 
 export const CreateAdminTeacherResponse = zod.object({
@@ -448,10 +448,10 @@ export const UpdateAdminUserResponse = zod.object({
   "emailVerifiedAt": zod.coerce.date().nullable(),
   "deactivatedAt": zod.coerce.date().nullable(),
   "createdAt": zod.coerce.date(),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
-  "teachingCourseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])),
+  "teachingCourseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])),
   "teacherAssignments": zod.array(zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "teacherId": zod.string().regex(updateAdminUserResponseTeacherAssignmentsItemTeacherIdRegExp),
   "teacherName": zod.string()
 })),
@@ -487,7 +487,7 @@ export const createAdminAssignmentBodyTeacherIdRegExp = new RegExp('^[0-9a-fA-F]
 export const CreateAdminAssignmentBody = zod.object({
   "studentId": zod.string().regex(createAdminAssignmentBodyStudentIdRegExp),
   "teacherId": zod.string().regex(createAdminAssignmentBodyTeacherIdRegExp),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const CreateAdminAssignmentResponse = zod.object({
@@ -503,7 +503,7 @@ export const deleteAdminAssignmentBodyStudentIdRegExp = new RegExp('^[0-9a-fA-F]
 
 export const DeleteAdminAssignmentBody = zod.object({
   "studentId": zod.string().regex(deleteAdminAssignmentBodyStudentIdRegExp),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const DeleteAdminAssignmentResponse = zod.object({
@@ -551,10 +551,10 @@ export const UpdateAdminUserProfileResponse = zod.object({
   "emailVerifiedAt": zod.coerce.date().nullable(),
   "deactivatedAt": zod.coerce.date().nullable(),
   "createdAt": zod.coerce.date(),
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
-  "teachingCourseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])),
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])),
+  "teachingCourseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])),
   "teacherAssignments": zod.array(zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "teacherId": zod.string().regex(updateAdminUserProfileResponseTeacherAssignmentsItemTeacherIdRegExp),
   "teacherName": zod.string()
 })),
@@ -580,11 +580,11 @@ export const updateAdminUserCourseAccessBodyCourseIdsMax = 3;
 
 
 export const UpdateAdminUserCourseAccessBody = zod.object({
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])).max(updateAdminUserCourseAccessBodyCourseIdsMax)
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])).max(updateAdminUserCourseAccessBodyCourseIdsMax)
 })
 
 export const UpdateAdminUserCourseAccessResponse = zod.object({
-  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']))
+  "courseIds": zod.array(zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']))
 })
 
 
@@ -605,7 +605,7 @@ export const updateAdminUserTeacherAssignmentsBodyAssignmentsMax = 3;
 
 export const UpdateAdminUserTeacherAssignmentsBody = zod.object({
   "assignments": zod.array(zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "teacherId": zod.string().regex(updateAdminUserTeacherAssignmentsBodyAssignmentsItemTeacherIdRegExp)
 })).max(updateAdminUserTeacherAssignmentsBodyAssignmentsMax)
 })
@@ -615,19 +615,19 @@ export const updateAdminUserTeacherAssignmentsResponseAssignmentsItemTeacherIdRe
 
 export const UpdateAdminUserTeacherAssignmentsResponse = zod.object({
   "assignments": zod.array(zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "teacherId": zod.string().regex(updateAdminUserTeacherAssignmentsResponseAssignmentsItemTeacherIdRegExp)
 }))
 })
 
 
 export const ListLessonsQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const ListLessonsResponseItem = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string(),
   "unit": zod.string(),
   "duration": zod.string(),
@@ -644,9 +644,42 @@ export const ListLessonsResponseItem = zod.object({
   "options": zod.array(zod.string()).optional()
 })).optional()
 }),
-  "updated": zod.string()
+  "updated": zod.string(),
+  "freePreview": zod.boolean().optional()
 })
 export const ListLessonsResponse = zod.array(ListLessonsResponseItem)
+
+
+export const ListPreviewLessonsParams = zod.object({
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
+})
+
+export const ListPreviewLessonsResponseItem = zod.object({
+  "id": zod.number(),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
+  "title": zod.string(),
+  "unit": zod.string(),
+  "duration": zod.string(),
+  "url": zod.string(),
+  "status": zod.enum(['Published']),
+  "type": zod.enum(['video', 'reading', 'resource', 'practice', 'quiz']),
+  "content": zod.object({
+  "body": zod.string().optional(),
+  "linkLabel": zod.string().optional(),
+  "questions": zod.array(zod.object({
+  "id": zod.string(),
+  "type": zod.enum(['multiple_choice', 'short_answer']),
+  "prompt": zod.string(),
+  "options": zod.array(zod.string()).optional()
+})).optional()
+}),
+  "updated": zod.string(),
+  "freePreview": zod.boolean()
+}).and(zod.object({
+  "freePreview": zod.boolean(),
+  "locked": zod.boolean()
+})).describe('A published lesson as a visitor sees it. Locked lessons carry no url or content.')
+export const ListPreviewLessonsResponse = zod.array(ListPreviewLessonsResponseItem)
 
 
 export const CheckLessonQuizAnswerParams = zod.object({
@@ -677,7 +710,7 @@ export const CheckLessonQuizAnswerResponse = zod.object({
 
 
 export const ListTeacherLessonsQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const listTeacherLessonsResponseOneTitleMax = 200;
@@ -715,7 +748,7 @@ export const listTeacherLessonsResponseOneContentQuestionsMax = 50;
 
 
 export const ListTeacherLessonsResponseItem = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string().min(1).max(listTeacherLessonsResponseOneTitleMax),
   "unit": zod.string().min(1).max(listTeacherLessonsResponseOneUnitMax),
   "duration": zod.string().max(listTeacherLessonsResponseOneDurationMax),
@@ -734,7 +767,8 @@ export const ListTeacherLessonsResponseItem = zod.object({
   "acceptedAnswers": zod.array(zod.string().min(1).max(listTeacherLessonsResponseOneContentQuestionsItemAcceptedAnswersItemMax)).min(1).max(listTeacherLessonsResponseOneContentQuestionsItemAcceptedAnswersMax).optional(),
   "explanation": zod.string().max(listTeacherLessonsResponseOneContentQuestionsItemExplanationMax).optional()
 })).max(listTeacherLessonsResponseOneContentQuestionsMax).optional()
-})
+}),
+  "freePreview": zod.boolean().optional().describe('Free for everyone, signed in or not (the course\'s opening lessons).')
 }).and(zod.object({
   "id": zod.number(),
   "updated": zod.string()
@@ -777,7 +811,7 @@ export const createLessonBodyContentQuestionsMax = 50;
 
 
 export const CreateLessonBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string().min(1).max(createLessonBodyTitleMax),
   "unit": zod.string().min(1).max(createLessonBodyUnitMax),
   "duration": zod.string().max(createLessonBodyDurationMax),
@@ -796,7 +830,8 @@ export const CreateLessonBody = zod.object({
   "acceptedAnswers": zod.array(zod.string().min(1).max(createLessonBodyContentQuestionsItemAcceptedAnswersItemMax)).min(1).max(createLessonBodyContentQuestionsItemAcceptedAnswersMax).optional(),
   "explanation": zod.string().max(createLessonBodyContentQuestionsItemExplanationMax).optional()
 })).max(createLessonBodyContentQuestionsMax).optional()
-})
+}),
+  "freePreview": zod.boolean().optional().describe('Free for everyone, signed in or not (the course\'s opening lessons).')
 })
 
 export const createLessonResponseOneTitleMax = 200;
@@ -834,7 +869,7 @@ export const createLessonResponseOneContentQuestionsMax = 50;
 
 
 export const CreateLessonResponse = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string().min(1).max(createLessonResponseOneTitleMax),
   "unit": zod.string().min(1).max(createLessonResponseOneUnitMax),
   "duration": zod.string().max(createLessonResponseOneDurationMax),
@@ -853,7 +888,8 @@ export const CreateLessonResponse = zod.object({
   "acceptedAnswers": zod.array(zod.string().min(1).max(createLessonResponseOneContentQuestionsItemAcceptedAnswersItemMax)).min(1).max(createLessonResponseOneContentQuestionsItemAcceptedAnswersMax).optional(),
   "explanation": zod.string().max(createLessonResponseOneContentQuestionsItemExplanationMax).optional()
 })).max(createLessonResponseOneContentQuestionsMax).optional()
-})
+}),
+  "freePreview": zod.boolean().optional().describe('Free for everyone, signed in or not (the course\'s opening lessons).')
 }).and(zod.object({
   "id": zod.number(),
   "updated": zod.string()
@@ -921,7 +957,7 @@ export const updateLessonBodyContentQuestionsMax = 50;
 
 
 export const UpdateLessonBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string().min(1).max(updateLessonBodyTitleMax),
   "unit": zod.string().min(1).max(updateLessonBodyUnitMax),
   "duration": zod.string().max(updateLessonBodyDurationMax),
@@ -940,7 +976,8 @@ export const UpdateLessonBody = zod.object({
   "acceptedAnswers": zod.array(zod.string().min(1).max(updateLessonBodyContentQuestionsItemAcceptedAnswersItemMax)).min(1).max(updateLessonBodyContentQuestionsItemAcceptedAnswersMax).optional(),
   "explanation": zod.string().max(updateLessonBodyContentQuestionsItemExplanationMax).optional()
 })).max(updateLessonBodyContentQuestionsMax).optional()
-})
+}),
+  "freePreview": zod.boolean().optional().describe('Free for everyone, signed in or not (the course\'s opening lessons).')
 })
 
 export const updateLessonResponseOneTitleMax = 200;
@@ -978,7 +1015,7 @@ export const updateLessonResponseOneContentQuestionsMax = 50;
 
 
 export const UpdateLessonResponse = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string().min(1).max(updateLessonResponseOneTitleMax),
   "unit": zod.string().min(1).max(updateLessonResponseOneUnitMax),
   "duration": zod.string().max(updateLessonResponseOneDurationMax),
@@ -997,7 +1034,8 @@ export const UpdateLessonResponse = zod.object({
   "acceptedAnswers": zod.array(zod.string().min(1).max(updateLessonResponseOneContentQuestionsItemAcceptedAnswersItemMax)).min(1).max(updateLessonResponseOneContentQuestionsItemAcceptedAnswersMax).optional(),
   "explanation": zod.string().max(updateLessonResponseOneContentQuestionsItemExplanationMax).optional()
 })).max(updateLessonResponseOneContentQuestionsMax).optional()
-})
+}),
+  "freePreview": zod.boolean().optional().describe('Free for everyone, signed in or not (the course\'s opening lessons).')
 }).and(zod.object({
   "id": zod.number(),
   "updated": zod.string()
@@ -1046,7 +1084,7 @@ export const CreateCourseEnquiryResponse = zod.object({
  * @summary List course announcements and discussions
  */
 export const ListCommunityPostsQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const listCommunityPostsResponseAuthorIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
@@ -1055,7 +1093,7 @@ export const listCommunityPostsResponseRepliesItemAuthorIdRegExp = new RegExp('^
 
 export const ListCommunityPostsResponseItem = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "kind": zod.enum(['announcement', 'discussion']),
   "title": zod.string(),
   "body": zod.string(),
@@ -1090,7 +1128,7 @@ export const createCommunityPostBodyBodyMax = 5000;
 
 
 export const CreateCommunityPostBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "kind": zod.enum(['announcement', 'discussion']),
   "title": zod.string().min(1).max(createCommunityPostBodyTitleMax),
   "body": zod.string().min(1).max(createCommunityPostBodyBodyMax)
@@ -1102,7 +1140,7 @@ export const createCommunityPostResponseRepliesItemAuthorIdRegExp = new RegExp('
 
 export const CreateCommunityPostResponse = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "kind": zod.enum(['announcement', 'discussion']),
   "title": zod.string(),
   "body": zod.string(),
@@ -1396,6 +1434,113 @@ export const DeleteTeacherPrivateLessonResponse = zod.void()
 
 
 /**
+ * @summary List homework for the signed-in student, or homework the signed-in teacher has set
+ */
+export const ListHomeworkResponseItem = zod.object({
+  "id": zod.number(),
+  "teacherId": zod.string(),
+  "teacherName": zod.string(),
+  "studentId": zod.string(),
+  "studentName": zod.string(),
+  "title": zod.string(),
+  "details": zod.string(),
+  "dueOn": zod.string().describe('yyyy-mm-dd, or empty for no due date'),
+  "done": zod.boolean(),
+  "doneAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})
+export const ListHomeworkResponse = zod.array(ListHomeworkResponseItem)
+
+
+/**
+ * @summary Tick homework off (or back on) as the student it was set for
+ */
+
+
+
+export const UpdateHomeworkStatusParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const UpdateHomeworkStatusBody = zod.object({
+  "done": zod.boolean()
+})
+
+export const UpdateHomeworkStatusResponse = zod.object({
+  "id": zod.number(),
+  "teacherId": zod.string(),
+  "teacherName": zod.string(),
+  "studentId": zod.string(),
+  "studentName": zod.string(),
+  "title": zod.string(),
+  "details": zod.string(),
+  "dueOn": zod.string().describe('yyyy-mm-dd, or empty for no due date'),
+  "done": zod.boolean(),
+  "doneAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List the learners the signed-in teacher can set homework for (1-to-1 and course)
+ */
+export const listTeacherHomeworkStudentsResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+
+
+export const ListTeacherHomeworkStudentsResponseItem = zod.object({
+  "id": zod.string().regex(listTeacherHomeworkStudentsResponseIdRegExp),
+  "fullName": zod.string()
+})
+export const ListTeacherHomeworkStudentsResponse = zod.array(ListTeacherHomeworkStudentsResponseItem)
+
+
+/**
+ * @summary Set homework for one of the teacher's learners
+ */
+export const createTeacherHomeworkBodyStudentIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
+export const createTeacherHomeworkBodyTitleMax = 200;
+
+export const createTeacherHomeworkBodyDetailsMax = 4000;
+
+export const createTeacherHomeworkBodyDueOnRegExp = new RegExp('^(\\d{4}-\\d{2}-\\d{2})?$');
+
+
+export const CreateTeacherHomeworkBody = zod.object({
+  "studentId": zod.string().regex(createTeacherHomeworkBodyStudentIdRegExp),
+  "title": zod.string().min(1).max(createTeacherHomeworkBodyTitleMax),
+  "details": zod.string().max(createTeacherHomeworkBodyDetailsMax).optional(),
+  "dueOn": zod.string().regex(createTeacherHomeworkBodyDueOnRegExp).optional()
+})
+
+export const CreateTeacherHomeworkResponse = zod.object({
+  "id": zod.number(),
+  "teacherId": zod.string(),
+  "teacherName": zod.string(),
+  "studentId": zod.string(),
+  "studentName": zod.string(),
+  "title": zod.string(),
+  "details": zod.string(),
+  "dueOn": zod.string().describe('yyyy-mm-dd, or empty for no due date'),
+  "done": zod.boolean(),
+  "doneAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Remove homework the teacher set
+ */
+
+
+
+export const DeleteTeacherHomeworkParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const DeleteTeacherHomeworkResponse = zod.void()
+
+
+/**
  * @summary List the teacher or students eligible for private-lesson messages
  */
 export const listPrivateLessonMessageParticipantsResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
@@ -1555,7 +1700,7 @@ export const MarkPrivateLessonConversationReadResponse = zod.object({
  * @summary List course classmates and teachers eligible for private messages
  */
 export const ListClassMessageParticipantsQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const listClassMessageParticipantsResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
@@ -1573,7 +1718,7 @@ export const ListClassMessageParticipantsResponse = zod.array(ListClassMessagePa
  * @summary List the signed-in user's private class conversations
  */
 export const ListClassMessageConversationsQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const listClassMessageConversationsResponseIdRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$');
@@ -1585,7 +1730,7 @@ export const listClassMessageConversationsResponseUnreadCountMin = 0;
 
 export const ListClassMessageConversationsResponseItem = zod.object({
   "id": zod.string().regex(listClassMessageConversationsResponseIdRegExp),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "participant": zod.object({
   "id": zod.string().regex(listClassMessageConversationsResponseParticipantIdRegExp),
   "fullName": zod.string(),
@@ -1608,7 +1753,7 @@ export const createClassMessageConversationBodyParticipantIdRegExp = new RegExp(
 
 
 export const CreateClassMessageConversationBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "participantId": zod.string().regex(createClassMessageConversationBodyParticipantIdRegExp)
 })
 
@@ -1621,7 +1766,7 @@ export const createClassMessageConversationResponseUnreadCountMin = 0;
 
 export const CreateClassMessageConversationResponse = zod.object({
   "id": zod.string().regex(createClassMessageConversationResponseIdRegExp),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "participant": zod.object({
   "id": zod.string().regex(createClassMessageConversationResponseParticipantIdRegExp),
   "fullName": zod.string(),
@@ -1722,7 +1867,7 @@ export const MarkClassConversationReadResponse = zod.object({
  * @summary List active and upcoming course live sessions
  */
 export const ListUpcomingLiveSessionsQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const listUpcomingLiveSessionsResponseMeetingUrlRegExp = new RegExp('^https:/');
@@ -1732,7 +1877,7 @@ export const listUpcomingLiveSessionsResponseSecondMeetingUrlMax = 2048;
 
 export const ListUpcomingLiveSessionsResponseItem = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(listUpcomingLiveSessionsResponseMeetingUrlRegExp),
@@ -1751,7 +1896,7 @@ export const ListUpcomingLiveSessionsResponse = zod.array(ListUpcomingLiveSessio
  * @summary List course live sessions for teachers
  */
 export const ListTeacherLiveSessionsQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const listTeacherLiveSessionsResponseMeetingUrlRegExp = new RegExp('^https:/');
@@ -1761,7 +1906,7 @@ export const listTeacherLiveSessionsResponseSecondMeetingUrlMax = 2048;
 
 export const ListTeacherLiveSessionsResponseItem = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(listTeacherLiveSessionsResponseMeetingUrlRegExp),
@@ -1799,7 +1944,7 @@ export const createLiveSessionBodyAccessDetailsMax = 500;
 
 
 export const CreateLiveSessionBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string().min(1).max(createLiveSessionBodyTitleMax),
   "details": zod.string().max(createLiveSessionBodyDetailsMax).optional(),
   "meetingUrl": zod.string().max(createLiveSessionBodyMeetingUrlMax).regex(createLiveSessionBodyMeetingUrlRegExp),
@@ -1817,7 +1962,7 @@ export const createLiveSessionResponseSecondMeetingUrlMax = 2048;
 
 export const CreateLiveSessionResponse = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(createLiveSessionResponseMeetingUrlRegExp),
@@ -1861,7 +2006,7 @@ export const updateLiveSessionBodyAccessDetailsMax = 500;
 
 
 export const UpdateLiveSessionBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string().min(1).max(updateLiveSessionBodyTitleMax),
   "details": zod.string().max(updateLiveSessionBodyDetailsMax).optional(),
   "meetingUrl": zod.string().max(updateLiveSessionBodyMeetingUrlMax).regex(updateLiveSessionBodyMeetingUrlRegExp),
@@ -1879,7 +2024,7 @@ export const updateLiveSessionResponseSecondMeetingUrlMax = 2048;
 
 export const UpdateLiveSessionResponse = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "title": zod.string(),
   "details": zod.string(),
   "meetingUrl": zod.string().regex(updateLiveSessionResponseMeetingUrlRegExp),
@@ -1916,7 +2061,7 @@ export const requestCourseResourceUploadUrlBodySizeMax = 1073741824;
 
 
 export const RequestCourseResourceUploadUrlBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "kind": zod.enum(['resource', 'recording']),
   "fileName": zod.string().min(1).max(requestCourseResourceUploadUrlBodyFileNameMax),
   "size": zod.number().min(1).max(requestCourseResourceUploadUrlBodySizeMax)
@@ -1928,7 +2073,7 @@ export const requestCourseResourceUploadUrlResponseObjectPathMax = 1024;
 
 export const RequestCourseResourceUploadUrlResponse = zod.object({
   "uploadURL": zod.string(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "objectPath": zod.string().min(1).max(requestCourseResourceUploadUrlResponseObjectPathMax),
   "kind": zod.enum(['resource', 'recording']),
   "fileName": zod.string(),
@@ -1941,12 +2086,12 @@ export const RequestCourseResourceUploadUrlResponse = zod.object({
  * @summary List available course resources
  */
 export const ListCourseResourcesQueryParams = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah'])
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk'])
 })
 
 export const ListCourseResourcesResponseItem = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "kind": zod.enum(['resource', 'recording']),
   "title": zod.string(),
   "description": zod.string(),
@@ -1975,7 +2120,7 @@ export const createCourseResourceBodyObjectPathMax = 1024;
 
 
 export const CreateCourseResourceBody = zod.object({
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "kind": zod.enum(['resource', 'recording']),
   "title": zod.string().min(1).max(createCourseResourceBodyTitleMax),
   "description": zod.string().max(createCourseResourceBodyDescriptionMax),
@@ -1986,7 +2131,7 @@ export const CreateCourseResourceBody = zod.object({
 
 export const CreateCourseResourceResponse = zod.object({
   "id": zod.number(),
-  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah']),
+  "courseId": zod.enum(['tuhfatul-atfaal', 'jazariyyah', 'shatibiyya-durrah', 'bayna-yadayk']),
   "kind": zod.enum(['resource', 'recording']),
   "title": zod.string(),
   "description": zod.string(),

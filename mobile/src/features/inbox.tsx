@@ -1,11 +1,15 @@
 import { Feather } from "@expo/vector-icons";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import {
+  getListClassMessageConversationsQueryKey,
   getListClassMessageConversationsQueryOptions,
   getListClassMessageParticipantsQueryKey,
+  getListClassMessageParticipantsQueryOptions,
+  createClassMessageConversation,
+  createPrivateLessonConversation,
   getListPrivateLessonConversationsQueryKey,
   getListPrivateLessonMessageParticipantsQueryKey,
   getListStudentCoursesQueryKey,
@@ -77,6 +81,14 @@ export function useInbox() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [classQueries.map((q) => q.dataUpdatedAt).join(), privateQuery.dataUpdatedAt, courses]);
 
+  useAssignedTeacherChats({
+    enabled: isStudent,
+    courses,
+    classLoaded: !(isStudent ? studentCourses.isLoading : false) && classQueries.every((q) => q.isSuccess),
+    privateLoaded: privateQuery.isSuccess || privateQuery.isError,
+    items,
+  });
+
   const unread = items.reduce((sum, item) => sum + item.conversation.unreadCount, 0);
   const coursesLoading = isStudent ? studentCourses.isLoading : isTeacher ? teacherCourses.isLoading : false;
   const firstError = (isStudent ? studentCourses.error : teacherCourses.error) ?? classQueries.find((q) => q.error)?.error ?? null;
@@ -94,6 +106,72 @@ export function useInbox() {
       void privateQuery.refetch();
     },
   };
+}
+
+/**
+ * A learner never has to pick a teacher: every teacher they're assigned to (per course, and their
+ * private teacher) gets a conversation made for them, so Messages always lists them ready to write to.
+ * Creating is idempotent on the server, and each pair is only tried once per app session.
+ */
+function useAssignedTeacherChats({ enabled, courses, classLoaded, privateLoaded, items }: { enabled: boolean; courses: Course[]; classLoaded: boolean; privateLoaded: boolean; items: InboxItem[] }) {
+  const queryClient = useQueryClient();
+  const tried = useRef(new Set<string>());
+  const teachers = useQueries({
+    queries: courses.map((course) => ({ ...getListClassMessageParticipantsQueryOptions({ courseId: course.id }), enabled, staleTime: 5 * 60_000 })),
+  });
+  const privateTeacher = useListPrivateLessonMessageParticipants({
+    query: { queryKey: getListPrivateLessonMessageParticipantsQueryKey(), enabled, retry: false, staleTime: 5 * 60_000 },
+  });
+  const teachersKey = teachers.map((q) => q.dataUpdatedAt).join();
+
+  useEffect(() => {
+    if (!enabled || !classLoaded) return;
+    const have = new Set(items.map((item) => `${item.kind}:${item.course?.id ?? ""}:${item.conversation.participant.id}`));
+    teachers.forEach((q, i) => {
+      const course = courses[i];
+      if (!course) return;
+      for (const teacher of q.data ?? []) {
+        const key = `class:${course.id}:${teacher.id}`;
+        if (have.has(key) || tried.current.has(key)) continue;
+        tried.current.add(key);
+        void createClassMessageConversation({ courseId: course.id, participantId: teacher.id })
+          .then(() => queryClient.invalidateQueries({ queryKey: getListClassMessageConversationsQueryKey({ courseId: course.id }) }))
+          .catch(() => undefined);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, classLoaded, teachersKey, items]);
+
+  useEffect(() => {
+    if (!enabled || !privateLoaded) return;
+    for (const teacher of privateTeacher.data ?? []) {
+      const key = `private::${teacher.id}`;
+      if (items.some((item) => item.kind === "private" && item.conversation.participant.id === teacher.id) || tried.current.has(key)) continue;
+      tried.current.add(key);
+      void createPrivateLessonConversation({})
+        .then(() => queryClient.invalidateQueries({ queryKey: getListPrivateLessonConversationsQueryKey() }))
+        .catch(() => undefined);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, privateLoaded, privateTeacher.dataUpdatedAt, items]);
+}
+
+/**
+ * Whether the signed-in learner or teacher has any course. Without one, the courses page and
+ * every link to it are left out (private-only learners and teachers don't need it).
+ * `undefined` while loading.
+ */
+export function useHasCourses(): boolean | undefined {
+  const { user } = useAuth();
+  const isStudent = user?.role === "student";
+  const isTeacher = user?.role === "teacher";
+  const studentCourses = useListStudentCourses({ query: { queryKey: getListStudentCoursesQueryKey(), enabled: isStudent } });
+  const teacherCourses = useListTeacherCourses({ query: { queryKey: getListTeacherCoursesQueryKey(), enabled: isTeacher } });
+  if (!isStudent && !isTeacher) return true;
+  const q = isStudent ? studentCourses : teacherCourses;
+  if (q.isLoading) return undefined;
+  if (q.error) return true;
+  return (q.data?.length ?? 0) > 0;
 }
 
 export function useInboxSummary() {

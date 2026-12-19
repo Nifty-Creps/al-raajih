@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import {
   CheckLessonQuizAnswerBody, CheckLessonQuizAnswerParams, CheckLessonQuizAnswerResponse,
-  CreateLessonBody, CreateLessonResponse, CreateTeacherInvitationBody, CreateTeacherInvitationResponse,
+  CreateLessonBody, CreateLessonResponse, ListLessonsQueryParams, ListPreviewLessonsParams, ListPreviewLessonsResponse, CreateTeacherInvitationBody, CreateTeacherInvitationResponse,
   DeleteLessonParams, ListLessonsResponse, ListTeacherLessonsQueryParams, ListTeacherLessonsResponse,
   UpdateLessonBody, UpdateLessonParams, UpdateLessonResponse,
 } from "@workspace/api-zod";
@@ -16,7 +16,6 @@ import { authRateLimit } from "../middlewares/authRateLimit";
 import { escapeHtml, getAppOrigin, sendCourseEmail } from "../lib/course-email";
 
 const router: IRouter = Router();
-const units = ["Begin here", "Nūn sākinah & tanwīn", "Mīm sākinah", "Madd & completion"];
 type LessonInputData = LessonInput;
 type LessonContent = TeacherLessonContent;
 type QuizQuestion = TeacherQuizQuestion;
@@ -24,6 +23,7 @@ type QuizQuestion = TeacherQuizQuestion;
 const lessonFields = (row: typeof lessonsTable.$inferSelect) => ({
   id: row.id, courseId: row.courseId, title: row.title, unit: row.unit, duration: row.duration,
   url: row.url, status: row.status, type: row.type, updated: row.updatedAt.toISOString(),
+  freePreview: row.freePreview,
 });
 const teacherOutput = (row: typeof lessonsTable.$inferSelect) => ({
   ...lessonFields(row),
@@ -75,7 +75,8 @@ const validateQuestion = (question: QuizQuestion): string | null => {
 
 const validateLesson = (lesson: LessonInputData): string | null => {
   if (!lesson.title.trim()) return "Enter a lesson title.";
-  if (!units.includes(lesson.unit)) return "Choose a course unit.";
+  // Units are the teacher's own (each course has its own), so any short name will do.
+  if (!lesson.unit.trim()) return "Choose a course unit.";
   if (lesson.url.trim()) {
     if (lesson.type === "video" && !youtubeId(lesson.url.trim())) return "Enter a valid YouTube link.";
     if (lesson.type === "resource" && !hasHttpsUrl(lesson.url.trim())) return "Resource links must use HTTPS.";
@@ -128,6 +129,22 @@ router.get("/portal", async (req, res): Promise<void> => {
   const user = await getAuthenticatedUser(req);
   if (!user) { res.status(401).json({ error: "Sign in to access the course." }); return; }
   res.json({ destination: user.role === "admin" ? "/admin" : user.role === "teacher" ? "/teacher" : "/learn" });
+});
+
+/** Visitors' view of a course: every published lesson, with only the free previews playable. */
+router.get("/public/courses/:courseId/lessons", async (req, res): Promise<void> => {
+  const params = ListPreviewLessonsParams.safeParse(req.params);
+  if (!params.success) { res.status(404).json({ error: "Course not found." }); return; }
+  const rows = await db.select().from(lessonsTable)
+    .where(and(eq(lessonsTable.status, "Published"), eq(lessonsTable.courseId, params.data.courseId)))
+    .orderBy(asc(lessonsTable.id));
+  res.setHeader("Cache-Control", "public, max-age=60");
+  res.json(ListPreviewLessonsResponse.parse(rows.map((row) => {
+    const lesson = studentOutput(row);
+    return row.freePreview
+      ? { ...lesson, locked: false }
+      : { ...lesson, url: "", content: {}, locked: true };
+  })));
 });
 
 router.use(["/lessons", "/teacher"], async (req, res, next): Promise<void> => {
@@ -208,9 +225,18 @@ router.post("/teacher/invitations", authRateLimit, async (req, res): Promise<voi
     res.status(503).json({ error: "The invitation email could not be sent. Please try again." });
   }
 });
-router.get("/lessons", async (_req, res): Promise<void> => {
+router.get("/lessons", async (req, res): Promise<void> => {
+  const query = ListLessonsQueryParams.safeParse(req.query);
+  if (!query.success) { res.status(400).json({ error: "Choose a valid course." }); return; }
+  const user = await getAuthenticatedUser(req);
+  // Full lessons are for learners (and teachers) with access to this course; everyone else
+  // gets the free previews from /public/courses/:courseId/lessons.
+  if (!user || !((await hasCourseAccess(user, query.data.courseId, "student")) || (await hasCourseAccess(user, query.data.courseId, "teacher")))) {
+    res.status(user ? 403 : 401).json({ error: user ? "You do not have access to this course." : "Sign in to access the course." });
+    return;
+  }
   const rows = await db.select().from(lessonsTable)
-    .where(eq(lessonsTable.status, "Published"))
+    .where(and(eq(lessonsTable.status, "Published"), eq(lessonsTable.courseId, query.data.courseId)))
     .orderBy(asc(lessonsTable.id));
   res.json(ListLessonsResponse.parse(rows.map(studentOutput)));
 });
@@ -313,6 +339,7 @@ router.post("/teacher/lessons", async (req, res): Promise<void> => {
     type: parsed.data.type,
     content: parsed.data.content,
     status: parsed.data.status,
+    freePreview: parsed.data.freePreview ?? false,
     updatedAt: new Date(),
   }).returning();
   res.status(201).json(CreateLessonResponse.parse(teacherOutput(row)));
@@ -347,6 +374,7 @@ router.put("/teacher/lessons/:id", async (req, res): Promise<void> => {
     type: parsed.data.type,
     content: parsed.data.content,
     status: parsed.data.status,
+    freePreview: parsed.data.freePreview ?? false,
     updatedAt: new Date(),
   }).where(eq(lessonsTable.id, id)).returning();
   if (!row) { res.status(404).json({ error: "Lesson not found." }); return; }

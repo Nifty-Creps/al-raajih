@@ -4,6 +4,7 @@ import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { useEffect } from "react";
 import { Dimensions, Linking, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import {
@@ -22,10 +23,14 @@ import { images } from "@/lib/content";
 import { countdown, formatSessionTime, meetingProviderName } from "@/lib/format";
 import { accentFor, palette, radius, space } from "@/theme";
 import { useCourseProgress } from "./course-progress";
-import { JoinButtons, SessionCard } from "./live";
+import { JoinButtons } from "./live";
 import { PrivateMessages } from "./messages";
 import { HomeGreeting } from "./space-header";
 import { HifzTodayCard } from "./hifz";
+import { useHifz } from "./hifz-store";
+import { HomeworkCard, useOpenHomework } from "./homework";
+import { planNudges, useNudgeTaps } from "./hifz-nudges";
+import { CalendarGlance } from "./timetable";
 import { useInboxSummary } from "./inbox";
 import { WidgetHint } from "./widget-hint";
 
@@ -172,6 +177,37 @@ function QuickActions({ courseId }: { courseId: string }) {
   );
 }
 
+/**
+ * The study slot on Home adapts (jef): Qur'an learners see their hifz journey, Arabic learners
+ * see homework from their teacher. 1-to-1 learners see homework when a teacher has set some,
+ * otherwise the hifz journey. A Qur'an learner without a plan is taken through the short
+ * onboarding once; daily hifz reminders are kept planned from here.
+ */
+function StudySlot({ kind }: { kind: "quran" | "arabic" | "private" }) {
+  const homework = useOpenHomework();
+  const h = useHifz();
+  const showHomework = kind === "arabic" || (kind === "private" && !!homework?.length);
+  const quran = !showHomework;
+  const offer = quran && h.ready && !h.profile && !h.offered && homework !== undefined;
+  useEffect(() => {
+    if (!offer) return;
+    const t = setTimeout(() => {
+      h.markOffered();
+      router.push("/hifz-start");
+    }, 600);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offer]);
+  const doneToday = !!(h.today.sabaq && h.today.sabqi && h.today.manzil);
+  useEffect(() => {
+    if (!h.ready) return;
+    void planNudges({ remind: quran ? h.profile?.remind : "off", lesson: h.plan.sabaq, streak: h.streak, doneToday });
+  }, [h.ready, quran, h.profile?.remind, h.plan.sabaq, h.streak, doneToday]);
+  useNudgeTaps((url) => router.push(url as "/hifz"));
+  if (showHomework) return homework?.length ? <HomeworkCard items={homework} /> : null;
+  return <HifzTodayCard />;
+}
+
 function time(session: LiveSession) {
   const w = formatSessionTime(session.startsAt, session.timeZone).weekday;
   return w.charAt(0) + w.slice(1).toLowerCase();
@@ -220,7 +256,7 @@ export function StudentHome() {
               </Animated.View>
             ) : null}
             <Animated.View entering={FadeInDown.duration(450).delay(90)}>
-              <HifzTodayCard />
+              <StudySlot kind={list.some((course) => course.id !== "bayna-yadayk") ? "quran" : "arabic"} />
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(450).delay(140)}>
               <Section style={{ gap: space.lg }} title={list.length > 1 ? `Jump into ${primary.title}` : "Jump back in"}>
@@ -245,11 +281,10 @@ export function StudentHome() {
           <Skeleton height={200} />
         ) : isPrivate && privateHome.data ? (
           <View style={{ gap: 40 }}>
-            <HifzTodayCard />
+            <StudySlot kind="private" />
+            {/* The calendar replaces the separate sessions list, so lessons show once. */}
+            <CalendarGlance />
             <VerseCard />
-            <Section style={{ gap: space.lg }} title="Upcoming sessions">
-              {privateHome.data.sessions.length ? privateHome.data.sessions.map((s) => <SessionCard key={s.id} session={s} />) : <EmptyState icon="calendar" title="No sessions scheduled" copy="Your teacher will add your next private lesson here." />}
-            </Section>
             <Section style={{ gap: space.lg }} title="Messages">
               <PrivateMessages canChoose={false} />
             </Section>
@@ -260,7 +295,7 @@ export function StudentHome() {
             icon="book"
             title="Your study space is ready"
             copy="No courses have been assigned to this account yet. Course access is assigned by institute staff after payment has been verified."
-            action={<Button label="Explore courses" kind="soft" compact onPress={() => router.navigate("/courses")} />}
+            action={<Button label="Contact the institute" kind="soft" compact onPress={() => router.navigate("/contact")} />}
           />
         )}
       </View>

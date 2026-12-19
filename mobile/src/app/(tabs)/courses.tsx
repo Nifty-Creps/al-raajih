@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import {
   getListStudentCoursesQueryKey,
@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
 import { EmptyState, ErrorState, ListGroup, ListRow, PageHeader, Section, Skeleton } from "@/components/ui";
+import { useHasCourses } from "@/features/inbox";
 import { CourseTile } from "@/features/student-home";
 import { TeachingCourseCard } from "@/features/teacher-home";
 import { errorMessage } from "@/lib/api";
@@ -27,6 +28,9 @@ import { space, TAB_BAR_SPACE } from "@/theme";
 
 export default function CoursesScreen() {
   const { user } = useAuth();
+  const hasCourses = useHasCourses();
+  // Signed in with no course, there is no courses page: go Home instead.
+  if (hasCourses === false) return <Redirect href="/" />;
   if (user?.role === "student") return <MyCourses />;
   if (user?.role === "teacher") return <MyClasses />;
   return <Catalogue />;

@@ -1,176 +1,136 @@
 import { Feather } from "@expo/vector-icons";
-import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useLocalSearchParams } from "expo-router";
-import { useRef, useState } from "react";
-import { Linking, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { useContentWidth } from "@/features/frame";
-import Animated, { useAnimatedRef, useScrollOffset } from "react-native-reanimated";
-import { CourseHero, Facts, InkAct, StudyRail } from "@/features/course-craft";
-import { ScrollCraft } from "@/features/scroll-craft";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import type { CourseId } from "@workspace/api-client-react";
+import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  getListPreviewLessonsQueryKey,
+  getListStudentCoursesQueryKey,
+  useListPreviewLessons,
+  useListStudentCourses,
+  type CourseId,
+  type CourseLesson,
+} from "@workspace/api-client-react";
 import { ToneProvider, useColors } from "@/components/theme";
-import { Ambient, Button, CheckRow, Field, Gap, Headline, IconButton, Kicker, Notice, Txt } from "@/components/ui";
-import { images, publicCourses, tuhfatul, whatsappUrl } from "@/lib/content";
-import { courseAccents, fonts, palette, radius, space, tones } from "@/theme";
+import { Ambient, Button, EmptyState, ErrorState, IconButton, Skeleton, Txt, tap } from "@/components/ui";
+import { CheckoutSheet } from "@/features/checkout";
+import { kindLabel, LessonUnits, pad2 } from "@/features/course-page";
+import { errorMessage } from "@/lib/api";
+import { images, publicCourses } from "@/lib/content";
+import { useAuth } from "@/providers/auth";
+import { accentFor, fonts, palette, radius, space } from "@/theme";
 
-function Enrolment() {
+const MAX = 760;
+
+/**
+ * A course as a visitor sees it: the same page learners get, with the opening lessons free to
+ * watch and the rest locked behind "Unlock full course" (checkout sheet).
+ */
+function CoursePreview({ id }: { id: CourseId }) {
   const c = useColors();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [paid, setPaid] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; email?: string; payment?: string }>({});
-  const [status, setStatus] = useState("");
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    await Clipboard.setStringAsync(tuhfatul.bankDetails.map(({ label, value }) => `${label}: ${value}`).join("\n"));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2400);
-  };
-
-  const submit = async () => {
-    const next: typeof errors = {};
-    if (name.trim().length < 2 || name.trim().length > 120) next.name = "Enter your name (2 to 120 characters).";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Enter a valid email address.";
-    if (!paid) next.payment = "Complete the transfer before contacting the institute.";
-    setErrors(next);
-    if (Object.keys(next).length) return;
-    const message = [
-      "Assalamu alaikum, I have sent the £45 bank transfer for Tuhfatul Atfaal.",
-      `Full name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      "Amount transferred: £45",
-      "Payment reference used: Course",
-      "Please verify receipt and confirm my enrolment.",
-    ].join("\n");
-    await Linking.openURL(whatsappUrl(message));
-    setStatus("WhatsApp opened with your payment confirmation. Review the message and tap Send.");
-  };
-
-  const wide = useWindowDimensions().width >= 1000;
-  const steps = (
-      <View style={{ gap: space.sm }}>
-        {["Transfer the fee using the bank details.", "Once it’s sent, notify the institute with the form."].map((step, i) => (
-          <View key={step} style={{ flexDirection: "row", gap: space.md, alignItems: "center" }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: c.accent, alignItems: "center", justifyContent: "center" }}>
-              <Txt variant="kicker" accent>{i + 1}</Txt>
-            </View>
-            <Txt variant="small" style={{ flex: 1 }}>{step}</Txt>
-          </View>
-        ))}
-      </View>
-  );
-  const intro = (
-    <View style={{ gap: space.lg }}>
-      <Headline lead={"Enrol by\n"} em="bank transfer." variant="display" />
-      <Txt muted>Use the account details below to pay. Once the transfer is sent, notify the institute on WhatsApp.</Txt>
-      {wide ? steps : null}
-    </View>
-  );
-
-  return (
-    <View style={wide ? { flexDirection: "row", gap: 64, alignItems: "flex-start" } : { gap: space.lg }}>
-      <View style={wide ? { flex: 0.85, paddingTop: space.sm } : undefined}>{intro}</View>
-      <View style={wide ? { flex: 1.15, gap: space.lg } : { gap: space.lg }}>
-      <View style={{ borderRadius: radius.xl, backgroundColor: c.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: c.line, overflow: "hidden" }}>
-        <View style={{ padding: space.xl, flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", backgroundColor: palette.forest }}>
-          <View style={{ gap: 4 }}>
-            <Txt variant="kicker" color={palette.brass}>Course payment</Txt>
-            <Txt variant="title" color={palette.paper}>Tuhfatul Atfaal</Txt>
-          </View>
-          <View style={{ alignItems: "flex-end" }}>
-            <Txt variant="kicker" color="rgba(245,241,232,0.6)">One-time fee</Txt>
-            <Txt variant="display" color={palette.paper}>{tuhfatul.fee}</Txt>
-          </View>
-        </View>
-        <View style={{ paddingHorizontal: space.xl }}>
-          {tuhfatul.bankDetails.map(({ label, value }, index) => (
-            <View key={label} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: space.lg, borderTopWidth: index ? StyleSheet.hairlineWidth : 0, borderTopColor: c.line }}>
-              <Txt variant="small" muted>{label}</Txt>
-              <Txt selectable style={{ fontFamily: fonts.monoMedium, fontSize: 14 }}>{value}</Txt>
-            </View>
-          ))}
-        </View>
-        <View style={{ padding: space.lg, paddingTop: 0 }}>
-          <Button label={copied ? "Copied" : "Copy transfer details"} icon={copied ? "check" : "copy"} kind="secondary" onPress={() => void copy()} />
-        </View>
-      </View>
-
-      {wide ? null : steps}
-
-      <Field label="Full name" value={name} onChangeText={(v) => { setName(v); setErrors((e) => ({ ...e, name: undefined })); }} error={errors.name} autoComplete="name" textContentType="name" />
-      <Field label="Email address" value={email} onChangeText={(v) => { setEmail(v); setErrors((e) => ({ ...e, email: undefined })); }} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
-      <View>
-        <CheckRow checked={paid} onToggle={() => { setPaid((p) => !p); setErrors((e) => ({ ...e, payment: undefined })); setStatus(""); }} label="I have sent the bank transfer" description="and am ready to notify the institute." />
-        {errors.payment ? <Txt variant="small" color={c.danger}>{errors.payment}</Txt> : null}
-      </View>
-      <Txt variant="small" faint>Your name and email appear only in the prefilled WhatsApp message. Review it and tap Send; staff will confirm your place after verifying receipt.</Txt>
-      <Button label="Notify the institute on WhatsApp" icon="message-circle" onPress={() => void submit()} />
-      {status ? <Notice tone="success">{status}</Notice> : null}
-      </View>
-    </View>
-  );
-}
-
-function useCourseScroll() {
-  const ref = useAnimatedRef<Animated.ScrollView>();
-  const y = useScrollOffset(ref);
-  return { ref, y };
-}
-
-function TuhfatulPage() {
-  const c = useColors();
-  const { ref, y } = useCourseScroll();
-  const [enrolY, setEnrolY] = useState(0);
   const insets = useSafeAreaInsets();
-  const { gutter } = useContentWidth();
+  const course = publicCourses.find((p) => p.id === id)!;
+  const accent = accentFor(id);
+  const query = useListPreviewLessons(id, { query: { queryKey: getListPreviewLessonsQueryKey(id) } });
+  const lessons = query.data ?? [];
+  const free = lessons.filter((l) => !l.locked);
+  const first = free[0];
+  const firstPosition = first ? lessons.findIndex((l) => l.id === first.id) + 1 : 0;
+  const [checkout, setCheckout] = useState(false);
+  const lockedIds = new Set(lessons.filter((l) => l.locked).map((l) => l.id));
+
+  const play = (lesson: CourseLesson) => {
+    if (lockedIds.has(lesson.id)) {
+      tap();
+      setCheckout(true);
+      return;
+    }
+    router.push({ pathname: "/preview/[courseId]/[lessonId]", params: { courseId: id, lessonId: String(lesson.id) } });
+  };
+  const unlockLabel = course.fee ? `Unlock full course · ${course.fee}` : "Unlock full course";
+  const fade = ["rgba(7,9,13,0.45)", "rgba(7,9,13,0.1)", "rgba(7,10,18,0.7)", "rgba(7,10,18,0.97)"] as const;
+
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <StatusBar style="light" />
       <Ambient />
-      <ScrollCraft y={y}>
-        <Animated.ScrollView ref={ref} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }} keyboardShouldPersistTaps="handled">
-          <CourseHero title="Tuhfatul Atfaal" arabic="تُحْفَةُ الأَطْفَال" teacher="Ustadh Ibrahim" plate={images.manuscript} detail={images.covers["tuhfatul-atfaal"]} cta="Enrol for £45" onCta={() => ref.current?.scrollTo({ y: enrolY, animated: true })} />
-          <InkAct arabic="تُحْفَةُ الأَطْفَال" lines={["Composed by Imām Sulaymān al-Jamzūrī.", "Sixty-one lines on the rules of tajwīd.", "Learnt line by line, in a guided sharḥ."]} />
-          <StudyRail intro={tuhfatul.studyIntro} topics={tuhfatul.topics.map((t) => ({ label: t.label, title: t.title, copy: t.copy }))} />
-          <Facts items={[{ label: "Lessons", value: tuhfatul.cadence }, { label: "Begins", value: tuhfatul.begins }, { label: "Course fee", value: tuhfatul.fee }]} teacher="Ustadh Ibrahim" />
-          <View style={{ paddingHorizontal: space.xl + gutter, paddingTop: gutter ? 24 : 0 }} onLayout={(e) => setEnrolY(e.nativeEvent.layout.y - insets.top - space.lg)}>
-            <Enrolment />
+      <StatusBar style="light" />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 130 }}>
+        {/* Hero */}
+        <View style={{ height: 460 + insets.top, backgroundColor: palette.ink }}>
+          <Image source={images.covers[id]} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
+          <LinearGradient colors={fade} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
+          <View style={{ position: "absolute", top: insets.top + space.sm, left: space.lg, right: space.lg, flexDirection: "row", justifyContent: "space-between" }}>
+            <IconButton name="chevron-left" label="Back" solid onPress={() => (router.canGoBack() ? router.back() : router.replace("/courses"))} />
           </View>
-        </Animated.ScrollView>
-      </ScrollCraft>
-    </View>
-  );
-}
+          <View style={{ position: "absolute", left: 0, right: 0, bottom: 64, alignItems: "center" }}>
+            <View style={{ width: "100%", maxWidth: MAX, paddingHorizontal: space.xl, gap: 10 }}>
+              <Txt variant="caption" color={palette.mist} style={{ fontFamily: fonts.monoMedium, fontSize: 10, letterSpacing: 1.6 }}>
+                COURSE {course.number}{lessons.length ? ` · ${lessons.length} LESSONS` : ""}{free.length ? ` · ${free.length} FREE` : ""}
+              </Txt>
+              {course.arabic ? <Txt color={palette.ivory} style={{ fontFamily: fonts.arabic, fontSize: 40, lineHeight: 64, textAlign: "left" }}>{course.arabic}</Txt> : null}
+              <Txt variant="hero" color={palette.ivory} style={{ fontSize: 40, lineHeight: 44 }}>{course.title}</Txt>
+              {course.blurb ? <Txt variant="small" color={palette.mist}>{course.blurb}</Txt> : null}
+              <Txt variant="caption" color={palette.fog}>With {course.teacher}</Txt>
+            </View>
+          </View>
+        </View>
 
-function AnnouncementPage({ id }: { id: CourseId }) {
-  const course = publicCourses.find((item) => item.id === id)!;
-  const c = useColors();
-  const { ref, y } = useCourseScroll();
-  const [askY, setAskY] = useState(0);
-  const insets = useSafeAreaInsets();
-  const { gutter } = useContentWidth();
-  const message = `Assalamu alaikum, I would like to enquire about the ${course.title} course with Al-Raajih Institute. Please share details when available.`;
-  return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <StatusBar style="light" />
-      <Ambient />
-      <ScrollCraft y={y}>
-        <Animated.ScrollView ref={ref} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: insets.bottom + space.xxxl }}>
-          <CourseHero title={course.title} arabic={course.arabic} teacher={course.teacher} plate={images.covers[id]} detail={id === "jazariyyah" ? images.covers["shatibiyya-durrah"] : images.covers.jazariyyah} cta="Ask about this course" onCta={() => ref.current?.scrollTo({ y: askY, animated: true })} />
-          {course.arabic ? <InkAct arabic={course.arabic} lines={[`Taught by ${course.teacher}.`, "Dates and fees are being finalised.", "Ask us, and we’ll keep you posted."]} /> : null}
-          <View style={{ padding: space.xl, gap: space.lg, paddingTop: 72, width: "100%", maxWidth: gutter ? 760 + 2 * space.xl : undefined, alignSelf: "center" }} onLayout={(e) => setAskY(e.nativeEvent.layout.y)}>
-            <Headline lead={"Ask us about\n"} em={`${course.title}.`} variant="display" />
-            <Txt muted>Send a message to the institute for the latest confirmed course information. We’ll be glad to help you take it from there.</Txt>
-            <Button label="Enquire on WhatsApp" icon="message-circle" onPress={() => void Linking.openURL(whatsappUrl(message))} />
-            <Txt variant="small" faint center>A message will be ready for you to review and send.</Txt>
+        <View style={{ width: "100%", maxWidth: MAX, alignSelf: "center" }}>
+          {/* Free-preview card */}
+          <View style={{ paddingHorizontal: space.xl, marginTop: -44, paddingBottom: space.xl }}>
+            <Animated.View entering={FadeInDown.duration(420)} style={{ borderRadius: radius.xl, backgroundColor: c.solid, borderWidth: 1, borderColor: c.line, padding: space.xl, gap: space.lg, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 }}>
+              <View style={{ gap: 6 }}>
+                <Txt variant="caption" color={accent.deep} style={{ fontFamily: fonts.monoMedium, fontSize: 10, letterSpacing: 1.4 }}>
+                  {first ? `FREE PREVIEW · LESSON ${pad2(firstPosition)}` : "COMING SOON"}
+                </Txt>
+                <Txt variant="title" numberOfLines={2} style={{ fontSize: 21, lineHeight: 27 }}>{first ? first.title : "Lessons are being recorded"}</Txt>
+                <Txt variant="small" faint>
+                  {first
+                    ? `${kindLabel(first.type)}${first.duration ? ` · ${first.duration}` : ""} · ${free.length === 1 ? "1 lesson" : `${free.length} lessons`} free, no account needed`
+                    : "Unlock now and every lesson appears here as it’s published."}
+                </Txt>
+              </View>
+              {first ? <Button label="Watch free lesson" icon="play" onPress={() => play(first)} /> : null}
+              <Button label={unlockLabel} kind={first ? "secondary" : "primary"} icon="unlock" onPress={() => { tap(); setCheckout(true); }} />
+            </Animated.View>
           </View>
-        </Animated.ScrollView>
-      </ScrollCraft>
+
+          {/* Lessons */}
+          <View style={{ paddingHorizontal: space.xl, gap: space.lg }}>
+            <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
+              <Txt variant="heading">What you’ll study</Txt>
+              {lessons.length ? <Txt variant="caption" faint>{free.length} free · {lessons.length - free.length} with full access</Txt> : null}
+            </View>
+            {query.isLoading ? (
+              <View style={{ gap: space.sm }}><Skeleton height={64} /><Skeleton height={64} /><Skeleton height={64} /></View>
+            ) : query.error ? (
+              <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+            ) : !lessons.length ? (
+              <EmptyState icon="book" title="Lessons on their way" copy="The teacher is preparing the first unit. Unlock the course or ask us about dates." />
+            ) : (
+              <LessonUnits lessons={lessons} completed={[]} accent={accent.accent} onOpen={play} isLocked={(l) => lockedIds.has(l.id)} isFree={(l) => !lockedIds.has(l.id)} />
+            )}
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Unlock bar */}
+      <Animated.View entering={FadeInUp.duration(420).delay(200)} pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: Math.max(insets.bottom, 10) + 8, alignItems: "center", paddingHorizontal: space.xl }}>
+        <View style={{ width: "100%", maxWidth: MAX - 2 * space.xl, flexDirection: "row", alignItems: "center", gap: space.md, padding: 8, paddingLeft: space.xl, borderRadius: 32, backgroundColor: "#1B1B1B", shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 12 }}>
+          <Feather name="lock" size={15} color="rgba(214,224,230,0.6)" />
+          <View style={{ flex: 1 }}>
+            <Txt variant="caption" color="rgba(214,224,230,0.6)" style={{ fontFamily: fonts.monoMedium, fontSize: 9, letterSpacing: 1.2 }}>FULL COURSE</Txt>
+            <Txt variant="bodyStrong" color="#E6EDF1" numberOfLines={1}>{course.fee ? `${course.fee} · one-time` : "Fee on request"}</Txt>
+          </View>
+          <Button label="Unlock" compact color="#ADBFCA" textColor="#161A1C" onPress={() => { tap(); setCheckout(true); }} />
+        </View>
+      </Animated.View>
+
+      {checkout ? <CheckoutSheet courseId={id} lessonCount={lessons.length} onClose={() => setCheckout(false)} /> : null}
     </View>
   );
 }
@@ -178,8 +138,12 @@ function AnnouncementPage({ id }: { id: CourseId }) {
 export default function CourseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useColors();
-  if (id === "tuhfatul-atfaal") return <TuhfatulPage />;
-  if (id === "jazariyyah" || id === "shatibiyya-durrah") return <AnnouncementPage id={id} />;
+  const { user } = useAuth();
+  const mine = useListStudentCourses({ query: { queryKey: getListStudentCoursesQueryKey(), enabled: user?.role === "student" } });
+  const known = publicCourses.find((p) => p.id === id);
+  // Learners who already have the course get their own (unlocked) page.
+  if (known && mine.data?.some((m) => m.id === id)) return <Redirect href={{ pathname: "/learn/[courseId]", params: { courseId: id } }} />;
+  if (known) return <CoursePreview id={known.id} />;
   return (
     <ToneProvider tone="night">
       <View style={{ flex: 1, backgroundColor: c.bg, alignItems: "center", justifyContent: "center", padding: space.xl, gap: space.lg }}>

@@ -10,6 +10,7 @@ import coursesRouter from "./courses";
 import classMessagesRouter from "./class-messages";
 import privateLessonsRouter from "./private-lessons";
 import privateMessagesRouter from "./private-messages";
+import homeworkRouter from "./homework";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(coursesRouter);
 router.use(classMessagesRouter);
 router.use(privateLessonsRouter);
 router.use(privateMessagesRouter);
+router.use(homeworkRouter);
 
 export default router;

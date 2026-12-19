@@ -22,6 +22,13 @@ export const COURSE_CATALOG: Course[] = [
     description: "A guided study of the qira'at poems.",
     instructorName: "Shaykh Yusuf",
   },
+  {
+    id: "bayna-yadayk",
+    slug: "bayna-yadayk",
+    title: "Al-Arabiyyah Bayna Yadayk",
+    description: "Arabic from the first word, with the well-loved Bayna Yadayk series.",
+    instructorName: "Al-Raajih Institute",
+  },
 ];
 
 export function isCourseId(value: unknown): value is CourseId {

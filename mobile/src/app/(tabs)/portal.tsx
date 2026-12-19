@@ -5,6 +5,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useColors, useScheme } from "@/components/theme";
 import { Avatar, Button, Chip, Gap, ListGroup, ListRow, Screen, Section, Segmented, Txt } from "@/components/ui";
 import { AccountSheet, type AccountEdit } from "@/features/account-edit";
+import { useHasCourses } from "@/features/inbox";
 import { confirmSignOut } from "@/features/space-header";
 import { INSTITUTE } from "@/lib/content";
 import { useAuth } from "@/providers/auth";
@@ -20,6 +21,7 @@ function Profile() {
   const { user, signOut } = useAuth();
   const { mode, setMode } = useScheme();
   const [edit, setEdit] = useState<AccountEdit>(null);
+  const hasCourses = useHasCourses();
   if (!user) return null;
   const roleLabel = user.role === "teacher" ? "Teacher" : user.role === "admin" ? "Administrator" : "Learner";
   return (
@@ -33,13 +35,14 @@ function Profile() {
       </Animated.View>
       <Gap size={space.xxl} />
       <View style={{ gap: space.xl }}>
+        {hasCourses || user.role === "teacher" ? (
         <Section title="Your space">
           <ListGroup>
-            {user.role !== "admin" ? <ListRow first icon="message-circle" title="Inbox" subtitle="Conversations with your teachers and learners" onPress={() => router.navigate("/inbox")} /> : null}
-            <ListRow first={user.role === "admin"} icon={user.role === "teacher" ? "edit-3" : "book-open"} title={user.role === "teacher" ? "Your classes" : user.role === "admin" ? "Course catalogue" : "My courses"} onPress={() => router.navigate("/courses")} />
-            {user.role === "teacher" ? <ListRow icon="user-check" iconColor={c.info} title="Private lessons" onPress={() => router.push("/teacher/private")} /> : null}
+            {hasCourses ? <ListRow first icon={user.role === "teacher" ? "edit-3" : "book-open"} title={user.role === "teacher" ? "Your classes" : user.role === "admin" ? "Course catalogue" : "My courses"} onPress={() => router.navigate("/courses")} /> : null}
+            {user.role === "teacher" ? <ListRow first={!hasCourses} icon="user-check" iconColor={c.info} title="Private lessons" onPress={() => router.push("/teacher/private")} /> : null}
           </ListGroup>
         </Section>
+        ) : null}
         <Section title="Account">
           <ListGroup>
             <ListRow first icon="user" title="Your name" subtitle={user.fullName} onPress={() => setEdit("name")} />

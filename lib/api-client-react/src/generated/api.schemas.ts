@@ -42,6 +42,7 @@ export const CourseId = {
   'tuhfatul-atfaal': 'tuhfatul-atfaal',
   jazariyyah: 'jazariyyah',
   'shatibiyya-durrah': 'shatibiyya-durrah',
+  'bayna-yadayk': 'bayna-yadayk',
 } as const;
 
 export interface AdminStudentTeacherAssignment {
@@ -497,6 +498,8 @@ export interface LessonInput {
   status: LessonInputStatus;
   type: LessonType;
   content: TeacherLessonContent;
+  /** Free for everyone, signed in or not (the course's opening lessons). */
+  freePreview?: boolean;
 }
 
 export type CourseLessonStatus = typeof CourseLessonStatus[keyof typeof CourseLessonStatus];
@@ -517,7 +520,16 @@ export interface CourseLesson {
   type: LessonType;
   content: StudentLessonContent;
   updated: string;
+  freePreview?: boolean;
 }
+
+/**
+ * A published lesson as a visitor sees it. Locked lessons carry no url or content.
+ */
+export type PreviewLesson = CourseLesson & {
+  freePreview: boolean;
+  locked: boolean;
+};
 
 export type TeacherLesson = LessonInput & {
   id: number;
@@ -704,6 +716,40 @@ export interface PrivateLessonStudent {
   /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
   id: string;
   fullName: string;
+}
+
+export interface Homework {
+  id: number;
+  teacherId: string;
+  teacherName: string;
+  studentId: string;
+  studentName: string;
+  title: string;
+  details: string;
+  /** yyyy-mm-dd, or empty for no due date */
+  dueOn: string;
+  done: boolean;
+  /** @nullable */
+  doneAt: string | null;
+  createdAt: string;
+}
+
+export interface HomeworkInput {
+  /** @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ */
+  studentId: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 4000 */
+  details?: string;
+  /** @pattern ^(\d{4}-\d{2}-\d{2})?$ */
+  dueOn?: string;
+}
+
+export interface HomeworkStatusInput {
+  done: boolean;
 }
 
 export interface PrivateLessonInput {

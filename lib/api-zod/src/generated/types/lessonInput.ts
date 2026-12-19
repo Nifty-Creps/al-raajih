@@ -29,4 +29,6 @@ export interface LessonInput {
   status: LessonInputStatus;
   type: LessonType;
   content: TeacherLessonContent;
+  /** Free for everyone, signed in or not (the course's opening lessons). */
+  freePreview?: boolean;
 }

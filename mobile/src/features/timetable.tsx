@@ -2,8 +2,8 @@ import { Feather } from "@expo/vector-icons";
 import { useQueries } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useMemo } from "react";
-import { Linking, StyleSheet, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import {
   getGetPrivateLessonHomeQueryKey,
@@ -21,7 +21,6 @@ import {
 import { useColors } from "@/components/theme";
 import { Button, Glass, Tappable, Txt, tap } from "@/components/ui";
 import { countdown, meetingProviderName } from "@/lib/format";
-import { JoinButtons } from "./live";
 import { useAuth } from "@/providers/auth";
 import { accentFor, fonts, radius, space } from "@/theme";
 
@@ -174,8 +173,21 @@ export function WeekStrip({ weekStart, selected, onSelect, events }: { weekStart
   );
 }
 
+/** Small "Join" pill: the camera icon says the rest. */
+function JoinPill({ url, label, live }: { url: string; label: string; live?: boolean }) {
+  const c = useColors();
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`${label} on ${meetingProviderName(url)}`} hitSlop={6}
+      onPress={() => { tap(); void Linking.openURL(url); }}
+      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 6, height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: live ? c.danger : c.text, opacity: pressed ? 0.85 : 1 })}>
+      <Feather name="video" size={14} color={c.bg} />
+      <Txt variant="caption" color={c.bg} style={{ fontFamily: fonts.bodyBold }}>{label}</Txt>
+    </Pressable>
+  );
+}
+
 /** One lesson on the day's timeline: time on the left, a coloured node on the rail, a glass card. */
-export function TimelineItem({ event, isTeacher, last, index }: { event: TimetableEvent; isTeacher: boolean; last: boolean; index: number }) {
+export function TimelineItem({ event, isTeacher, last, index, showJoin }: { event: TimetableEvent; isTeacher: boolean; last: boolean; index: number; showJoin?: boolean }) {
   const c = useColors();
   const end = new Date(event.start.getTime() + event.minutes * 60_000);
   const when = countdown(event.start.toISOString(), event.minutes);
@@ -202,9 +214,16 @@ export function TimelineItem({ event, isTeacher, last, index }: { event: Timetab
               <Txt variant="caption" color={event.color} numberOfLines={1} style={{ flex: 1, fontFamily: fonts.bodyBold }}>{event.where}</Txt>
               <Txt variant="caption" color={live ? c.danger : c.faint}>{live ? "● Live now" : past ? "Ended" : when}</Txt>
             </View>
-            <Txt variant="heading" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>{event.title}</Txt>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+              <Txt variant="heading" numberOfLines={2} style={{ flex: 1, fontSize: 17, lineHeight: 22 }}>{event.title}</Txt>
+              {(live || (showJoin && !past)) && event.meetingUrl ? (
+                <View style={{ flexDirection: "row", gap: 6 }}>
+                  <JoinPill url={event.meetingUrl} label={event.secondMeetingUrl ? "Join 1" : "Join"} live={live} />
+                  {event.secondMeetingUrl ? <JoinPill url={event.secondMeetingUrl} label="Join 2" /> : null}
+                </View>
+              ) : null}
+            </View>
             <Txt variant="small" muted numberOfLines={1}>{timeLabel(event.start)} – {timeLabel(end)} · {event.who}</Txt>
-            {live ? <JoinButtons compact url={event.meetingUrl} second={event.secondMeetingUrl} style={{ marginTop: space.sm }} /> : null}
           </Glass>
         </Tappable>
       </View>
@@ -227,5 +246,44 @@ export function UpcomingRow({ event, isTeacher, first }: { event: TimetableEvent
       </View>
       <Feather name="chevron-right" size={16} color={c.faint} />
     </Tappable>
+  );
+}
+
+/**
+ * The timetable on Home: this week's strip, the chosen day's lessons, and the next one after it.
+ * Used where there's no course card to lead with (1-to-1 learners and teachers).
+ */
+export function CalendarGlance() {
+  const c = useColors();
+  const { events, isTeacher, isLoading } = useTimetable();
+  const [selected, setSelected] = useState(() => new Date());
+  const weekStart = startOfWeek(selected);
+  const dayEvents = events.filter((e) => dayKey(e.start) === dayKey(selected));
+  const endOfDay = addDays(new Date(selected.getFullYear(), selected.getMonth(), selected.getDate()), 1).getTime();
+  const nextAfter = events.find((e) => e.start.getTime() >= endOfDay);
+  const isToday = dayKey(selected) === dayKey(new Date());
+  return (
+    <View style={{ gap: space.lg }}>
+      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
+        <Txt variant="heading">Your calendar</Txt>
+        <Tappable accessibilityLabel="Open the timetable" onPress={() => { tap(); router.push("/timetable"); }} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+          <Txt variant="caption" muted>{fmt({ month: "long" }, selected)}</Txt>
+          <Feather name="chevron-right" size={14} color={c.muted} />
+        </Tappable>
+      </View>
+      <Glass style={{ borderRadius: radius.xl, padding: space.sm }}>
+        <WeekStrip weekStart={weekStart} selected={selected} onSelect={(d) => { tap(); setSelected(d); }} events={events} />
+      </Glass>
+      {isLoading ? null : dayEvents.length ? (
+        <View>{dayEvents.map((e, i) => <TimelineItem key={e.key} event={e} isTeacher={isTeacher} last={i === dayEvents.length - 1} index={i} showJoin />)}</View>
+      ) : (
+        <Txt variant="small" faint center>Nothing booked {isToday ? "today" : `on ${fmt({ weekday: "long" }, selected)}`}.</Txt>
+      )}
+      {!isLoading && nextAfter ? (
+        <Glass style={{ borderRadius: radius.lg, overflow: "hidden" }}>
+          <UpcomingRow event={nextAfter} isTeacher={isTeacher} first />
+        </Glass>
+      ) : null}
+    </View>
   );
 }

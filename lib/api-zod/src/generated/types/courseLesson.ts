@@ -21,4 +21,5 @@ export interface CourseLesson {
   type: LessonType;
   content: StudentLessonContent;
   updated: string;
+  freePreview?: boolean;
 }

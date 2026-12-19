@@ -240,21 +240,61 @@ export function HifzTodayCard() {
   const c = useColors();
   const h = useHifz();
   const done = PARTS.filter((p) => h.today[p.part]).length;
-  return (
-    <Tappable accessibilityLabel="Open hifz tracker" onPress={() => router.push("/hifz")} scaleTo={0.985}>
-      <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.lg, flexDirection: "row", alignItems: "center", gap: space.lg }}>
-        <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: done === 3 ? GOLD : "rgba(173,191,202,0.25)" }}>
-          <Txt variant="title" style={{ fontSize: 20, lineHeight: 24 }}>{done}/3</Txt>
-        </View>
-        <View style={{ flex: 1, gap: 3 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Txt variant="kicker" accent>Hifz</Txt>
-            {h.streak ? <Txt variant="caption" color="#F2A65A">· {h.streak}-day streak</Txt> : null}
+  if (h.ready && !h.profile) {
+    return (
+      <Tappable accessibilityLabel="Build your hifz plan" onPress={() => router.push("/hifz-start")} scaleTo={0.985}>
+        <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.xl, gap: space.md }}>
+          <Txt variant="kicker" accent>Hifz</Txt>
+          <Txt variant="title" style={{ fontSize: 22, lineHeight: 28 }}>Build your memorisation plan</Txt>
+          <Txt variant="small" muted>A few quick questions, then a daily plan made for you.</Txt>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: space.xs }}>
+            <Txt variant="caption" accent>Start · under a minute</Txt>
+            <Feather name="arrow-right" size={14} color={c.accent} />
           </View>
-          <Txt variant="heading" numberOfLines={1} style={{ fontSize: 17 }}>{done === 3 ? "Today’s portion is done" : `Lesson: ${h.plan.sabaq}`}</Txt>
-          <Txt variant="small" faint numberOfLines={1}>{h.percent < 1 ? h.memorisedAyahs : h.percent.toFixed(1) + "%"}{h.percent < 1 ? " āyāt memorised" : " of the Qur’an memorised"}</Txt>
+        </Glass>
+      </Tappable>
+    );
+  }
+  // Progress toward the next milestone in whole ajzāʾ, plus the share of the juz furthest along.
+  const m = h.nextMilestone;
+  const partial = Math.max(0, ...h.juzProgress.filter((j) => j.done < j.total).map((j) => j.done / j.total));
+  const amma = h.juzProgress[29];
+  const first = m.juz === 1;
+  const goalPct = Math.min(100, first ? (amma.done / amma.total) * 100 : ((h.juzComplete + partial) / m.juz) * 100);
+  const reached = h.juzComplete >= m.juz;
+  return (
+    <Tappable accessibilityLabel="Open your hifz journey" onPress={() => router.push("/hifz")} scaleTo={0.985}>
+      <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.xl, gap: space.lg }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Txt variant="kicker" accent>Hifz journey</Txt>
+          {h.streak ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <Feather name="zap" size={12} color="#F2A65A" />
+              <Txt variant="caption" color="#F2A65A">{h.streak}-day streak</Txt>
+            </View>
+          ) : null}
         </View>
-        <Feather name="chevron-right" size={18} color={c.faint} />
+        <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space.md }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="display" style={{ fontSize: 38, lineHeight: 42 }}>{h.percent < 10 ? h.percent.toFixed(1) : Math.round(h.percent)}<Txt variant="title" muted style={{ fontSize: 18 }}>%</Txt></Txt>
+            <Txt variant="small" faint>of the Qur’an by heart</Txt>
+          </View>
+          <View style={{ alignItems: "flex-end", gap: 2 }}>
+            <Txt variant="caption" faint>Next</Txt>
+            <Txt variant="bodyStrong">{m.label}</Txt>
+          </View>
+        </View>
+        <View style={{ gap: space.sm }}>
+          <ProgressBar value={goalPct} color={GOLD} height={5} />
+          <Txt variant="caption" faint>{reached ? `${m.label} reached, alḥamdulillāh` : first ? `${amma.done} of ${amma.total} āyāt of Juz ʿAmma` : `${h.juzComplete} of ${m.juz} ajzāʾ complete`}</Txt>
+        </View>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: c.line }}>
+          <View style={{ flexDirection: "row", gap: 5 }}>
+            {PARTS.map((p) => <View key={p.part} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: h.today[p.part] ? p.color : `rgba(${neutral(c)},0.14)` }} />)}
+          </View>
+          <Txt variant="small" numberOfLines={1} style={{ flex: 1 }}>{done === 3 ? "Today’s portion is done" : `Today: ${h.plan.sabaq}`}</Txt>
+          <Feather name="chevron-right" size={16} color={c.faint} />
+        </View>
       </Glass>
     </Tappable>
   );

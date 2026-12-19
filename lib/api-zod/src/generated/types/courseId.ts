@@ -13,4 +13,5 @@ export const CourseId = {
   'tuhfatul-atfaal': 'tuhfatul-atfaal',
   jazariyyah: 'jazariyyah',
   'shatibiyya-durrah': 'shatibiyya-durrah',
+  'bayna-yadayk': 'bayna-yadayk',
 } as const;

@@ -15,6 +15,21 @@ let ready: Promise<void> | null = null;
 const UPGRADES = [
   `alter table public.course_live_sessions add column if not exists second_meeting_url text not null default ''`,
   `alter table public.private_lessons add column if not exists second_meeting_url text not null default ''`,
+  `alter table public.course_lessons add column if not exists free_preview boolean not null default false`,
+  `create table if not exists public.homework (
+    id serial primary key not null,
+    teacher_id uuid not null references public.auth_users(id) on delete cascade,
+    student_id uuid not null references public.auth_users(id) on delete cascade,
+    title text not null,
+    details text default '' not null,
+    due_on text default '' not null,
+    done boolean default false not null,
+    done_at timestamp with time zone,
+    created_at timestamp with time zone default now() not null
+  )`,
+  `create index if not exists homework_student_idx on public.homework using btree (student_id)`,
+  `create index if not exists homework_teacher_idx on public.homework using btree (teacher_id)`,
+  `alter table public.homework enable row level security`,
 ];
 
 async function createTablesIfMissing(): Promise<void> {

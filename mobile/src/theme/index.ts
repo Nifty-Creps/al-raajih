@@ -138,6 +138,7 @@ export const courseAccents = {
   "tuhfatul-atfaal": { accent: "#B9CF7A", deep: "#6E8237", soft: "rgba(185,207,122,0.14)", brass: "#B9CF7A", glow: "rgba(185,207,122,0.28)", label: "Olive" },
   jazariyyah: { accent: "#8FB7EA", deep: "#3E5F86", soft: "rgba(143,183,234,0.14)", brass: "#8FB7EA", glow: "rgba(143,183,234,0.28)", label: "Sky" },
   "shatibiyya-durrah": { accent: "#82D6B2", deep: "#3F7A62", soft: "rgba(130,214,178,0.14)", brass: "#82D6B2", glow: "rgba(130,214,178,0.28)", label: "Sage" },
+  "bayna-yadayk": { accent: "#E3B98A", deep: "#8A6236", soft: "rgba(227,185,138,0.14)", brass: "#E3B98A", glow: "rgba(227,185,138,0.28)", label: "Sand" },
 } as const;
 
 export function accentFor(courseId: string | undefined) {

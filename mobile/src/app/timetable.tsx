@@ -28,7 +28,8 @@ export default function TimetableScreen() {
   const schedule = () => {
     tap();
     if (courses.length === 1) router.push({ pathname: "/teacher/[courseId]", params: { courseId: courses[0].id, tab: "live", action: "new" } });
-    else router.navigate("/courses");
+    else if (courses.length) router.navigate("/courses");
+    else router.push("/teacher/private");
   };
 
   const dayTitle = isToday ? "Today" : dayKey(selected) === dayKey(addDays(today, 1)) ? "Tomorrow" : fmt({ weekday: "long" }, selected);

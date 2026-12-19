@@ -26,6 +26,8 @@ import { useAuth } from "@/providers/auth";
 import { accentFor, fonts, palette, radius, space } from "@/theme";
 import { ConversationList, useInbox } from "./inbox";
 import { HomeGreeting } from "./space-header";
+import { CalendarGlance } from "./timetable";
+import { TeacherHomework } from "./homework";
 
 type StudioTab = "lessons" | "live" | "resources" | "community" | "messages";
 type Action = { tab: StudioTab; action?: "new" };
@@ -197,6 +199,14 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
         </Animated.View>
       ) : null}
 
+      {!courses.isLoading && !list.length ? (
+        <Animated.View entering={FadeInDown.duration(400).delay(60)}>
+          <CalendarGlance />
+        </Animated.View>
+      ) : null}
+
+      {/* Course tools only make sense for teachers with a course. */}
+      {list.length ? (
       <Animated.View entering={FadeInDown.duration(400).delay(120)} style={{ marginTop: 40 }}>
         <Section style={{ gap: space.lg }} title="Quick actions">
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
@@ -214,15 +224,19 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
           </View>
         </Section>
       </Animated.View>
+      ) : null}
+
+      <TeacherHomework style={{ marginTop: 40 }} />
 
       {inbox.items.length ? (
         <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ marginTop: 40 }}>
-          <Section style={{ gap: space.lg }} title="Recent messages" action="Inbox" onAction={() => router.navigate("/inbox")}>
+          <Section style={{ gap: space.lg }} title="Recent messages" action="Messages" onAction={() => router.navigate("/inbox")}>
             <ConversationList items={inbox.items.slice(0, 3)} />
           </Section>
         </Animated.View>
       ) : null}
 
+      {courses.isLoading || courses.error || list.length ? (
       <Animated.View entering={FadeInDown.duration(400).delay(200)} style={{ marginTop: 40 }}>
         <Section style={{ gap: space.lg }} title="Your classes" action={list.length > 2 ? "All" : undefined} onAction={() => router.navigate("/courses")}>
           {courses.isLoading ? (
@@ -236,6 +250,7 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
           )}
         </Section>
       </Animated.View>
+      ) : null}
 
       <Gap size={space.xl} />
       <ListGroup>

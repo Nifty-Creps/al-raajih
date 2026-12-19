@@ -21,6 +21,8 @@ export const images = {
     "tuhfatul-atfaal": require("../../assets/images/covers/tuhfatul-atfaal.webp"),
     jazariyyah: require("../../assets/images/covers/jazariyyah.webp"),
     "shatibiyya-durrah": require("../../assets/images/covers/shatibiyya-durrah.webp"),
+    // No photo of its own yet: the manuscript plate until the institute supplies one.
+    "bayna-yadayk": require("../../assets/images/atelier-ustadh-ibrahim-manuscript.png"),
   } as Record<CourseId, number>,
 };
 
@@ -85,6 +87,10 @@ export type PublicCourse = {
   detail: string;
   action: string;
   arabic?: string;
+  /** Full-course price shown at checkout; leave out until the institute sets one. */
+  fee?: string;
+  /** One line for the course page, under the title. */
+  blurb?: string;
 };
 
 export const publicCourses: PublicCourse[] = [
@@ -96,6 +102,8 @@ export const publicCourses: PublicCourse[] = [
     detail: "Weekly · Begins 17 October · £45",
     action: "View course and enrol",
     arabic: "تُحْفَةُ الأَطْفَال",
+    fee: "£45",
+    blurb: "The foundational poem of tajwīd, line by line.",
   },
   {
     id: "jazariyyah",
@@ -105,6 +113,7 @@ export const publicCourses: PublicCourse[] = [
     detail: "Further course details forthcoming",
     action: "Ask about this course",
     arabic: "الجزرية",
+    blurb: "Ibn al-Jazarī’s poem on the rules of recitation.",
   },
   {
     id: "shatibiyya-durrah",
@@ -114,6 +123,17 @@ export const publicCourses: PublicCourse[] = [
     detail: "Further course details forthcoming",
     action: "Ask about this course",
     arabic: "الشاطبية والدرة",
+    blurb: "The poems of the seven and ten qirāʾāt.",
+  },
+  {
+    id: "bayna-yadayk",
+    number: "04",
+    title: "Bayna Yadayk",
+    teacher: "Al-Raajih Institute",
+    detail: "Arabic language · Book 1",
+    action: "View course",
+    arabic: "العربية بين يديك",
+    blurb: "Arabic from the first word, with the Bayna Yadayk series.",
   },
 ];
 
@@ -209,6 +229,7 @@ export const COURSE_TITLES: Record<CourseId, string> = {
   "tuhfatul-atfaal": "Tuhfatul Atfaal",
   jazariyyah: "Jazariyyah",
   "shatibiyya-durrah": "Shatibiyya + Durrah",
+  "bayna-yadayk": "Al-Arabiyyah Bayna Yadayk",
 };
 
 export function whatsappUrl(message?: string) {
