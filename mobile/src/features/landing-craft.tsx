@@ -5,11 +5,12 @@
 import { HeroVideo } from "@/components/hero-video";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withRepeat, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { useColors } from "@/components/theme";
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars } from "@/lib/content";
@@ -335,6 +336,9 @@ const courseLine: Record<string, string> = {
   "bayna-yadayk": "Arabic language · Book 1",
 };
 
+/** A calm, slightly soft spring for the rail settling on a card. */
+const SETTLE = { damping: 26, stiffness: 170, mass: 0.9, overshootClamping: true } as const;
+
 /** The three courses on a rail that travels sideways under vertical scroll. */
 export function CoursePan() {
   const p = useSite();
@@ -354,7 +358,53 @@ function CourseStage({ progress, still, vw, ww, gutter, p }: { progress: SharedV
   const side = (vw >= 700 ? 32 : 24) + gutter;
   // Pan until the last card lines up with the content's right edge (cards may bleed into the side margins).
   const travel = Math.max(0, publicCourses.length * (card + gap) - gap - (ww - side * 2));
-  const rail = useAnimatedStyle(() => ({ transform: [{ translateX: -interpolate(progress.value, [0.1, 0.9], [0, travel], Extrapolation.CLAMP) }] }));
+  // Scrolling down pans the rail, and it can also be swiped, dragged, trackpad-scrolled sideways or
+  // stepped with the arrows (jef: some phone users find the scroll-only pan hard).
+  const nudge = useSharedValue(0);
+  const start = useSharedValue(0);
+  const base = useDerivedValue(() => interpolate(progress.value, [0.1, 0.9], [0, travel], Extrapolation.CLAMP));
+  const offset = useDerivedValue(() => Math.min(travel, Math.max(0, base.value + nudge.value)));
+  const rail = useAnimatedStyle(() => ({ transform: [{ translateX: -offset.value }] }));
+  const pan = Gesture.Pan()
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-14, 14])
+    .onBegin(() => {
+      start.value = offset.value - base.value;
+    })
+    .onUpdate((e) => {
+      nudge.value = Math.min(travel - base.value, Math.max(-base.value, start.value - e.translationX));
+    })
+    .onEnd((e) => {
+      // Carry the flick a little, then settle so a whole card lines up.
+      const pitch = card + gap;
+      const projected = offset.value - e.velocityX * 0.2;
+      const snapped = Math.min(travel, Math.max(0, Math.round(projected / pitch) * pitch));
+      nudge.value = withSpring(snapped - base.value, SETTLE);
+    });
+  const step = (dir: 1 | -1) => {
+    const pitch = card + gap;
+    const target = Math.min(travel, Math.max(0, (Math.round(offset.value / pitch) + dir) * pitch));
+    nudge.value = withSpring(target - base.value, SETTLE);
+  };
+  const railRef = useRef<React.ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    if (Platform.OS !== "web" || still) return;
+    const node = railRef.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      // Ease toward the wheel's target instead of jumping with each event.
+      wheelTo = Math.min(travel - base.value, Math.max(-base.value, (wheelTo ?? nudge.value) + e.deltaX));
+      nudge.value = withTiming(wheelTo, { duration: 180, easing: Easing.out(Easing.quad) });
+      if (wheelIdle) clearTimeout(wheelIdle);
+      wheelIdle = setTimeout(() => (wheelTo = null), 200);
+    };
+    let wheelTo: number | null = null;
+    let wheelIdle: ReturnType<typeof setTimeout> | null = null;
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [still, travel, nudge, base]);
   const head = <CraftHead n="01" label="THE COURSE LIBRARY" lead="Our " em="courses." link="ALL COURSES" onLink={() => router.navigate("/courses")} />;
   const cards = publicCourses.map((c) => (
     <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={`${c.title} with ${c.teacher}`} onPress={() => router.push(`/course/${c.id}`)} style={{ width: still ? undefined : card, height: still ? 300 : card * 1.05, maxHeight: xl ? 520 : 440, borderRadius: 18, overflow: "hidden", backgroundColor: "#1B2226" }}>
@@ -375,7 +425,19 @@ function CourseStage({ progress, still, vw, ww, gutter, p }: { progress: SharedV
   return (
     <View style={{ flex: 1, justifyContent: "center", gap: vw >= 700 ? 28 : 32 }}>
       {head}
-      <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: side }, rail]}>{cards}</Animated.View>
+      <GestureDetector gesture={pan}>
+        <View ref={railRef} collapsable={false} style={Platform.OS === "web" ? ({ cursor: "grab", touchAction: "pan-y", userSelect: "none" } as object) : undefined}>
+          <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: side }, rail]}>{cards}</Animated.View>
+        </View>
+      </GestureDetector>
+      <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 10, paddingHorizontal: side, marginTop: vw >= 700 ? -8 : -12 }}>
+        {([[-1, "arrow-left", "Previous course"], [1, "arrow-right", "Next course"]] as const).map(([dir, icon, label]) => (
+          <Pressable key={icon} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} onPress={() => step(dir)}
+            style={(({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: p.line, backgroundColor: hovered ? p.card : "transparent", opacity: pressed ? 0.7 : 1 })) as never}>
+            <Feather name={icon} size={17} color={p.text} />
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
