@@ -217,7 +217,7 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
 
       {inbox.items.length ? (
         <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ marginTop: 40 }}>
-          <Section style={{ gap: space.lg }} title="Recent messages" action="Inbox" onAction={() => router.navigate("/inbox")}>
+          <Section style={{ gap: space.lg }} title="Recent messages" action="Messages" onAction={() => router.navigate("/inbox")}>
             <ConversationList items={inbox.items.slice(0, 3)} />
           </Section>
         </Animated.View>

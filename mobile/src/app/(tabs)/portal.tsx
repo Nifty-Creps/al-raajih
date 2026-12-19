@@ -35,8 +35,7 @@ function Profile() {
       <View style={{ gap: space.xl }}>
         <Section title="Your space">
           <ListGroup>
-            {user.role !== "admin" ? <ListRow first icon="message-circle" title="Inbox" subtitle="Conversations with your teachers and learners" onPress={() => router.navigate("/inbox")} /> : null}
-            <ListRow first={user.role === "admin"} icon={user.role === "teacher" ? "edit-3" : "book-open"} title={user.role === "teacher" ? "Your classes" : user.role === "admin" ? "Course catalogue" : "My courses"} onPress={() => router.navigate("/courses")} />
+            <ListRow first icon={user.role === "teacher" ? "edit-3" : "book-open"} title={user.role === "teacher" ? "Your classes" : user.role === "admin" ? "Course catalogue" : "My courses"} onPress={() => router.navigate("/courses")} />
             {user.role === "teacher" ? <ListRow icon="user-check" iconColor={c.info} title="Private lessons" onPress={() => router.push("/teacher/private")} /> : null}
           </ListGroup>
         </Section>

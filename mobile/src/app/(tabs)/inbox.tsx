@@ -44,7 +44,8 @@ export default function InboxScreen() {
           <Txt variant="display">Messages</Txt>
           <Txt variant="small" faint>{inbox.unread ? `${inbox.unread} unread` : teacher ? "Your learners, across every class" : "Your teachers, in one place"}</Txt>
         </View>
-        <IconButton name="edit" label="New message" onPress={() => setComposing(true)} color={c.accent} />
+        {/* Learners never pick: their assigned teachers are already listed below. */}
+        {teacher ? <IconButton name="edit" label="New message" onPress={() => setComposing(true)} color={c.accent} /> : null}
       </View>
       <Gap size={space.lg} />
       <Field label="" icon="search" placeholder="Search" value={search} onChangeText={setSearch} autoCapitalize="none" />
@@ -82,8 +83,8 @@ export default function InboxScreen() {
       ) : (
         <EmptyState
           icon={filter === "unread" ? "check-circle" : "message-circle"}
-          title={filter === "unread" ? "You’re all caught up" : search ? "No matches" : "No conversations yet"}
-          copy={filter === "unread" ? "New replies will show up here first." : teacher ? "Start a conversation with a learner in any of your classes." : "Ask your teacher a question about a lesson or class."}
+          title={filter === "unread" ? "You’re all caught up" : search ? "No matches" : teacher ? "No conversations yet" : "No teacher yet"}
+          copy={filter === "unread" ? "New replies will show up here first." : teacher ? "Start a conversation with a learner in any of your classes." : "Your teacher will appear here as soon as the institute assigns you one."}
         />
       )}
       {composing ? <ComposeSheet courses={inbox.courses} includePrivate={inbox.hasPrivate} onClose={() => setComposing(false)} /> : null}
