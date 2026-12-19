@@ -15,6 +15,7 @@ let ready: Promise<void> | null = null;
 const UPGRADES = [
   `alter table public.course_live_sessions add column if not exists second_meeting_url text not null default ''`,
   `alter table public.private_lessons add column if not exists second_meeting_url text not null default ''`,
+  `alter table public.course_lessons add column if not exists free_preview boolean not null default false`,
 ];
 
 async function createTablesIfMissing(): Promise<void> {

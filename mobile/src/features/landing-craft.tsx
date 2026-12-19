@@ -332,6 +332,7 @@ const courseLine: Record<string, string> = {
   "tuhfatul-atfaal": "Weekly, from 17 October",
   jazariyyah: "Details coming soon",
   "shatibiyya-durrah": "Details coming soon",
+  "bayna-yadayk": "Arabic language · Book 1",
 };
 
 /** The three courses on a rail that travels sideways under vertical scroll. */

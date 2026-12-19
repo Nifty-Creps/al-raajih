@@ -50,6 +50,7 @@ import type {
   Course,
   CourseEnquiryInput,
   CourseEnquiryReceipt,
+  CourseId,
   CourseLesson,
   CourseResource,
   CourseResourceInput,
@@ -77,6 +78,7 @@ import type {
   PasswordChangeInput,
   PasswordResetInput,
   PortalAccess,
+  PreviewLesson,
   PrivateConversation,
   PrivateConversationInput,
   PrivateLesson,
@@ -2082,6 +2084,77 @@ export function useListLessons<TData = Awaited<ReturnType<typeof listLessons>>, 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListLessonsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPreviewLessonsUrl = (courseId: CourseId,) => {
+
+
+
+
+  return `/api/public/courses/${courseId}/lessons`
+}
+
+export const listPreviewLessons = async (courseId: CourseId, options?: RequestInit): Promise<PreviewLesson[]> => {
+
+  return customFetch<PreviewLesson[]>(getListPreviewLessonsUrl(courseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPreviewLessonsQueryKey = (courseId: CourseId,) => {
+    return [
+    `/api/public/courses/${courseId}/lessons`
+    ] as const;
+    }
+
+
+export const getListPreviewLessonsQueryOptions = <TData = Awaited<ReturnType<typeof listPreviewLessons>>, TError = ErrorType<unknown>>(courseId: CourseId, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPreviewLessons>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPreviewLessonsQueryKey(courseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPreviewLessons>>> = ({ signal }) => listPreviewLessons(courseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: courseId !== null && courseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPreviewLessons>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPreviewLessonsQueryResult = NonNullable<Awaited<ReturnType<typeof listPreviewLessons>>>
+export type ListPreviewLessonsQueryError = ErrorType<unknown>
+
+
+
+export function useListPreviewLessons<TData = Awaited<ReturnType<typeof listPreviewLessons>>, TError = ErrorType<unknown>>(
+ courseId: CourseId, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPreviewLessons>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPreviewLessonsQueryOptions(courseId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

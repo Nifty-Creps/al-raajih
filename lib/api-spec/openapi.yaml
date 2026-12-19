@@ -619,6 +619,24 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CourseLesson"
+  /public/courses/{courseId}/lessons:
+    parameters:
+      - name: courseId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/CourseId"
+    get:
+      operationId: listPreviewLessons
+      responses:
+        "200":
+          description: The course's published lessons; free previews are playable, the rest locked
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PreviewLesson"
   /lessons/{id}/quiz/check:
     parameters:
       - name: id
@@ -1763,7 +1781,7 @@ components:
           enum: [/learn, /teacher, /admin]
     CourseId:
       type: string
-      enum: [tuhfatul-atfaal, jazariyyah, shatibiyya-durrah]
+      enum: [tuhfatul-atfaal, jazariyyah, shatibiyya-durrah, bayna-yadayk]
     Course:
       type: object
       required: [id, title, slug, description, instructorName]
@@ -2030,6 +2048,9 @@ components:
           $ref: "#/components/schemas/LessonType"
         content:
           $ref: "#/components/schemas/TeacherLessonContent"
+        freePreview:
+          type: boolean
+          description: Free for everyone, signed in or not (the course's opening lessons).
     CourseLesson:
       type: object
       required: [id, courseId, title, unit, duration, url, status, type, content, updated]
@@ -2055,6 +2076,19 @@ components:
           $ref: "#/components/schemas/StudentLessonContent"
         updated:
           type: string
+        freePreview:
+          type: boolean
+    PreviewLesson:
+      description: A published lesson as a visitor sees it. Locked lessons carry no url or content.
+      allOf:
+        - $ref: "#/components/schemas/CourseLesson"
+        - type: object
+          required: [freePreview, locked]
+          properties:
+            freePreview:
+              type: boolean
+            locked:
+              type: boolean
     TeacherLesson:
       allOf:
         - $ref: "#/components/schemas/LessonInput"

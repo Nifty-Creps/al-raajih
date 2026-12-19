@@ -42,6 +42,7 @@ export const CourseId = {
   'tuhfatul-atfaal': 'tuhfatul-atfaal',
   jazariyyah: 'jazariyyah',
   'shatibiyya-durrah': 'shatibiyya-durrah',
+  'bayna-yadayk': 'bayna-yadayk',
 } as const;
 
 export interface AdminStudentTeacherAssignment {
@@ -497,6 +498,8 @@ export interface LessonInput {
   status: LessonInputStatus;
   type: LessonType;
   content: TeacherLessonContent;
+  /** Free for everyone, signed in or not (the course's opening lessons). */
+  freePreview?: boolean;
 }
 
 export type CourseLessonStatus = typeof CourseLessonStatus[keyof typeof CourseLessonStatus];
@@ -517,7 +520,16 @@ export interface CourseLesson {
   type: LessonType;
   content: StudentLessonContent;
   updated: string;
+  freePreview?: boolean;
 }
+
+/**
+ * A published lesson as a visitor sees it. Locked lessons carry no url or content.
+ */
+export type PreviewLesson = CourseLesson & {
+  freePreview: boolean;
+  locked: boolean;
+};
 
 export type TeacherLesson = LessonInput & {
   id: number;

@@ -276,6 +276,7 @@ const courseDetail: Record<string, string> = {
   "tuhfatul-atfaal": "Live weekly · Begins 17 Oct",
   jazariyyah: "Details forthcoming",
   "shatibiyya-durrah": "Details forthcoming",
+  "bayna-yadayk": "Arabic language",
 };
 
 export function CourseRow() {

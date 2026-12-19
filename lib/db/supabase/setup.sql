@@ -18,6 +18,7 @@ CREATE TABLE "course_lessons" (
 	"type" text DEFAULT 'video' NOT NULL,
 	"content" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"status" text DEFAULT 'Draft' NOT NULL,
+	"free_preview" boolean DEFAULT false NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 

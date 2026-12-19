@@ -19,6 +19,7 @@ const courseLine: Record<string, string> = {
   "tuhfatul-atfaal": "Weekly, from 17 October · £45",
   jazariyyah: "Details coming soon",
   "shatibiyya-durrah": "Details coming soon",
+  "bayna-yadayk": "Arabic language · Book 1",
 };
 
 export function CourseLibrary() {

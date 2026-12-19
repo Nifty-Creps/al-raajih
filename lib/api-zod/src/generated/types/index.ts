@@ -86,6 +86,7 @@ export * from './passwordChangeInput';
 export * from './passwordResetInput';
 export * from './portalAccess';
 export * from './portalAccessDestination';
+export * from './previewLesson';
 export * from './privateConversation';
 export * from './privateConversationInput';
 export * from './privateLesson';

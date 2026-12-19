@@ -109,6 +109,7 @@ export default function LessonEditorScreen() {
   const [linkLabel, setLinkLabel] = useState("");
   const [questions, setQuestions] = useState<TeacherQuizQuestion[]>([]);
   const [published, setPublished] = useState(false);
+  const [freePreview, setFreePreview] = useState(false);
   const [error, setError] = useState("");
   const [hydrated, setHydrated] = useState(!id);
 
@@ -123,6 +124,7 @@ export default function LessonEditorScreen() {
       setLinkLabel(existing.content.linkLabel ?? "");
       setQuestions(existing.content.questions ?? []);
       setPublished(existing.status === "Published");
+      setFreePreview(existing.freePreview ?? false);
       setHydrated(true);
     }
   }, [existing, hydrated]);
@@ -144,6 +146,7 @@ export default function LessonEditorScreen() {
       duration: duration.trim(),
       url: type === "video" || type === "resource" ? url.trim() : "",
       status: published ? "Published" : "Draft",
+      freePreview,
       type,
       content: {
         ...(body.trim() ? { body: body.trim() } : {}),
@@ -242,6 +245,7 @@ export default function LessonEditorScreen() {
         ) : null}
         <View style={{ borderRadius: radius.lg, padding: space.md, borderWidth: 1, borderColor: "rgba(30,42,33,0.1)" }}>
           <CheckRow checked={published} onToggle={() => setPublished((p) => !p)} label="Published" description={published ? "Learners can see this lesson." : "Saved as a draft only you can see."} />
+          <CheckRow checked={freePreview} onToggle={() => setFreePreview((f) => !f)} label="Free preview" description={freePreview ? "Anyone can watch this on the course page, no account needed." : "Only learners who have the course can open it."} />
         </View>
         {error ? <Notice tone="danger">{error}</Notice> : null}
         {existing ? <Button label="Remove lesson" kind="danger" icon="trash-2" loading={remove.isPending} onPress={destroy} /> : null}
