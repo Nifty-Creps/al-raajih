@@ -57,14 +57,28 @@ function Tick({ done, onPress, label }: { done: boolean; onPress: () => void; la
   );
 }
 
-/** Student Home: homework from their teacher, ticked off in place. */
+function dueParts(dueOn: string) {
+  if (!dueOn) return null;
+  const [y, m, d] = dueOn.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return { weekday: date.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase(), day: String(d) };
+}
+
+const shortTeacher = (name: string) => {
+  const parts = name.split(/\s+/).filter(Boolean);
+  return parts.length > 2 ? parts.slice(0, 2).join(" ") : name;
+};
+
+/** Student Home: one quiet line per homework, the full brief opens in a sheet. */
 export function HomeworkCard({ items }: { items: Homework[] }) {
   const c = useColors();
   const queryClient = useQueryClient();
   const update = useUpdateHomeworkStatus();
   const [ticked, setTicked] = useState<Record<number, boolean>>({});
-  const teacher = items[0]?.teacherName ?? "";
-  const shown = items.slice(0, 3);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const next = items[0];
+  const opened = items.find((h) => h.id === openId) ?? null;
+  if (!next) return null;
   const toggle = (h: Homework) => {
     const done = !ticked[h.id];
     tap();
@@ -79,28 +93,50 @@ export function HomeworkCard({ items }: { items: Homework[] }) {
       },
     );
   };
+  const due = dueParts(next.dueOn);
+  const label = dueLabel(next.dueOn);
+  const overdue = label === "Overdue";
+  const done = !!ticked[next.id];
   return (
-    <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.xl, gap: space.lg }}>
-      <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md }}>
-        <Txt variant="kicker" accent>Homework</Txt>
-        <Txt variant="caption" faint numberOfLines={1} style={{ flexShrink: 1 }}>{teacher ? `From ${teacher}` : ""}</Txt>
-      </View>
-      {shown.map((h, i) => {
-        const done = !!ticked[h.id];
-        const due = dueLabel(h.dueOn);
-        return (
-          <View key={h.id} style={{ flexDirection: "row", gap: space.md, alignItems: "flex-start", paddingTop: i ? space.lg : 0, borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}>
-            <Tick done={done} onPress={() => toggle(h)} label={`Mark "${h.title}" done`} />
-            <View style={{ flex: 1, gap: 4, opacity: done ? 0.5 : 1 }}>
-              <Txt variant="bodyStrong" style={{ textDecorationLine: done ? "line-through" : "none" }}>{h.title}</Txt>
-              {h.details ? <Txt variant="small" muted numberOfLines={3}>{h.details}</Txt> : null}
-              {due ? <Txt variant="caption" color={due === "Overdue" ? c.danger : c.accent}>{due}</Txt> : null}
-            </View>
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Homework: ${next.title}`} onPress={() => { tap(); setOpenId(next.id); }}
+        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}>
+        <Glass rim="rgba(173,191,202,0.25)" style={{ borderRadius: radius.xl, padding: space.lg, flexDirection: "row", alignItems: "center", gap: space.lg }}>
+          <View style={{ width: 56, height: 64, borderRadius: radius.md, alignItems: "center", justifyContent: "center", backgroundColor: overdue ? `${c.danger}1A` : c.accentSoft }}>
+            {due ? (
+              <>
+                <Txt variant="caption" color={overdue ? c.danger : c.accent} style={{ fontSize: 10.5, letterSpacing: 1 }}>{due.weekday}</Txt>
+                <Txt variant="title" style={{ fontSize: 22, lineHeight: 26 }}>{due.day}</Txt>
+              </>
+            ) : (
+              <Feather name="edit-3" size={20} color={c.accent} />
+            )}
           </View>
-        );
-      })}
-      {items.length > shown.length ? <Txt variant="caption" faint>+{items.length - shown.length} more</Txt> : null}
-    </Glass>
+          <View style={{ flex: 1, gap: 3, opacity: done ? 0.5 : 1 }}>
+            <Txt variant="kicker" accent>{items.length > 1 ? `Homework · ${items.length}` : "Homework"}</Txt>
+            <Txt variant="heading" numberOfLines={1} style={{ fontSize: 17, textDecorationLine: done ? "line-through" : "none" }}>{next.title}</Txt>
+            <Txt variant="small" faint numberOfLines={1}>{label && !label.startsWith("Due ") || label === "Due today" || label === "Due tomorrow" ? `${label} · ` : ""}From {shortTeacher(next.teacherName)}</Txt>
+          </View>
+          <Tick done={done} onPress={() => toggle(next)} label={`Mark "${next.title}" done`} />
+        </Glass>
+      </Pressable>
+      <Sheet visible={!!opened} onClose={() => setOpenId(null)} kicker={opened ? `From ${opened.teacherName}` : "Homework"} title="Homework">
+        {items.map((h, i) => {
+          const hDone = !!ticked[h.id];
+          const hDue = dueLabel(h.dueOn);
+          return (
+            <View key={h.id} style={{ flexDirection: "row", gap: space.md, alignItems: "flex-start", paddingTop: i ? space.lg : 0, borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}>
+              <Tick done={hDone} onPress={() => toggle(h)} label={`Mark "${h.title}" done`} />
+              <View style={{ flex: 1, gap: 6, opacity: hDone ? 0.5 : 1 }}>
+                <Txt variant="bodyStrong" style={{ textDecorationLine: hDone ? "line-through" : "none" }}>{h.title}</Txt>
+                {h.details ? <Txt variant="small" muted>{h.details}</Txt> : null}
+                {hDue ? <Txt variant="caption" color={hDue === "Overdue" ? c.danger : c.accent}>{hDue}</Txt> : null}
+              </View>
+            </View>
+          );
+        })}
+      </Sheet>
+    </>
   );
 }
 
