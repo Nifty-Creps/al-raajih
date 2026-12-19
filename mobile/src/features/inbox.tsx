@@ -156,6 +156,24 @@ function useAssignedTeacherChats({ enabled, courses, classLoaded, privateLoaded,
   }, [enabled, privateLoaded, privateTeacher.dataUpdatedAt, items]);
 }
 
+/**
+ * Whether the signed-in learner or teacher has any course. Without one, the courses page and
+ * every link to it are left out (private-only learners and teachers don't need it).
+ * `undefined` while loading.
+ */
+export function useHasCourses(): boolean | undefined {
+  const { user } = useAuth();
+  const isStudent = user?.role === "student";
+  const isTeacher = user?.role === "teacher";
+  const studentCourses = useListStudentCourses({ query: { queryKey: getListStudentCoursesQueryKey(), enabled: isStudent } });
+  const teacherCourses = useListTeacherCourses({ query: { queryKey: getListTeacherCoursesQueryKey(), enabled: isTeacher } });
+  if (!isStudent && !isTeacher) return true;
+  const q = isStudent ? studentCourses : teacherCourses;
+  if (q.isLoading) return undefined;
+  if (q.error) return true;
+  return (q.data?.length ?? 0) > 0;
+}
+
 export function useInboxSummary() {
   const { unread } = useInbox();
   return { unread };

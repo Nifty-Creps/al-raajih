@@ -260,7 +260,7 @@ export function StudentHome() {
             icon="book"
             title="Your study space is ready"
             copy="No courses have been assigned to this account yet. Course access is assigned by institute staff after payment has been verified."
-            action={<Button label="Explore courses" kind="soft" compact onPress={() => router.navigate("/courses")} />}
+            action={<Button label="Contact the institute" kind="soft" compact onPress={() => router.navigate("/contact")} />}
           />
         )}
       </View>

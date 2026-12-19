@@ -197,6 +197,8 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
         </Animated.View>
       ) : null}
 
+      {/* Course tools only make sense for teachers with a course. */}
+      {list.length ? (
       <Animated.View entering={FadeInDown.duration(400).delay(120)} style={{ marginTop: 40 }}>
         <Section style={{ gap: space.lg }} title="Quick actions">
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
@@ -214,6 +216,7 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
           </View>
         </Section>
       </Animated.View>
+      ) : null}
 
       {inbox.items.length ? (
         <Animated.View entering={FadeInDown.duration(400).delay(160)} style={{ marginTop: 40 }}>
@@ -223,6 +226,7 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
         </Animated.View>
       ) : null}
 
+      {courses.isLoading || courses.error || list.length ? (
       <Animated.View entering={FadeInDown.duration(400).delay(200)} style={{ marginTop: 40 }}>
         <Section style={{ gap: space.lg }} title="Your classes" action={list.length > 2 ? "All" : undefined} onAction={() => router.navigate("/courses")}>
           {courses.isLoading ? (
@@ -236,6 +240,7 @@ export function TeacherHome({ standalone = false }: { standalone?: boolean }) {
           )}
         </Section>
       </Animated.View>
+      ) : null}
 
       <Gap size={space.xl} />
       <ListGroup>
