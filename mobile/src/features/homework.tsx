@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
@@ -16,6 +16,7 @@ import { Button, Field, Glass, Notice, Section, Sheet, Txt, success, tap } from 
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
 import { radius, space } from "@/theme";
+import { locale, t, tr } from "@/lib/i18n";
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const inDays = (n: number) => {
@@ -32,7 +33,7 @@ export function dueLabel(dueOn: string) {
   if (dueOn === today) return "Due today";
   if (dueOn === inDays(1)) return "Due tomorrow";
   const [y, m, d] = dueOn.split("-").map(Number);
-  return `Due ${new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`;
+  return t("Due {date}", { date: new Date(y, m - 1, d).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" }) });
 }
 
 export function useHomework() {
@@ -61,7 +62,7 @@ function dueParts(dueOn: string) {
   if (!dueOn) return null;
   const [y, m, d] = dueOn.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  return { weekday: date.toLocaleDateString("en-GB", { weekday: "short" }).toUpperCase(), day: String(d) };
+  return { weekday: date.toLocaleDateString(locale(), { weekday: "short" }).toUpperCase(), day: String(d) };
 }
 
 const shortTeacher = (name: string) => {
@@ -113,14 +114,14 @@ export function HomeworkCard({ items }: { items: Homework[] }) {
             )}
           </View>
           <View style={{ flex: 1, gap: 3, opacity: done ? 0.5 : 1 }}>
-            <Txt variant="kicker" accent>{items.length > 1 ? `Homework · ${items.length}` : "Homework"}</Txt>
+            <Txt variant="kicker" accent>{items.length > 1 ? t("Homework · {n}", { n: items.length }) : "Homework"}</Txt>
             <Txt variant="heading" numberOfLines={1} style={{ fontSize: 17, textDecorationLine: done ? "line-through" : "none" }}>{next.title}</Txt>
-            <Txt variant="small" faint numberOfLines={1}>{label && !label.startsWith("Due ") || label === "Due today" || label === "Due tomorrow" ? `${label} · ` : ""}From {shortTeacher(next.teacherName)}</Txt>
+            <Txt variant="small" faint numberOfLines={1}>{label && (!next.dueOn || next.dueOn <= inDays(1)) ? `${tr(label)} · ` : ""}{t("From {name}", { name: shortTeacher(next.teacherName) })}</Txt>
           </View>
           <Tick done={done} onPress={() => toggle(next)} label={`Mark "${next.title}" done`} />
         </Glass>
       </Pressable>
-      <Sheet visible={!!opened} onClose={() => setOpenId(null)} kicker={opened ? `From ${opened.teacherName}` : "Homework"} title="Homework">
+      <Sheet visible={!!opened} onClose={() => setOpenId(null)} kicker={opened ? t("From {name}", { name: opened.teacherName }) : "Homework"} title="Homework">
         {items.map((h, i) => {
           const hDone = !!ticked[h.id];
           const hDue = dueLabel(h.dueOn);
@@ -235,7 +236,7 @@ export function TeacherHomework({ style }: { style?: StyleProp<ViewStyle> }) {
                 <Feather name={h.done ? "check-circle" : "circle"} size={18} color={h.done ? c.success : c.faint} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Txt variant="bodyStrong" numberOfLines={1}>{h.title}</Txt>
-                  <Txt variant="caption" muted numberOfLines={1}>{h.studentName}{h.done ? " · Done" : due ? ` · ${due}` : ""}</Txt>
+                  <Txt variant="caption" muted numberOfLines={1}>{h.studentName}{h.done ? ` · ${tr("Done")}` : due ? ` · ${tr(due)}` : ""}</Txt>
                 </View>
                 <Pressable accessibilityRole="button" accessibilityLabel={`Remove "${h.title}"`} hitSlop={10}
                   onPress={() => remove.mutate({ id: h.id }, { onSuccess: () => void queryClient.invalidateQueries({ queryKey: getListHomeworkQueryKey() }) })}>

@@ -14,6 +14,7 @@ import {
 } from "@expo-google-fonts/playfair-display";
 import { Amiri_400Regular, Amiri_700Bold } from "@expo-google-fonts/amiri";
 import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
+import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold } from "@expo-google-fonts/ibm-plex-sans-arabic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from "expo-router";
@@ -27,6 +28,7 @@ import { SchemeProvider, useColors } from "@/components/theme";
 import { Ambient } from "@/components/ui";
 import { APP_MAX_WIDTH, computeFrame, FrameContext } from "@/features/frame";
 import { WidgetSync } from "@/features/widget-sync";
+import { LangProvider } from "@/lib/i18n";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -86,6 +88,9 @@ export default function RootLayout() {
     Amiri_400Regular,
     Amiri_700Bold,
     AmiriQuran_400Regular,
+    IBMPlexSansArabic_400Regular,
+    IBMPlexSansArabic_500Medium,
+    IBMPlexSansArabic_600SemiBold,
   });
 
   return (
@@ -94,7 +99,9 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <QueryClientProvider client={queryClient}>
             <AuthProvider>
-              <Gate fontsReady={fontsLoaded || !!fontError} />
+              <LangProvider>
+                <Gate fontsReady={fontsLoaded || !!fontError} />
+              </LangProvider>
             </AuthProvider>
           </QueryClientProvider>
         </SafeAreaProvider>

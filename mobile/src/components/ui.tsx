@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { Image } from "expo-image";
@@ -31,6 +31,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSpr
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, radius, space, TAB_BAR_SPACE, type Tone } from "@/theme";
 import { ToneProvider, useColors, useTone } from "./theme";
+import { arabicStyle, tr, trChildren, useLang } from "@/lib/i18n";
 
 export type IconName = ComponentProps<typeof Feather>["name"];
 
@@ -116,22 +117,51 @@ export function Txt({
   ...rest
 }: TextProps & { variant?: Variant; color?: string; muted?: boolean; faint?: boolean; accent?: boolean; italic?: boolean; center?: boolean }) {
   const c = useColors();
+  const { lang } = useLang();
   const tint = color ?? (accent ? c.accent : muted ? c.muted : faint ? c.faint : c.text);
+  const base = [variantStyle[variant], { color: tint }, italic && { fontFamily: fonts.displayItalic }, center && { textAlign: "center" as const }, style];
   return (
     <Text
       {...rest}
-      style={[variantStyle[variant], { color: tint }, italic && { fontFamily: fonts.displayItalic }, center && { textAlign: "center" }, style]}
-    />
+      accessibilityLabel={rest.accessibilityLabel ? tr(rest.accessibilityLabel, lang) : undefined}
+      style={arabicStyle(base, lang)}
+    >
+      {trChildren(rest.children, lang)}
+    </Text>
+  );
+}
+
+/** Plain Text that follows the app language (translation, Arabic faces, no letter-spacing). */
+export function TText({ style, children, ...rest }: TextProps) {
+  const { lang } = useLang();
+  return (
+    <Text {...rest} style={arabicStyle(style, lang)}>
+      {trChildren(children, lang)}
+    </Text>
   );
 }
 
 /** Playfair headline with an italic gold tail: "Your learning <em>space.</em>" */
 export function Headline({ lead, em, variant = "display", center, emColor }: { lead: string; em?: string; variant?: Variant; center?: boolean; emColor?: string }) {
   const c = useColors();
+  const { lang } = useLang();
+  if (lang === "ar" && em) {
+    // Arabic word order differs, so a split headline is translated as one phrase: "lead|em".
+    const whole = tr(`${lead.replace(/\s+$/, "")} ${em}`.replace(/\s+/g, " ").trim(), lang);
+    const [l, e] = whole.split("|");
+    if (e !== undefined) {
+      return (
+        <Txt variant={variant} center={center}>
+          {l}
+          <TText style={{ fontFamily: fonts.displayItalic, color: emColor ?? c.accent }}>{" "}{e}</TText>
+        </Txt>
+      );
+    }
+  }
   return (
     <Txt variant={variant} center={center}>
       {lead}
-      {em ? <Text style={{ fontFamily: fonts.displayItalic, color: emColor ?? c.accent }}>{lead.endsWith("\n") || !lead ? "" : " "}{em}</Text> : null}
+      {em ? <TText style={{ fontFamily: fonts.displayItalic, color: emColor ?? c.accent }}>{lead.endsWith("\n") || !lead ? "" : " "}{em}</TText> : null}
     </Txt>
   );
 }
@@ -553,7 +583,7 @@ export function Button({
   return (
     <Tappable
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       disabled={inactive}
       onPress={onPress}
       style={[
@@ -577,7 +607,7 @@ export function Button({
     >
       {gradient ? <LinearGradient colors={c.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       {loading ? <ActivityIndicator color={fg} size="small" /> : icon ? <Feather name={icon} size={compact ? 15 : 17} color={fg} /> : null}
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: compact ? 14 : 15.5, color: fg, letterSpacing: 0.1 }}>{label}</Text>
+      <TText style={{ fontFamily: fonts.bodyBold, fontSize: compact ? 14 : 15.5, color: fg, letterSpacing: 0.1 }}>{label}</TText>
       {iconRight && !loading ? <Feather name={iconRight} size={compact ? 15 : 17} color={fg} /> : null}
     </Tappable>
   );
@@ -587,7 +617,7 @@ export function IconButton({ name, onPress, label, size = 19, badge, color, soli
   const c = useColors();
   return (
     <Tappable
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       hitSlop={8}
       onPress={onPress}
       scaleTo={0.9}
@@ -600,7 +630,7 @@ export function IconButton({ name, onPress, label, size = 19, badge, color, soli
       <Feather name={name} size={size} color={color ?? c.text} />
       {badge ? (
         <View style={[styles.badge, { backgroundColor: c.accent, borderColor: c.bg }]}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 10, color: c.onAccent }}>{badge > 9 ? "9+" : badge}</Text>
+          <TText style={{ fontFamily: fonts.bodyBold, fontSize: 10, color: c.onAccent }}>{badge > 9 ? "9+" : badge}</TText>
         </View>
       ) : null}
     </Tappable>
@@ -612,6 +642,7 @@ export const Field = forwardRef<React.ComponentRef<typeof TextInput>, TextInputP
     const c = useColors();
     const [focused, setFocused] = useState(false);
     const [hidden, setHidden] = useState(true);
+    const { lang } = useLang();
     return (
       <View style={{ gap: 8 }}>
         {label ? <Txt variant="caption" muted>{label}</Txt> : null}
@@ -628,6 +659,8 @@ export const Field = forwardRef<React.ComponentRef<typeof TextInput>, TextInputP
           {icon ? <Feather name={icon} size={17} color={focused ? c.accent : c.faint} style={{ marginLeft: space.lg }} /> : null}
           <TextInput
             ref={ref}
+            {...rest}
+            placeholder={rest.placeholder ? tr(rest.placeholder) : undefined}
             placeholderTextColor={c.faint}
             secureTextEntry={secure && hidden}
             multiline={multiline}
@@ -653,11 +686,11 @@ export const Field = forwardRef<React.ComponentRef<typeof TextInput>, TextInputP
               },
               Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null,
               style,
+              lang === "ar" ? { fontFamily: "IBMPlexSansArabic_400Regular" } : null,
             ]}
-            {...rest}
           />
           {secure ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={hidden ? "Show password" : "Hide password"} onPress={() => setHidden((v) => !v)} style={{ padding: space.md }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr(hidden ? "Show password" : "Hide password")} onPress={() => setHidden((v) => !v)} style={{ padding: space.md }}>
               <Feather name={hidden ? "eye" : "eye-off"} size={18} color={c.muted} />
             </Pressable>
           ) : null}
@@ -698,10 +731,10 @@ export function Segmented<T extends string>({ options, value, onChange, scroll =
         }}
       >
         {option.icon ? <Feather name={option.icon} size={14} color={active ? c.accent : c.faint} /> : null}
-        <Text style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14, color: active ? c.accent : c.muted }}>{option.label}</Text>
+        <TText style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14, color: active ? c.accent : c.muted }}>{option.label}</TText>
         {option.badge ? (
           <View style={[styles.inlineBadge, { backgroundColor: c.accent }]}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 10, color: c.onAccent }}>{option.badge}</Text>
+            <TText style={{ fontFamily: fonts.bodyBold, fontSize: 10, color: c.onAccent }}>{option.badge}</TText>
           </View>
         ) : null}
       </Pressable>
@@ -722,7 +755,7 @@ export function Chip({ label, tone = "neutral", icon, color, center }: { label: 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: `${tint}1C`, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4, alignSelf: center ? "center" : "flex-start" }}>
       {icon ? <Feather name={icon} size={11} color={tint} /> : null}
-      <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11.5, color: tint, textTransform: "capitalize" }}>{label}</Text>
+      <TText style={{ fontFamily: fonts.bodyBold, fontSize: 11.5, color: tint, textTransform: "capitalize" }}>{label}</TText>
     </View>
   );
 }
@@ -751,7 +784,7 @@ export function Avatar({ name, size = 40, color, ring }: { name: string; size?: 
         end={{ x: 1, y: 1 }}
         style={{ flex: 1, borderRadius: size, alignItems: "center", justifyContent: "center" }}
       >
-        <Text style={{ fontFamily: fonts.bodyBold, fontSize: size * 0.36, color: tint }}>{letters || "·"}</Text>
+        <TText style={{ fontFamily: fonts.bodyBold, fontSize: size * 0.36, color: tint }}>{letters || "·"}</TText>
       </LinearGradient>
     </View>
   );

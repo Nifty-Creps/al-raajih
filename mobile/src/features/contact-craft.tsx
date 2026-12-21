@@ -4,7 +4,7 @@
  * the message ready to review. Below it, the three direct ways to reach the institute.
  */
 import { readablePad } from "./frame";
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";

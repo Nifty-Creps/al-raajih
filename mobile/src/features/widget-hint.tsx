@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
@@ -6,9 +6,10 @@ import { useColors } from "@/components/theme";
 import { Button, Sheet, Tappable, Txt, tap } from "@/components/ui";
 import { fonts, radius, space } from "@/theme";
 import { useTimetable } from "./timetable";
+import { locale } from "@/lib/i18n";
 
 const DISMISSED_KEY = "al-raajih.widgetHint.dismissed";
-const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(undefined, o).format(d);
+const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(locale(), o).format(d);
 
 /**
  * A quiet one-line invitation on Today to add the "Next class" widget, with a how-to sheet.

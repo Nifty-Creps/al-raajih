@@ -6,8 +6,9 @@ import { Chip, EmptyState, Glass, IconButton, Button, Screen, Section, Skeleton,
 import { addDays, dayKey, startOfWeek, TimelineItem, UpcomingRow, useTimetable, WeekStrip } from "@/features/timetable";
 import { hijriToday } from "@/lib/format";
 import { radius, space } from "@/theme";
+import { locale, t } from "@/lib/i18n";
 
-const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(undefined, o).format(d);
+const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(locale(), o).format(d);
 
 export default function TimetableScreen() {
   const c = useColors();
@@ -66,7 +67,7 @@ export default function TimetableScreen() {
           <Txt variant="title">{dayTitle}</Txt>
           <Txt variant="small" faint>{fmt({ day: "numeric", month: "long" }, selected)}</Txt>
         </View>
-        <Chip label={`${weekCount} this week`} icon="calendar" />
+        <Chip label={t("{n} this week", { n: weekCount })} icon="calendar" />
       </View>
 
       {isLoading ? (

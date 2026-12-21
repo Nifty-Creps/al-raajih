@@ -3,6 +3,7 @@ import { View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Glass, Khatam, Ornament, Txt } from "@/components/ui";
 import { radius, space } from "@/theme";
+import { useLang } from "@/lib/i18n";
 
 /**
  * Short verses and narrations on learning and reciting the Qur'an, one per day.
@@ -32,6 +33,7 @@ export function VerseCard({ compact, interval = 9000 }: { compact?: boolean; int
     return () => clearInterval(id);
   }, [interval]);
   const v = VERSES[index];
+  const { lang } = useLang();
   return (
     <Glass rim="rgba(173,191,202,0.32)" fill="rgba(173,191,202,0.06)" style={{ borderRadius: radius.xl, paddingVertical: compact ? space.lg : space.xl, paddingHorizontal: space.xl }}>
       <Animated.View key={index} entering={FadeIn.duration(900)} exiting={FadeOut.duration(400)} style={{ gap: space.md }}>
@@ -43,8 +45,12 @@ export function VerseCard({ compact, interval = 9000 }: { compact?: boolean; int
           <Txt variant="caption" faint>{v.ref}</Txt>
         </View>
         <Txt variant="quran" accent style={compact ? { fontSize: 24, lineHeight: 48 } : undefined}>{v.arabic}</Txt>
-        <Ornament />
-        <Txt variant="small" muted center italic>{v.english}</Txt>
+        {lang === "ar" ? null : (
+          <>
+            <Ornament />
+            <Txt variant="small" muted center italic>{v.english}</Txt>
+          </>
+        )}
       </Animated.View>
       <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: space.md }}>
         {VERSES.map((_, i) => (

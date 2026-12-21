@@ -3,6 +3,7 @@ import { Platform, View } from "react-native";
 import { space } from "@/theme";
 import { useColors, useTone } from "./theme";
 import { Button, Field, Txt } from "./ui";
+import { locale } from "@/lib/i18n";
 
 const toLocalInput = (d: Date) => {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -41,8 +42,8 @@ export function DateTimeField({ label, value, onChange }: { label: string; value
       <View style={{ gap: 8 }}>
         <Txt variant="kicker" muted>{label}</Txt>
         <View style={{ flexDirection: "row", gap: space.sm }}>
-          <Button compact kind="secondary" icon="calendar" label={value.toLocaleDateString()} onPress={() => open("date")} style={{ flex: 1 }} />
-          <Button compact kind="secondary" icon="clock" label={value.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} onPress={() => open("time")} style={{ flex: 1 }} />
+          <Button compact kind="secondary" icon="calendar" label={value.toLocaleDateString(locale())} onPress={() => open("date")} style={{ flex: 1 }} />
+          <Button compact kind="secondary" icon="clock" label={value.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })} onPress={() => open("time")} style={{ flex: 1 }} />
         </View>
       </View>
     );

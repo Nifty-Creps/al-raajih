@@ -3,7 +3,7 @@
  * then the courses as the same photo cards used on the landing rail (one column on phones,
  * two on tablets, three on desktop), and a quiet closing note about Arabic.
  */
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";

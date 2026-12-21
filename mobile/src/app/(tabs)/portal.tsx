@@ -8,6 +8,7 @@ import { AccountSheet, type AccountEdit } from "@/features/account-edit";
 import { useHasCourses } from "@/features/inbox";
 import { confirmSignOut } from "@/features/space-header";
 import { INSTITUTE } from "@/lib/content";
+import { useLang } from "@/lib/i18n";
 import { useAuth } from "@/providers/auth";
 import { space } from "@/theme";
 
@@ -20,6 +21,7 @@ function Profile() {
   const c = useColors();
   const { user, signOut } = useAuth();
   const { mode, setMode } = useScheme();
+  const { chosen: lang, setLang } = useLang();
   const [edit, setEdit] = useState<AccountEdit>(null);
   const hasCourses = useHasCourses();
   if (!user) return null;
@@ -58,6 +60,17 @@ function Profile() {
               { value: "system", label: "Automatic", icon: "smartphone" },
               { value: "light", label: "Light", icon: "sun" },
               { value: "dark", label: "Dark", icon: "moon" },
+            ]}
+          />
+        </Section>
+        <Section title="Language">
+          <Segmented
+            scroll={false}
+            value={lang}
+            onChange={setLang}
+            options={[
+              { value: "en", label: "English", icon: "type" },
+              { value: "ar", label: "العربية", icon: "globe" },
             ]}
           />
         </Section>

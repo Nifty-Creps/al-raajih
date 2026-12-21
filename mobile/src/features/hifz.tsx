@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { PortionSheet } from "./quran-reader";
 /** Neutral ink for tracks and empty cells: white on dark, forest ink on light. */
 const neutral = (c: { scheme: string }) => (c.scheme === "light" ? "23,42,34" : "255,255,255");
 import { isoDay, MILESTONES, type DayLog, type Part, useHifz } from "./hifz-store";
+import { t, tr } from "@/lib/i18n";
 
 const GOLD = palette.gold;
 const TEAL = "#4FC1B0";
@@ -64,7 +65,7 @@ export function HifzHero() {
         <TickGauge percent={pct} />
         <View style={{ position: "absolute", bottom: 0, alignItems: "center" }}>
           <Txt variant="display" style={{ fontSize: 48, lineHeight: 54 }}>{label}<Txt variant="title" muted>%</Txt></Txt>
-          <Txt variant="caption" faint>{h.memorisedAyahs.toLocaleString()} of {TOTAL_AYAHS.toLocaleString()} āyāt</Txt>
+          <Txt variant="caption" faint>{t("{n} of {total} āyāt", { n: h.memorisedAyahs.toLocaleString("en"), total: TOTAL_AYAHS.toLocaleString("en") })}</Txt>
         </View>
       </View>
       <Txt variant="arabic" accent center style={{ fontSize: 20, lineHeight: 34, marginTop: space.sm }}>حفظ القرآن</Txt>
@@ -135,7 +136,7 @@ export function TodayPlan({ compact }: { compact?: boolean }) {
           <Khatam size={12} />
           <Txt variant="kicker" accent>Today’s portion</Txt>
         </View>
-        <Txt variant="caption" color={done === 3 ? c.success : c.faint} style={{ fontFamily: fonts.bodyBold }}>{done === 3 ? "Complete · ما شاء الله" : `${done} of 3`}</Txt>
+        <Txt variant="caption" color={done === 3 ? c.success : c.faint} style={{ fontFamily: fonts.bodyBold }}>{done === 3 ? "Complete · ما شاء الله" : t("{n} of {total}", { n: done, total: 3 })}</Txt>
       </View>
       <ProgressBar value={(done / 3) * 100} height={4} />
       {PARTS.map((p) => {
@@ -286,7 +287,7 @@ export function HifzTodayCard() {
         </View>
         <View style={{ gap: space.sm }}>
           <ProgressBar value={goalPct} color={GOLD} height={5} />
-          <Txt variant="caption" faint>{reached ? `${m.label} reached, alḥamdulillāh` : first ? `${amma.done} of ${amma.total} āyāt of Juz ʿAmma` : `${h.juzComplete} of ${m.juz} ajzāʾ complete`}</Txt>
+          <Txt variant="caption" faint>{reached ? t("{goal} reached, alḥamdulillāh", { goal: tr(m.label) }) : first ? t("{n} of {total} āyāt of Juz ʿAmma", { n: amma.done, total: amma.total }) : t("{n} of {total} ajzāʾ complete", { n: h.juzComplete, total: m.juz })}</Txt>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: c.line }}>
           <View style={{ flexDirection: "row", gap: 5 }}>

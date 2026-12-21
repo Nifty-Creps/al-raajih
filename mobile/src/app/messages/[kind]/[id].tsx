@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
@@ -22,6 +22,7 @@ import { Ambient, Avatar, ErrorState, GlassBar, Glow, IconButton, Loading, Txt, 
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
 import { fonts, radius, space } from "@/theme";
+import { locale } from "@/lib/i18n";
 
 export default function ChatScreen() {
   const { kind, id, name, role, course, courseId } = useLocalSearchParams<{ kind: "class" | "private"; id: string; name?: string; role?: string; course?: string; courseId?: string }>();
@@ -91,7 +92,7 @@ export default function ChatScreen() {
     const yesterday = new Date(Date.now() - 86400000);
     if (d.toDateString() === today.toDateString()) return "Today";
     if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
-    return new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "short" }).format(d);
+    return new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "short" }).format(d);
   };
 
   return (
@@ -146,7 +147,7 @@ export default function ChatScreen() {
               const newer = ordered[index - 1];
               const newDay = !older || dayOf(older.createdAt) !== dayOf(item.createdAt);
               const groupedWithNewer = newer && newer.sender.id === item.sender.id && dayOf(newer.createdAt) === dayOf(item.createdAt) && Date.parse(newer.createdAt) - Date.parse(item.createdAt) < 5 * 60_000;
-              const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(item.createdAt));
+              const time = new Intl.DateTimeFormat(locale(), { hour: "numeric", minute: "2-digit" }).format(new Date(item.createdAt));
               return (
                 <View>
                   {newDay ? (

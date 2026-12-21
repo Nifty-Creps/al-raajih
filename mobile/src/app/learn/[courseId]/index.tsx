@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -27,6 +27,7 @@ import { errorMessage } from "@/lib/api";
 import { images, publicCourses } from "@/lib/content";
 import { countdown, formatSessionTime } from "@/lib/format";
 import { accentFor, fonts, palette, radius, space } from "@/theme";
+import { locale, t } from "@/lib/i18n";
 
 
 
@@ -97,7 +98,7 @@ export default function LearnerCourseScreen() {
             <Txt variant="hero" color={palette.ivory} style={{ fontSize: 40, lineHeight: 44 }}>{course.title}</Txt>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 4 }}>
               <Avatar name={teacher} size={28} />
-              <Txt variant="small" color={palette.mist}>With {teacher}</Txt>
+              <Txt variant="small" color={palette.mist}>{t("With {name}", { name: teacher })}</Txt>
             </View>
           </View>
         </View>
@@ -130,7 +131,7 @@ export default function LearnerCourseScreen() {
             <Animated.View entering={FadeInDown.duration(420).delay(80)}>
               <Tappable accessibilityLabel={`Next live class: ${nextLive.title}`} onPress={() => { tap(); setTab("live"); }} scaleTo={0.99} style={{ flexDirection: "row", alignItems: "center", gap: space.lg, padding: space.lg, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: 1, borderColor: liveNow === "Live now" ? c.danger : c.line }}>
                 <View style={{ width: 48, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: accent.soft }}>
-                  <Txt variant="caption" color={accent.deep} style={{ fontFamily: fonts.monoMedium, fontSize: 9.5, letterSpacing: 1 }}>{new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(new Date(nextLive.startsAt)).toUpperCase()}</Txt>
+                  <Txt variant="caption" color={accent.deep} style={{ fontFamily: fonts.monoMedium, fontSize: 9.5, letterSpacing: 1 }}>{new Intl.DateTimeFormat(locale(), { weekday: "short" }).format(new Date(nextLive.startsAt)).toUpperCase()}</Txt>
                   <Txt variant="title" style={{ fontSize: 20, lineHeight: 24 }}>{new Date(nextLive.startsAt).getDate()}</Txt>
                 </View>
                 <View style={{ flex: 1, gap: 3 }}>
@@ -168,7 +169,7 @@ export default function LearnerCourseScreen() {
             ) : live.error ? (
               <ErrorState message={errorMessage(live.error)} onRetry={() => void live.refetch()} />
             ) : !live.data?.length ? (
-              <EmptyState icon="radio" title="No live classes scheduled" copy={`New sessions appear here when ${teacher} shares them.`} />
+              <EmptyState icon="radio" title="No live classes scheduled" copy={t("New sessions appear here when {teacher} shares them.", { teacher })} />
             ) : (
               <View style={{ gap: space.md }}>{live.data.map((s) => <SessionCard key={s.id} session={s} />)}</View>
             )

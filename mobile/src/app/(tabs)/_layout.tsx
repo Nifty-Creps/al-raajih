@@ -1,9 +1,10 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { Tabs, type BottomTabBarProps } from "expo-router/js-tabs";
 import { router } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring, withTiming } from "react-native-reanimated";
-import { tap } from "@/components/ui";
+import { TText, tap } from "@/components/ui";
+import { tr } from "@/lib/i18n";
 import { useFrame } from "@/features/frame";
 import { useInboxSummary } from "@/features/inbox";
 import { useAuth } from "@/providers/auth";
@@ -79,10 +80,10 @@ function SideRail({ state, descriptors, emitter, navigateToTab }: BottomTabBarPr
             })}
           >
             <Feather name={icons[route.name] ?? "circle"} size={18} color={focused ? c.accent : c.muted} />
-            <Text style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14.5, color: focused ? c.text : c.muted }}>{label}</Text>
+            <TText style={{ fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14.5, color: focused ? c.text : c.muted }}>{label}</TText>
             {badge ? (
               <View style={[styles.badge, { position: "relative", top: 0, right: 0, marginLeft: "auto", borderColor: "transparent" }]}>
-                <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
+                <TText style={styles.badgeText}>{badge > 9 ? "9+" : badge}</TText>
               </View>
             ) : null}
           </Pressable>
@@ -149,13 +150,13 @@ function BottomBar({ state, descriptors, emitter, navigateToTab, insets }: Botto
                 <Feather name={icons[route.name] ?? "circle"} size={19} color={focused ? "#E6EDF1" : "rgba(214,224,230,0.52)"} />
                 {badge ? (
                   <View style={[styles.badge, { borderColor: ink }]}>
-                    <Text style={styles.badgeText}>{badge > 9 ? "9+" : badge}</Text>
+                    <TText style={styles.badgeText}>{badge > 9 ? "9+" : badge}</TText>
                   </View>
                 ) : null}
               </View>
-              <Text numberOfLines={1} style={[styles.label, { color: focused ? "#E6EDF1" : "rgba(214,224,230,0.48)" }]}>
-                {label.toUpperCase()}
-              </Text>
+              <TText numberOfLines={1} style={[styles.label, { color: focused ? "#E6EDF1" : "rgba(214,224,230,0.48)" }]}>
+                {tr(label).toUpperCase()}
+              </TText>
             </Pressable>
           );
         })}

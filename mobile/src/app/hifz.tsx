@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -10,6 +10,7 @@ import { askNudgePermission } from "@/features/hifz-nudges";
 import { PortionSheet } from "@/features/quran-reader";
 import { JUZ, SURAHS, type Surah } from "@/lib/quran";
 import { fonts, palette, radius, space } from "@/theme";
+import { t } from "@/lib/i18n";
 
 function Stepper({ value, onChange, max }: { value: number; onChange: (n: number) => void; max: number }) {
   const c = useColors();
@@ -109,7 +110,7 @@ export default function HifzScreen() {
         <TodayPlan />
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm, marginTop: space.sm, paddingHorizontal: space.xs }}>
           <Feather name="sliders" size={13} color={c.faint} />
-          <Txt variant="caption" faint style={{ flex: 1 }}>New āyāt per day: {h.dailyNew}</Txt>
+          <Txt variant="caption" faint style={{ flex: 1 }}>{t("New āyāt per day: {n}", { n: h.dailyNew })}</Txt>
           {[3, 5, 10].map((n) => (
             <Pressable key={n} onPress={() => { tap(); h.setDailyNew(n); }} style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: "center", backgroundColor: h.dailyNew === n ? c.accentSoft : "transparent", borderWidth: 1, borderColor: h.dailyNew === n ? "rgba(173,191,202,0.45)" : c.line }}>
               <Txt variant="caption" color={h.dailyNew === n ? c.accent : c.muted}>{n}</Txt>
@@ -144,7 +145,7 @@ export default function HifzScreen() {
       <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: space.md }}>
         <View>
           <Txt variant="title">Juz {juz}</Txt>
-          <Txt variant="small" faint>{prog.done} of {prog.total} āyāt memorised</Txt>
+          <Txt variant="small" faint>{t("{n} of {total} āyāt memorised", { n: prog.done, total: prog.total })}</Txt>
         </View>
         <Txt variant="caption" accent style={{ fontFamily: fonts.bodyBold }}>{Math.round((prog.done / prog.total) * 100)}%</Txt>
       </View>

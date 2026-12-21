@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import * as Clipboard from "expo-clipboard";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -24,6 +24,7 @@ import { radius, space } from "@/theme";
 import { HomeGreeting } from "./space-header";
 import { GlancePanel } from "./glance";
 import { Headline } from "@/components/ui";
+import { t, tr } from "@/lib/i18n";
 
 type Filter = "all" | "student" | "private" | "teacher" | "admin" | "inactive";
 
@@ -46,7 +47,7 @@ function UserRow({ user, first }: { user: AdminUser; first: boolean }) {
         <Txt variant="bodyStrong" numberOfLines={1}>{user.fullName || "Unnamed account"}</Txt>
         <Txt variant="small" faint numberOfLines={1}>{user.email}</Txt>
         <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
-          <Chip label={user.role} tone={user.role === "admin" ? "accent" : "neutral"} />
+          <Chip label={tr(user.role)} tone={user.role === "admin" ? "accent" : "neutral"} />
           {inactive ? <Chip label="Inactive" tone="danger" /> : !user.emailVerifiedAt ? <Chip label="Unverified" /> : null}
           {courses.length ? <Chip label={`${courses.length} course${courses.length === 1 ? "" : "s"}`} tone="success" /> : null}
           {user.role === "student" && user.courseIds.length && !user.teacherAssignments.length && !user.privateTeacher ? <Chip label="No teacher" icon="alert-circle" /> : null}
@@ -118,7 +119,7 @@ function CreateSheet({ onClose }: { onClose: () => void }) {
     <Sheet visible onClose={onClose} kicker="Accounts" title="Add people" footer={<Button label={mode === "invite" ? "Send invitation" : "Create account"} loading={busy} onPress={() => void submit()} />}>
       <Segmented scroll={false} value={mode} onChange={(v) => { setMode(v); setError(""); setSuccess(""); setShareable(""); }} options={[{ value: "invite", label: "Invite" }, { value: "student", label: "Student" }, { value: "teacher", label: "Teacher" }]} />
       <Txt variant="small" muted>
-        {mode === "invite" ? "Send an email invitation. They choose their own password." : `Create a ${mode} account directly with a password you share with them.`}
+        {mode === "invite" ? "Send an email invitation. They choose their own password." : t("Create a {mode} account directly with a password you share with them.", { mode: tr(mode) })}
       </Txt>
       {mode === "invite" ? <Segmented scroll={false} value={inviteRole} onChange={setInviteRole} options={[{ value: "student", label: "As student" }, { value: "teacher", label: "As teacher" }]} /> : <Field label="Full name" value={fullName} onChangeText={setFullName} />}
       <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />

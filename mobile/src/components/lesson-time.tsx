@@ -1,9 +1,10 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { fonts, radius, space } from "@/theme";
 import { useColors } from "./theme";
-import { tap, Txt } from "./ui";
+import { tap, TText, Txt } from "./ui";
+import { locale, t } from "@/lib/i18n";
 
 /**
  * Lesson timing in the style of a booking sheet: a week strip with month arrows,
@@ -36,7 +37,7 @@ export function clockLabel(d: Date) {
 }
 
 export function lengthLabel(min: number) {
-  if (min < 60) return `${min} min`;
+  if (min < 60) return t("{n} min", { n: min });
   const h = Math.floor(min / 60);
   const rest = min % 60;
   if (rest === 30) return `${h}½ hr`;
@@ -55,7 +56,7 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
       }}
       style={({ pressed }) => ({ flexGrow: 1, flexBasis: 0, minWidth: 50, height: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center", backgroundColor: active ? c.gradient[0] : c.surface, borderWidth: 1, borderColor: active ? c.gradient[0] : c.line, opacity: pressed ? 0.85 : 1 })}
     >
-      <Text numberOfLines={1} style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14.5, color: active ? c.onAccent : c.text }}>{label}</Text>
+      <TText numberOfLines={1} style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 14.5, color: active ? c.onAccent : c.text }}>{label}</TText>
     </Pressable>
   );
 }
@@ -64,7 +65,7 @@ function Heading({ children, right }: { children: string; right?: React.ReactNod
   const c = useColors();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-      <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: c.muted }}>{children}</Text>
+      <TText style={{ fontFamily: fonts.bodyMedium, fontSize: 14, color: c.muted }}>{children}</TText>
       {right}
     </View>
   );
@@ -118,7 +119,7 @@ export function LessonTimePicker({
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(week, i)), [week]);
   const middle = days[3];
-  const month = middle.toLocaleDateString("en-GB", { month: "long" });
+  const month = middle.toLocaleDateString(locale(), { month: "long" });
   const year = middle.getFullYear() !== today.getFullYear() ? ` ${middle.getFullYear()}` : "";
 
   const pickDay = (d: Date) => onChange(new Date(d.getFullYear(), d.getMonth(), d.getDate(), value.getHours(), value.getMinutes()));
@@ -150,7 +151,7 @@ export function LessonTimePicker({
       <View style={{ gap: space.lg }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <Arrow dir="left" disabled={addDays(week, 6) < today} onPress={() => setWeek(addDays(week, -7))} />
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 22, color: c.text }}>{month}{year}</Text>
+          <TText style={{ fontFamily: fonts.bodyBold, fontSize: 22, color: c.text }}>{month}{year}</TText>
           <Arrow dir="right" onPress={() => setWeek(addDays(week, 7))} />
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -164,7 +165,7 @@ export function LessonTimePicker({
                 key={d.getTime()}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active, disabled: past }}
-                accessibilityLabel={d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+                accessibilityLabel={d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}
                 disabled={past && !active}
                 onPress={() => {
                   tap();
@@ -172,8 +173,8 @@ export function LessonTimePicker({
                 }}
                 style={{ flex: 1, maxWidth: 64, alignItems: "center", paddingVertical: 10, gap: 6, borderRadius: radius.md, backgroundColor: active ? c.gradient[0] : "transparent" }}
               >
-                <Text style={{ fontFamily: isToday || active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 13, color: active ? c.onAccent : past ? c.faint : c.muted }}>{d.toLocaleDateString("en-GB", { weekday: "short" })}</Text>
-                <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 22, color: active ? c.onAccent : past ? c.faint : c.text }}>{d.getDate()}</Text>
+                <TText style={{ fontFamily: isToday || active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 13, color: active ? c.onAccent : past ? c.faint : c.muted }}>{d.toLocaleDateString(locale(), { weekday: "short" })}</TText>
+                <TText style={{ fontFamily: fonts.bodyMedium, fontSize: 22, color: active ? c.onAccent : past ? c.faint : c.text }}>{d.getDate()}</TText>
                 <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: has ? (active ? c.onAccent : c.accent) : "transparent" }} />
               </Pressable>
             );
@@ -191,7 +192,7 @@ export function LessonTimePicker({
             const count = booked.filter((b) => sameDay(b.start, value) && b.start.getHours() >= g.from && b.start.getHours() < g.to).length;
             return (
               <Pressable key={g.label} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { tap(); setGroupKey(g.label); }} style={{ paddingVertical: 6, borderBottomWidth: 2, borderBottomColor: on ? c.text : "transparent", flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Text style={{ fontFamily: on ? fonts.bodyBold : fonts.bodyMedium, fontSize: 15, color: on ? c.text : c.muted }}>{g.label}</Text>
+                <TText style={{ fontFamily: on ? fonts.bodyBold : fonts.bodyMedium, fontSize: 15, color: on ? c.text : c.muted }}>{g.label}</TText>
                 {count ? <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: c.accent }} /> : null}
               </Pressable>
             );
@@ -225,8 +226,8 @@ export function LessonTimePicker({
                   opacity: pressed ? 0.85 : 1,
                 })}
               >
-                <Text style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 15.5, color: active ? c.onAccent : busy ? c.muted : c.text, textDecorationLine: busy && !active ? "line-through" : "none" }}>{clockLabel(slot)}</Text>
-                {busy ? <Text numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 11, color: active ? c.onAccent : c.faint, marginTop: 1 }}>{busy.label}</Text> : null}
+                <TText style={{ fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 15.5, color: active ? c.onAccent : busy ? c.muted : c.text, textDecorationLine: busy && !active ? "line-through" : "none" }}>{clockLabel(slot)}</TText>
+                {busy ? <TText numberOfLines={1} style={{ fontFamily: fonts.body, fontSize: 11, color: active ? c.onAccent : c.faint, marginTop: 1 }}>{busy.label}</TText> : null}
               </Pressable>
             );
           })}
@@ -237,8 +238,8 @@ export function LessonTimePicker({
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, paddingLeft: space.lg, borderRadius: radius.md, backgroundColor: c.surface, borderWidth: 1, borderColor: c.line }}>
         <Feather name="clock" size={17} color={c.accent} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15.5, color: c.text }}>{clockLabel(value)} – {clockLabel(end)}</Text>
-          <Txt variant="small" muted>{value.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</Txt>
+          <TText style={{ fontFamily: fonts.bodyBold, fontSize: 15.5, color: c.text }}>{clockLabel(value)} – {clockLabel(end)}</TText>
+          <Txt variant="small" muted>{value.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</Txt>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="15 minutes earlier" onPress={() => { tap(); nudge(-15); }} style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: c.line }}>
           <Feather name="minus" size={16} color={c.text} />
@@ -263,7 +264,7 @@ export function LessonTimePicker({
           </View>
           {repeat > 1 ? (
             <Txt variant="small" muted>
-              Every {value.toLocaleDateString("en-GB", { weekday: "long" })} at {clockLabel(value)}, until {addDays(value, (repeat - 1) * 7).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}. Each week can still be moved on its own.
+              Every {value.toLocaleDateString(locale(), { weekday: "long" })} at {clockLabel(value)}, until {addDays(value, (repeat - 1) * 7).toLocaleDateString(locale(), { day: "numeric", month: "long" })}. Each week can still be moved on its own.
             </Txt>
           ) : null}
         </View>
