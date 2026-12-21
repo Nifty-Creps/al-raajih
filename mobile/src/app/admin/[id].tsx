@@ -24,6 +24,7 @@ import { Avatar, Button, Card, CheckRow, Chip, EmptyState, Field, Gap, Loading, 
 import { errorMessage } from "@/lib/api";
 import { COURSE_TITLES } from "@/lib/content";
 import { space } from "@/theme";
+import { locale, t, tr } from "@/lib/i18n";
 
 function Section({ title, copy, children }: { title: string; copy?: string; children: React.ReactNode }) {
   return (
@@ -119,11 +120,11 @@ export default function AdminUserScreen() {
         <Txt variant="title" center>{user.fullName || "Unnamed account"}</Txt>
         <Txt muted selectable>{user.email}</Txt>
         <View style={{ flexDirection: "row", gap: 6 }}>
-          <Chip label={user.role} tone="accent" />
+          <Chip label={tr(user.role)} tone="accent" />
           <Chip label={user.emailVerifiedAt ? "Verified" : "Unverified"} tone={user.emailVerifiedAt ? "success" : "neutral"} />
           {inactive ? <Chip label="Inactive" tone="danger" /> : null}
         </View>
-        <Txt variant="small" faint>Joined {new Date(user.createdAt).toLocaleDateString()}</Txt>
+        <Txt variant="small" faint>{t("Joined {date}", { date: new Date(user.createdAt).toLocaleDateString(locale()) })}</Txt>
       </View>
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {saved ? <Notice tone="success">{saved}</Notice> : null}

@@ -4,7 +4,7 @@
  * Large numbered links in the display face, the current page in slate, then sign in
  * and the appearance switch. Replaces the bottom tab bar on these pages.
  */
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { router, usePathname } from "expo-router";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";

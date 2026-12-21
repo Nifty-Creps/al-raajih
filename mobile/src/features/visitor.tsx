@@ -4,7 +4,7 @@
  * laid out as an app: rounded cards, quick actions and swipeable rows.
  */
 import { useContentWidth } from "./frame";
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";

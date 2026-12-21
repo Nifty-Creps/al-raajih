@@ -4,7 +4,7 @@
  * you scroll, each stage lifting in and its marker lighting up as the thread reaches it.
  */
 import { readablePad } from "./frame";
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";

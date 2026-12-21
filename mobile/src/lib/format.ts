@@ -1,3 +1,4 @@
+import { locale, t } from "./i18n";
 export function youtubeId(url: string | undefined | null): string | null {
   if (!url) return null;
   try {
@@ -22,16 +23,16 @@ export function meetingProviderName(url: string): string {
   } catch {
     /* fall through */
   }
-  return "the meeting";
+  return t("the meeting");
 }
 
 export function formatSessionTime(iso: string, timeZone?: string) {
   const date = new Date(iso);
   const opts = (o: Intl.DateTimeFormatOptions) => {
     try {
-      return new Intl.DateTimeFormat(undefined, { ...o, timeZone }).format(date);
+      return new Intl.DateTimeFormat(locale(), { ...o, timeZone }).format(date);
     } catch {
-      return new Intl.DateTimeFormat(undefined, o).format(date);
+      return new Intl.DateTimeFormat(locale(), o).format(date);
     }
   };
   return {
@@ -46,13 +47,13 @@ export function formatSessionTime(iso: string, timeZone?: string) {
 export function relativeTime(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
   const minutes = Math.round(diff / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return t("just now");
+  if (minutes < 60) return t("{n}m ago", { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t("{n}h ago", { n: hours });
   const days = Math.round(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" }).format(new Date(iso));
+  if (days < 7) return t("{n}d ago", { n: days });
+  return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short" }).format(new Date(iso));
 }
 
 export function formatBytes(size: number) {
@@ -91,14 +92,15 @@ export function extractToken(input: string) {
 export function countdown(iso: string, durationMinutes = 60) {
   const start = new Date(iso).getTime();
   const now = Date.now();
+  // Plain English keys ("Live now", "Ended") are compared elsewhere, so they are translated where shown.
   if (now >= start - 10 * 60_000 && now <= start + durationMinutes * 60_000) return "Live now";
   const minutes = Math.round((start - now) / 60_000);
   if (minutes < 0) return "Ended";
-  if (minutes < 60) return `Starts in ${minutes} min`;
+  if (minutes < 60) return t("Starts in {n} min", { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `Starts in ${hours}h`;
+  if (hours < 24) return t("Starts in {n}h", { n: hours });
   const days = Math.round(hours / 24);
-  return days === 1 ? "Tomorrow" : `In ${days} days`;
+  return days === 1 ? "Tomorrow" : t("In {n} days", { n: days });
 }
 
 export function greeting(date = new Date()) {
@@ -109,7 +111,7 @@ export function greeting(date = new Date()) {
 /** Today's Hijri date (Umm al-Qura), e.g. "18 Jumada II 1448 AH". Empty when the runtime lacks the calendar. */
 export function hijriToday(date = new Date()) {
   try {
-    const parts = new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).formatToParts(date);
+    const parts = new Intl.DateTimeFormat(`${locale()}-u-ca-islamic-umalqura`.replace("-u-nu-latn-u-", "-u-nu-latn-"), { day: "numeric", month: "long", year: "numeric" }).formatToParts(date);
     const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
     const year = get("year").replace(/\D/g, "");
     if (!year || Number(year) > 1700) return "";

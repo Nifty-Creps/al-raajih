@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -33,6 +33,7 @@ import { errorMessage } from "@/lib/api";
 import { relativeTime } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
 import { accentFor, fonts, radius, space } from "@/theme";
+import { tr } from "@/lib/i18n";
 
 export type ChatKind = "class" | "private";
 
@@ -216,7 +217,7 @@ export function ConversationRow({ item, first, showCourse = true }: { item: Inbo
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}>
           <Txt variant="small" color={unread ? c.text : c.muted} numberOfLines={1} style={{ flex: 1, fontFamily: unread ? fonts.bodyMedium : undefined }}>
-            {latest ? `${mine ? "You: " : ""}${latest.body}` : `Say salaam to your ${conversation.participant.role === "teacher" ? "teacher" : conversation.participant.role === "student" ? "learner" : "institute"}`}
+            {latest ? `${mine ? `${tr("You:")} ` : ""}${latest.body}` : tr(`Say salaam to your ${conversation.participant.role === "teacher" ? "teacher" : conversation.participant.role === "student" ? "learner" : "institute"}`)}
           </Txt>
           {unread ? (
             <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: c.accent, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}>

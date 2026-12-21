@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";

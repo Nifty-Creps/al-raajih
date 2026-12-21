@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { VerseCard } from "@/features/verse";
 import { WidgetHint } from "@/features/widget-hint";
 import { useQueries } from "@tanstack/react-query";

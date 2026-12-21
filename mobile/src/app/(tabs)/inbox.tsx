@@ -7,6 +7,7 @@ import { ComposeSheet, ConversationList, PeopleRail, useInbox } from "@/features
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
 import { fonts, space } from "@/theme";
+import { t } from "@/lib/i18n";
 
 type Filter = "all" | "unread" | "classes" | "private";
 
@@ -42,7 +43,7 @@ export default function InboxScreen() {
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: space.lg }}>
         <View>
           <Txt variant="display">Messages</Txt>
-          <Txt variant="small" faint>{inbox.unread ? `${inbox.unread} unread` : teacher ? "Your learners, across every class" : "Your teachers, in one place"}</Txt>
+          <Txt variant="small" faint>{inbox.unread ? t("{n} unread", { n: inbox.unread }) : teacher ? "Your learners, across every class" : "Your teachers, in one place"}</Txt>
         </View>
         {/* Learners never pick: their assigned teachers are already listed below. */}
         {teacher ? <IconButton name="edit" label="New message" onPress={() => setComposing(true)} color={c.accent} /> : null}

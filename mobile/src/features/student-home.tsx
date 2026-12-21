@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { VerseCard } from "@/features/verse";
 import { useQueries } from "@tanstack/react-query";
 import { Image } from "expo-image";
@@ -33,6 +33,7 @@ import { planNudges, useNudgeTaps } from "./hifz-nudges";
 import { CalendarGlance } from "./timetable";
 import { useInboxSummary } from "./inbox";
 import { WidgetHint } from "./widget-hint";
+import { t, tr } from "@/lib/i18n";
 
 const { width } = Dimensions.get("window");
 
@@ -72,7 +73,7 @@ function ContinueCard({ course }: { course: Course }) {
             {lesson ? lesson.title : "Your first lessons are on their way"}
           </Txt>
           <Txt variant="small" color={palette.mist}>
-            {progress.total ? `${progress.done} of ${progress.total} lessons · ${course.instructorName || "Al-Raajih"}` : `With ${course.instructorName || "Al-Raajih Institute"}`}
+            {progress.total ? `${t("{n} of {total} lessons", { n: progress.done, total: progress.total })} · ${course.instructorName || tr("Al-Raajih")}` : t("With {name}", { name: course.instructorName || tr("Al-Raajih Institute") })}
           </Txt>
         </View>
         <ProgressBar value={progress.percent} color={accent.accent} />

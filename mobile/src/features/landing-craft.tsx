@@ -3,7 +3,7 @@
  * and the course lineup as a rail that slides sideways while the visitor scrolls down.
  */
 import { HeroVideo } from "@/components/hero-video";
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { Image } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { LinearGradient } from "expo-linear-gradient";

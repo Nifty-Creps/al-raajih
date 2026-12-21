@@ -1,10 +1,11 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { Linking, StyleSheet, View } from "react-native";
 import type { LiveSession, PrivateLesson } from "@workspace/api-client-react";
 import { useColors } from "@/components/theme";
 import { Button, Txt } from "@/components/ui";
 import { formatSessionTime, meetingProviderName } from "@/lib/format";
 import { radius, space } from "@/theme";
+import { t } from "@/lib/i18n";
 
 type Session = Pick<LiveSession, "title" | "startsAt" | "timeZone" | "durationMinutes" | "meetingUrl"> & {
   secondMeetingUrl?: string;
@@ -35,13 +36,13 @@ export function SessionCard({ session, actions, perspective = "student" }: { ses
       <View style={{ flex: 1, padding: space.lg, gap: 6 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           {live ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: c.danger }} /> : <Feather name="radio" size={12} color={c.accent} />}
-          <Txt variant="caption" color={live ? c.danger : c.accent} style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{live ? "Live now" : `${time.time} · ${session.durationMinutes} min`}</Txt>
+          <Txt variant="caption" color={live ? c.danger : c.accent} style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{live ? "Live now" : `${time.time} · ${t("{n} min", { n: session.durationMinutes })}`}</Txt>
         </View>
         <Txt variant="heading">{session.title}</Txt>
         {s.details ? <Txt variant="small" muted numberOfLines={3}>{s.details}</Txt> : null}
         {s.accessDetails ? <Txt variant="small" faint>{s.accessDetails}</Txt> : null}
         <Txt variant="small" faint>
-          {perspective === "teacher" && s.studentName ? `With ${s.studentName}` : s.teacherName ? `With ${s.teacherName}` : ""}
+          {perspective === "teacher" && s.studentName ? t("With {name}", { name: s.studentName }) : s.teacherName ? t("With {name}", { name: s.teacherName }) : ""}
         </Txt>
         <View style={{ flexDirection: "row", gap: space.sm, flexWrap: "wrap", marginTop: 4 }}>
           <JoinButtons compact url={session.meetingUrl} second={s.secondMeetingUrl} kind={live ? "primary" : "secondary"} />
@@ -59,7 +60,7 @@ export function SessionCard({ session, actions, perspective = "student" }: { ses
 export function JoinButtons({ url, second, compact, kind = "primary", style }: { url: string; second?: string | null; compact?: boolean; kind?: "primary" | "secondary"; style?: object }) {
   const provider = meetingProviderName(url);
   if (!second) {
-    return <Button compact={compact} label={`Join on ${provider}`} icon="video" kind={kind} style={style} onPress={() => void Linking.openURL(url)} />;
+    return <Button compact={compact} label={t("Join on {provider}", { provider })} icon="video" kind={kind} style={style} onPress={() => void Linking.openURL(url)} />;
   }
   return (
     <View style={[{ flexDirection: "row", gap: space.sm, flexWrap: "wrap" }, style]}>

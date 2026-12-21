@@ -4,7 +4,7 @@
  * a Playfair italic translation, a centred Playfair title, DM Sans form text, slate labels,
  * square inputs and a full-width slate "Sign in to your study" button.
  */
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";

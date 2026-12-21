@@ -1,4 +1,4 @@
-import { Feather } from "@expo/vector-icons";
+import { Feather } from "@/components/icon";
 import { useQueries } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -23,6 +23,7 @@ import { Button, Glass, Tappable, Txt, tap } from "@/components/ui";
 import { countdown, meetingProviderName } from "@/lib/format";
 import { useAuth } from "@/providers/auth";
 import { accentFor, fonts, radius, space } from "@/theme";
+import { locale, t } from "@/lib/i18n";
 
 export type TimetableEvent = {
   key: string;
@@ -125,7 +126,7 @@ export function addDays(d: Date, n: number) {
   return x;
 }
 
-const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(undefined, o).format(d);
+const fmt = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(locale(), o).format(d);
 export const timeLabel = (d: Date) => fmt({ hour: "numeric", minute: "2-digit" }, d);
 
 export function openEvent(e: TimetableEvent, isTeacher: boolean) {
@@ -277,7 +278,7 @@ export function CalendarGlance() {
       {isLoading ? null : dayEvents.length ? (
         <View>{dayEvents.map((e, i) => <TimelineItem key={e.key} event={e} isTeacher={isTeacher} last={i === dayEvents.length - 1} index={i} showJoin />)}</View>
       ) : (
-        <Txt variant="small" faint center>Nothing booked {isToday ? "today" : `on ${fmt({ weekday: "long" }, selected)}`}.</Txt>
+        <Txt variant="small" faint center>{isToday ? t("Nothing booked today.") : t("Nothing booked on {day}.", { day: fmt({ weekday: "long" }, selected) })}</Txt>
       )}
       {!isLoading && nextAfter ? (
         <Glass style={{ borderRadius: radius.lg, overflow: "hidden" }}>
