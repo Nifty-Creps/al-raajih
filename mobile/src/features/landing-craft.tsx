@@ -127,6 +127,8 @@ export function FilmSection() {
   const [active, setActive] = useState(false);
   const [seen, setSeen] = useState(false);
   const [paused, setPaused] = useState(false);
+  // No autoplay (jef): the film shows its poster until the visitor presses play.
+  const [started, setStarted] = useState(false);
   useAnimatedReaction(
     () => {
       if (top.value < 0) return false;
@@ -167,6 +169,25 @@ export function FilmSection() {
   return (
     <View onLayout={(e) => (top.value = e.nativeEvent.layout.y)} style={{ height, justifyContent: "center" }}>
       <Animated.View style={[{ alignSelf: "center", width: frameW, height: filmH, borderRadius: wide ? 18 : 14, overflow: "hidden", borderWidth: 1, borderColor: line, backgroundColor: "#0B0E10" }, Platform.OS === "web" ? ({ boxShadow: light ? "0 24px 60px rgba(27,34,38,0.16)" : "0 30px 80px rgba(0,0,0,0.35)" } as object) : null, film]}>
+        {!started ? (
+          <>
+            <Image source={{ uri: `https://i.ytimg.com/vi/${INSTITUTE.introVideoId}/maxresdefault.jpg` }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(11,14,16,0.28)" }]} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Play the institute film"
+              onPress={() => setStarted(true)}
+              style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}
+            >
+              {({ hovered }: { hovered?: boolean; pressed: boolean }) => (
+                <View style={{ width: wide ? 84 : 68, height: wide ? 84 : 68, borderRadius: 42, alignItems: "center", justifyContent: "center", backgroundColor: hovered ? "#FFFFFF" : "rgba(233,238,240,0.92)", transform: [{ scale: hovered ? 1.06 : 1 }] }}>
+                  <Feather name="play" size={wide ? 30 : 24} color="#1B2226" style={{ marginLeft: 4 }} />
+                </View>
+              )}
+            </Pressable>
+          </>
+        ) : (
+          <>
         <HeroVideo id={INSTITUTE.introVideoId} width={frameW} height={filmH} zoom={1.04} sound={active && !paused} paused={paused} />
         {/* Tap the film, or the button, to pause or play. */}
         <Pressable accessibilityRole="button" accessibilityLabel={paused ? "Play the film" : "Pause the film"} onPress={() => setPaused((v) => !v)} style={StyleSheet.absoluteFill} />
@@ -179,6 +200,8 @@ export function FilmSection() {
         >
           <Feather name={paused ? "play" : "pause"} size={wide ? 17 : 15} color="#1B2226" style={paused ? { marginLeft: 2 } : undefined} />
         </Pressable>
+          </>
+        )}
       </Animated.View>
     </View>
   );
