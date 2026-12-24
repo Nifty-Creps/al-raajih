@@ -344,10 +344,12 @@ export function CoursePan() {
   const p = useSite();
   const { vw, vh, ww, gutter } = useCraft();
   const stageH = Math.min(vw >= 700 ? vh - 70 : vh - 150, 760);
+  // Not pinned (jef): the page scrolls past freely; the rail moves only by swipe, drag, sideways trackpad or the arrows.
+  const free = useSharedValue(0);
   return (
-    <Pinned span={2.3} height={stageH}>
-      {(progress, still) => <CourseStage progress={progress} still={still} vw={vw} ww={ww} gutter={gutter} p={p} />}
-    </Pinned>
+    <View style={{ paddingVertical: vw >= 700 ? 56 : 40 }}>
+      <CourseStage progress={free} still={false} vw={vw} ww={ww} gutter={gutter} p={p} />
+    </View>
   );
 }
 
@@ -425,7 +427,7 @@ function CourseStage({ progress, still, vw, ww, gutter, p }: { progress: SharedV
   return (
     <View style={{ flex: 1, justifyContent: "center", gap: vw >= 700 ? 28 : 32 }}>
       {head}
-      <GestureDetector gesture={pan}>
+      <GestureDetector gesture={pan} touchAction="pan-y">
         <View ref={railRef} collapsable={false} style={Platform.OS === "web" ? ({ cursor: "grab", touchAction: "pan-y", userSelect: "none" } as object) : undefined}>
           <Animated.View style={[{ flexDirection: "row", gap, paddingHorizontal: side }, rail]}>{cards}</Animated.View>
         </View>

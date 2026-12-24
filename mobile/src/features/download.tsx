@@ -81,19 +81,8 @@ function StoreBadge({ brand, small, label, onPress, compact }: { brand: "google-
   return <PressCard label={`${small} ${label}`} onPress={onPress!} style={shape}>{body}</PressCard>;
 }
 
-/** Large faint rings behind the phones, like ripples spreading from the app. */
-function Rings({ color, cx, cy }: { color: string; cx: number | string; cy: number | string }) {
-  return (
-    <View pointerEvents="none" style={{ position: "absolute", left: cx as number, top: cy as number, width: 0, height: 0 }}>
-      {[260, 420, 600, 800, 1020].map((d) => (
-        <View key={d} style={{ position: "absolute", left: -d / 2, top: -d / 2, width: d, height: d, borderRadius: d / 2, borderWidth: 1, borderColor: color }} />
-      ))}
-    </View>
-  );
-}
-
 /** "Get the app": the website's way into the learner portal, which lives only in the app. */
-export function DownloadSection({ index = "05" }: { index?: string }) {
+export function DownloadSection({ index = "04" }: { index?: string }) {
   const p = useSite();
   const { vw, gutter } = useCraft();
   const wide = vw >= 960;
@@ -138,7 +127,6 @@ export function DownloadSection({ index = "05" }: { index?: string }) {
   if (wide) {
     return (
       <View nativeID="get-the-app" style={{ marginHorizontal: side, marginTop: 96, marginBottom: 8, borderRadius: 32, backgroundColor: panel, overflow: "hidden", flexDirection: "row", minHeight: 620 }}>
-        <Rings color={ring} cx="40%" cy="60%" />
         <View style={{ flex: 1, paddingHorizontal: 64, paddingVertical: 64, gap: 22, justifyContent: "center" }}>
           {kicker}
           {title}
@@ -159,7 +147,6 @@ export function DownloadSection({ index = "05" }: { index?: string }) {
   const phone = narrow ? 190 : 230;
   return (
     <View nativeID="get-the-app" style={{ marginHorizontal: side, marginTop: narrow ? 56 : 88, marginBottom: 8, borderRadius: narrow ? 26 : 32, backgroundColor: panel, overflow: "hidden", paddingTop: narrow ? 44 : 60 }}>
-      <Rings color={ring} cx="50%" cy={narrow ? 560 : 640} />
       <View style={{ paddingHorizontal: narrow ? 22 : 48, gap: narrow ? 16 : 20 }}>
         {kicker}
         {title}

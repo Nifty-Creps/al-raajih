@@ -7,7 +7,7 @@ import { BrandBar } from "@/components/brand";
 import { RoleHome } from "@/features/role-home";
 import { CoursePan, FilmSection, LandingHero, PrivateLessons, RoutesSection, ScholarsSection } from "@/features/landing-craft";
 import { ScrollCraft } from "@/features/scroll-craft";
-import { ClosingCard, Reveal, RevealProvider, SiteBackdrop, useSite } from "@/features/visitor";
+import { RevealProvider, SiteBackdrop, useSite } from "@/features/visitor";
 import { useAuth } from "@/providers/auth";
 import { TAB_BAR_SPACE } from "@/theme";
 import { DownloadSection } from "@/features/download";
@@ -44,9 +44,6 @@ function PublicHome() {
           <RoutesSection />
           <PrivateLessons />
           <DownloadSection />
-          <Reveal style={{ marginTop: 8 }}>
-            <ClosingCard />
-          </Reveal>
         </Animated.ScrollView>
       </RevealProvider>
       </ScrollCraft>
