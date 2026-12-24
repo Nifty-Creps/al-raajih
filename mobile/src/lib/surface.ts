@@ -10,4 +10,4 @@ export const ACCOUNTS_HERE = !IS_WEB || process.env.EXPO_PUBLIC_WEB_PORTAL === "
 export const SITE_URL = "https://al-raajih.vercel.app";
 
 /** Latest Android build (Expo). Replace with the Google Play link once the app is listed there. */
-export const ANDROID_APP_URL = process.env.EXPO_PUBLIC_ANDROID_APP_URL || "https://expo.dev/artifacts/eas/RYpNQNrhIx4x50va3RZY38i9s0HeL2XY02vZrHvrzBI.apk";
+export const ANDROID_APP_URL = process.env.EXPO_PUBLIC_ANDROID_APP_URL || "https://expo.dev/artifacts/eas/vbV1CrDrrQU9bxvPppvN4umgKq9PiPckmQpszSz1XuE.apk";
