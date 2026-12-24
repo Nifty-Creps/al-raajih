@@ -8,6 +8,7 @@ import { fonts, space } from "@/theme";
 import { MenuButton } from "./side-menu";
 import { Avatar, Icon, Txt, tap } from "./ui";
 import { useColors, useScheme } from "./theme";
+import { ACCOUNTS_HERE } from "@/lib/surface";
 
 /** Floating brand bar used across the public tabs. */
 export function BrandBar() {
@@ -39,11 +40,12 @@ export function BrandBar() {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={user ? "Open my study space" : "Sign in to the learner portal"}
+        accessibilityLabel={user ? "Open my study space" : ACCOUNTS_HERE ? "Sign in to the learner portal" : "Get the Al-Raajih app"}
         onPress={() => {
           tap();
           if (user) router.navigate("/portal");
-          else router.push("/auth/sign-in");
+          else if (ACCOUNTS_HERE) router.push("/auth/sign-in");
+          else router.navigate("/download");
         }}
         style={({ pressed }) => ({
           flexDirection: "row",
@@ -58,8 +60,8 @@ export function BrandBar() {
           opacity: pressed ? 0.8 : 1,
         })}
       >
-        {user ? <Avatar name={user.fullName} size={30} /> : <Icon name="log-in" size={15} />}
-        <Txt variant="caption" style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{user ? "Profile" : "Sign in"}</Txt>
+        {user ? <Avatar name={user.fullName} size={30} /> : <Icon name={ACCOUNTS_HERE ? "log-in" : "download"} size={15} />}
+        <Txt variant="caption" style={{ fontFamily: "FamiljenGrotesk_600SemiBold" }}>{user ? "Profile" : ACCOUNTS_HERE ? "Sign in" : "Get the app"}</Txt>
       </Pressable>
       </View>
       )}

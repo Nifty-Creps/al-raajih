@@ -4,6 +4,7 @@ import { TextInput } from "react-native";
 import { AuthAlert, AuthButton, AuthField, AuthShell, AuthSwitch } from "@/components/auth-shell";
 import { errorMessage, isApiConfigured } from "@/lib/api";
 import { useAuth } from "@/providers/auth";
+import { IS_WEB } from "@/lib/surface";
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
@@ -22,7 +23,7 @@ export default function SignInScreen() {
     setError("");
     try {
       await signIn(email.trim(), password);
-      router.dismissTo("/portal");
+      router.dismissTo(IS_WEB ? "/portal" : "/");
     } catch (e) {
       setError(errorMessage(e, "We couldn’t sign you in. Check your details and try again."));
     } finally {

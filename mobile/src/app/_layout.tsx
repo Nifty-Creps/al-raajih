@@ -17,7 +17,7 @@ import { AmiriQuran_400Regular } from "@expo-google-fonts/amiri-quran";
 import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_500Medium, IBMPlexSansArabic_600SemiBold } from "@expo-google-fonts/ibm-plex-sans-arabic";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from "expo-router";
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, usePathname, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -29,6 +29,7 @@ import { Ambient } from "@/components/ui";
 import { APP_MAX_WIDTH, computeFrame, FrameContext } from "@/features/frame";
 import { WidgetSync } from "@/features/widget-sync";
 import { LangProvider } from "@/lib/i18n";
+import { IS_WEB } from "@/lib/surface";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -43,7 +44,13 @@ function Gate({ fontsReady }: { fontsReady: boolean }) {
   const navigationTheme = { ...base, colors: { ...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.accent } };
   const { width } = useWindowDimensions();
   const pathname = usePathname();
+  const segments = useSegments();
   const frame = computeFrame(width, pathname, !!user);
+  const mustSignIn = ready && !IS_WEB && !user && segments[0] !== "auth";
+  useEffect(() => {
+    // The app has no public pages: signed out, everything leads to sign-in.
+    if (mustSignIn) router.replace("/auth/sign-in");
+  }, [mustSignIn]);
   if (!ready) return null;
   return (
     <FrameContext.Provider value={frame}>

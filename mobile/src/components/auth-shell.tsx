@@ -15,6 +15,7 @@ import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hadiths, images } from "@/lib/content";
 import { fonts } from "@/theme";
+import { IS_WEB } from "@/lib/surface";
 
 /** The original site's institute palette for account pages. */
 export const auth = {
@@ -69,12 +70,12 @@ export function AuthShell({ title, em, intro, cardIntro, children, showHadith = 
       <StatusBar style="light" />
       <LinearGradient pointerEvents="none" colors={["rgba(179,198,209,0.10)", "rgba(179,198,209,0)"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 620 }} />
       <View style={{ paddingTop: insets.top + 10, paddingHorizontal: wide ? 20 : 22, paddingBottom: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: "rgba(245,245,245,0.08)" }}>
-        <Pressable accessibilityRole="link" accessibilityLabel="Al-Raajih Institute home" onPress={() => router.navigate("/")}>
+        <Pressable accessibilityRole="link" accessibilityLabel="Al-Raajih Institute home" disabled={!IS_WEB} onPress={() => router.navigate("/")}>
           <Image source={images.logo} style={{ width: 160, height: 42 }} contentFit="contain" />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "rgba(245,245,245,0.18)", alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 })}>
+        {IS_WEB || router.canGoBack() ? <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: "rgba(245,245,245,0.18)", alignItems: "center", justifyContent: "center", opacity: pressed ? 0.7 : 1 })}>
           <Feather name="x" size={17} color={auth.text} />
-        </Pressable>
+        </Pressable> : null}
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: wide ? 18 : 26, paddingTop: wide ? 72 : 36, paddingBottom: insets.bottom + 28 }}>
