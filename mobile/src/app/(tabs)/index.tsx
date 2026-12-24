@@ -7,13 +7,17 @@ import { BrandBar } from "@/components/brand";
 import { RoleHome } from "@/features/role-home";
 import { CoursePan, FilmSection, LandingHero, PrivateLessons, RoutesSection, ScholarsSection } from "@/features/landing-craft";
 import { ScrollCraft } from "@/features/scroll-craft";
-import { ClosingCard, Reveal, RevealProvider, SiteBackdrop, useSite } from "@/features/visitor";
+import { RevealProvider, SiteBackdrop, useSite } from "@/features/visitor";
 import { useAuth } from "@/providers/auth";
 import { TAB_BAR_SPACE } from "@/theme";
+import { DownloadSection } from "@/features/download";
+import { IS_WEB } from "@/lib/surface";
 
 export default function HomeScreen() {
   const { user } = useAuth();
   if (user) return <RoleHome />;
+  // In the app, signed-out visitors are sent to sign-in; the landing page is website-only.
+  if (!IS_WEB) return null;
   return <PublicHome />;
 }
 
@@ -39,9 +43,7 @@ function PublicHome() {
           <ScholarsSection />
           <RoutesSection />
           <PrivateLessons />
-          <Reveal style={{ marginTop: 8 }}>
-            <ClosingCard />
-          </Reveal>
+          <DownloadSection />
         </Animated.ScrollView>
       </RevealProvider>
       </ScrollCraft>

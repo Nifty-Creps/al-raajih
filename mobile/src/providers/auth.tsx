@@ -7,6 +7,7 @@ import {
   type CourseUser,
 } from "@workspace/api-client-react";
 import { loadSessionToken, saveSessionToken, sessionApi } from "@/lib/api";
+import { ACCOUNTS_HERE } from "@/lib/surface";
 
 type AuthState = {
   user: CourseUser | null;
@@ -29,7 +30,7 @@ function isCourseUser(value: unknown): value is CourseUser {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<CourseUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(ACCOUNTS_HERE);
 
   const refresh = useCallback(async () => {
     try {
@@ -45,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   useEffect(() => {
+    // The website has no accounts (they live in the app), so it never restores a session.
+    if (!ACCOUNTS_HERE) return;
     let active = true;
     (async () => {
       await loadSessionToken();

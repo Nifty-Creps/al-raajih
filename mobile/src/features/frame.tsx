@@ -8,7 +8,7 @@ export const SITE_MAX_WIDTH = 1200;
 /** From this width the public site gets a top navigation bar instead of the tab bar. */
 export const SITE_NAV_MIN = 1024;
 
-const PUBLIC = /^\/(courses|roadmap|contact|course\/[^/]+)?\/?$/;
+const PUBLIC = /^\/(courses|roadmap|contact|download|course\/[^/]+)?\/?$/;
 
 /** Public pages a signed-out visitor sees full width on large screens. */
 export function isPublicSitePath(pathname: string) {

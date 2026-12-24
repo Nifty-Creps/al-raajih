@@ -151,7 +151,7 @@ export function CheckoutSheet({ courseId, lessonCount, onClose }: { courseId: Co
               <Feather name="check" size={28} color={accent.accent} />
             </View>
             <Txt variant="title" center>JazākAllāhu khayran</Txt>
-            <Txt muted center>Once staff confirm your transfer, the full course unlocks on your account. Sign in with the email you gave.</Txt>
+            <Txt muted center>Once staff confirm your transfer, the full course unlocks on your account. Sign in to the Al-Raajih app with the email you gave.</Txt>
             <Notice tone="success">Didn’t send the WhatsApp message? Go back and tap Confirm again.</Notice>
             <Button label="Done" onPress={onClose} />
           </Animated.View>

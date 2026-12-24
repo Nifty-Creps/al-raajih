@@ -14,6 +14,7 @@ import { useSite } from "@/features/visitor";
 import { fonts } from "@/theme";
 import { useScheme } from "./theme";
 import { tap } from "./ui";
+import { ACCOUNTS_HERE } from "@/lib/surface";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -105,10 +106,10 @@ function SideMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: p.line }} />
           <Pressable
             accessibilityRole="link"
-            onPress={() => go("/auth/sign-in")}
+            onPress={() => go(ACCOUNTS_HERE ? "/auth/sign-in" : "/download")}
             style={({ pressed }) => ({ minHeight: 50, paddingHorizontal: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: p.action, opacity: pressed ? 0.85 : 1 })}
           >
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: p.onAction }}>Sign in</Text>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 15, color: p.onAction }}>{ACCOUNTS_HERE ? "Sign in" : "Get the app"}</Text>
             <Feather name="arrow-up-right" size={18} color={p.onAction} />
           </Pressable>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>

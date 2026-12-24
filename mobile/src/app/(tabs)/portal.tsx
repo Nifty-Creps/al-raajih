@@ -9,8 +9,16 @@ import { useHasCourses } from "@/features/inbox";
 import { confirmSignOut } from "@/features/space-header";
 import { INSTITUTE } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
+import { IS_WEB, SITE_URL } from "@/lib/surface";
+import * as WebBrowser from "expo-web-browser";
 import { useAuth } from "@/providers/auth";
 import { space } from "@/theme";
+
+/** The institute's public pages live on the website; the app opens them there. */
+function openSite(path: string) {
+  if (IS_WEB) router.push(path as never);
+  else void WebBrowser.openBrowserAsync(`${SITE_URL}${path}`);
+}
 
 function SignedOut() {
   // The portal sign-in is the original-style account page.
@@ -76,10 +84,10 @@ function Profile() {
         </Section>
         <Section title="The institute">
           <ListGroup>
-            <ListRow first icon="map" iconColor={c.info} title="Study roadmap" onPress={() => router.push("/roadmap")} />
-            <ListRow icon="info" iconColor={c.info} title="About Al-Raajih" onPress={() => router.push("/about")} />
-            <ListRow icon="credit-card" iconColor={c.info} title="Plans & fees" onPress={() => router.push("/plans")} />
-            <ListRow icon="phone" iconColor={c.success} title="Contact the institute" subtitle={INSTITUTE.whatsappDisplay} onPress={() => router.push("/contact")} />
+            <ListRow first icon="map" iconColor={c.info} title="Study roadmap" onPress={() => openSite("/roadmap")} />
+            <ListRow icon="info" iconColor={c.info} title="About Al-Raajih" onPress={() => openSite("/about")} />
+            <ListRow icon="credit-card" iconColor={c.info} title="Plans & fees" onPress={() => openSite("/plans")} />
+            <ListRow icon="phone" iconColor={c.success} title="Contact the institute" subtitle={INSTITUTE.whatsappDisplay} onPress={() => openSite("/contact")} />
           </ListGroup>
         </Section>
         <Button label="Sign out" kind="danger" icon="log-out" onPress={() => confirmSignOut(signOut)} />

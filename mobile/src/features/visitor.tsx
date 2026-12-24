@@ -17,6 +17,7 @@ import { tap } from "@/components/ui";
 import { YouTube } from "@/components/youtube";
 import { arabicTeachers as teachers, images, INSTITUTE, publicCourses, scholars, whatsappUrl } from "@/lib/content";
 import { fonts } from "@/theme";
+import { ACCOUNTS_HERE } from "@/lib/surface";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 export const PAD = 18;
@@ -388,8 +389,8 @@ export function ClosingCard() {
           <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#1B2226" }}>Begin your journey</Text>
           <Feather name="arrow-up-right" size={16} color="#1B2226" />
         </PressCard>
-        <PressCard label="Learner portal" onPress={() => router.push("/auth/sign-in")} style={{ flex: narrow ? undefined : 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#F3F3F3" }}>Learner portal</Text>
+        <PressCard label="Get the app" onPress={() => router.navigate(ACCOUNTS_HERE ? "/auth/sign-in" : "/download")} style={{ flex: narrow ? undefined : 1, height: 50, borderRadius: 2, borderWidth: 1, borderColor: "rgba(243,243,243,0.3)", alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14.5, color: "#F3F3F3" }}>{ACCOUNTS_HERE ? "Learner portal" : "Get the app"}</Text>
         </PressCard>
       </View>
     </View>

@@ -10,6 +10,7 @@ import { useInboxSummary } from "@/features/inbox";
 import { useAuth } from "@/providers/auth";
 import { useColors } from "@/components/theme";
 import { fonts } from "@/theme";
+import { ACCOUNTS_HERE } from "@/lib/surface";
 
 /** Column width used by the root layout on wide screens; the side rail sits just left of it. */
 const COLUMN = 820;
@@ -195,9 +196,10 @@ export default function TabsLayout() {
       <Tabs.Screen name="inbox" options={{ title: "Messages", href: hasInbox ? undefined : null, tabBarBadge: unread || undefined }} />
       <Tabs.Screen name="roadmap" options={hide({ title: "Roadmap" }, signedIn)} />
       <Tabs.Screen name="contact" options={hide({ title: "Contact" }, signedIn)} />
+      <Tabs.Screen name="download" options={hide({ title: "Get the app" }, true)} />
       <Tabs.Screen
         name="portal"
-        options={{ title: signedIn ? "Settings" : "Sign in" }}
+        options={hide({ title: signedIn ? "Settings" : "Sign in" }, !ACCOUNTS_HERE)}
         listeners={{
           tabPress: (e) => {
             // Signed out, the tab opens the account sign-in page itself (same look as al-raajih.replit.app/sign-in).
